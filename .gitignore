@@ -1,39 +1,36 @@
-# ── Datasets and derived arrays ───────────────────────────────────────────────
-# data/ is ~21 GB. It is excluded for three separate reasons, each sufficient:
-#   1. Size. Single files reach 4.3 GB; GitHub rejects anything over 100 MB and
-#      warns above 50 MB.
-#   2. Redistribution rights. AWID required per-user registration with the
-#      University of the Aegean, and NSL-KDD / UNSW-NB15 have their own terms.
-#      Mirroring them in a public repo would redistribute data we only have a
-#      licence to use.
-#   3. Reproducibility does not need them. preprocessing.py rebuilds every
-#      processed array from the raw downloads, and the run history is preserved
-#      in results_log.csv (which IS committed).
-# Note the pattern below excludes directory CONTENTS (data/*) rather than the
-# directory itself (data/). git never descends into an excluded directory, so
-# "data/" plus a "!" negation underneath silently does nothing — each parent
-# level has to be re-included explicitly for the exception to work.
+# ═════════════════════════════════════════════════════════════════════════════
+#  .gitignore — structured as: broad excludes first, then ALL re-inclusions.
+#
+#  That order is deliberate. Git applies the LAST matching pattern, so a
+#  negation placed before a broad exclude is silently dead. Two attempts on
+#  2026-07-30 failed exactly that way before this layout was adopted.
+#
+#  Second trap: git never descends into an excluded DIRECTORY, so "data/" plus
+#  "!data/processed/x" does nothing. Directory *contents* are excluded with
+#  "dir/*" and each parent level re-included, keeping the tree traversable.
+#
+#  Rule for what to keep: track what is NOT regenerable, or what is tiny and
+#  defines an experiment. Skip whatever a script rebuilds deterministically.
+# ═════════════════════════════════════════════════════════════════════════════
+
+# ── Broad excludes ───────────────────────────────────────────────────────────
+
+# Datasets and derived arrays (~21 GB). Three independent reasons: size (single
+# files reach 4.3 GB against GitHub's 100 MB limit), redistribution rights (AWID
+# required per-user registration with the University of the Aegean), and
+# regenerability (preprocessing.py rebuilds every processed array).
 data/*
 !data/processed/
 data/processed/*
+!data/processed/*/
+data/processed/*/*
 
-# EXCEPTION: the per-run snapshot record IS tracked. Only 93 MB across 87 runs
-# (largest single file 5.9 MB, well under GitHub's 100 MB limit), and it is the
-# reproducibility record behind every result in the reports: each directory
-# holds one run's exact config, metrics, confusion matrix and predictions.
-# It is append-only — run_logger writes each directory once and never modifies
-# it — so git stores each blob once with no churn. It is also NOT regenerable:
-# an unseeded A3CAD rerun lands 1-1.7pp away, so a lost snapshot can only be
-# approximated, never recreated. Excluding it under the blanket "data/ is 21 GB"
-# rule was wrong; corrected 2026-07-30.
-!data/processed/_runs/
-
-# ── Virtual environment ──────────────────────────────────────────────────────
+# Virtual environment
 venv/
 .venv/
 env/
 
-# ── Python ───────────────────────────────────────────────────────────────────
+# Python
 __pycache__/
 *.py[cod]
 *.so
@@ -41,25 +38,18 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# ── Model checkpoints and result blobs ───────────────────────────────────────
-# Regenerable by rerunning the training scripts; large and binary. Note the
-# negations above keep the _runs snapshots, which are NOT regenerable — an
-# unseeded A3CAD rerun lands 1-1.7pp away, so a lost snapshot cannot be
-# recreated, only approximated.
+# Model checkpoints and result blobs — regenerable, large, binary
 *.pt
 *.pth
 *.pkl
 *.npy
-!data/processed/_runs/**/*.pkl
-!data/processed/_runs/**/*.pt
 
-# ── Scratch ──────────────────────────────────────────────────────────────────
+# Scratch
 *.tmp
 *.bak
 experiments/logs/*.log
-!experiments/logs/.gitkeep
 
-# ── OS / editor ──────────────────────────────────────────────────────────────
+# OS / editor
 Thumbs.db
 desktop.ini
 .DS_Store
@@ -67,26 +57,75 @@ desktop.ini
 .idea/
 *.swp
 
-# ── Deliberately KEPT (documented here so nobody adds them above) ────────────
-# results_log.csv     append-only record of all 88 runs — the reproducibility index
-# results.csv         curated headline numbers
-# docs/**/*.md        reports and the full decision log
-# docs/*.docx         report deliverable
-# docs/papers/*.pdf   source papers (already excluded below if licensing requires)
+# Machine-local tool configuration
+.claude/settings.local.json
 
+# ── Re-inclusions (last, so they win) ────────────────────────────────────────
+
+!experiments/logs/.gitkeep
+
+# Per-run snapshot record — 93 MB across 87 runs, largest file 5.9 MB. The
+# reproducibility record behind every number in the reports: each directory
+# holds one run's exact config, metrics, confusion matrix and predictions.
+# Append-only (run_logger writes each once, never modifies it) so git stores
+# each blob once. NOT regenerable: unseeded A3CAD reruns land 1-1.7pp away.
+!data/processed/_runs/**
+
+# Archived Phase C.2 ensemble inputs. One member was already lost permanently to
+# a shared-path overwrite (Phase C.8); these six are the only surviving record.
+!data/processed/_phaseC2_originals/**
+
+# Fitted scalers and feature names (28 KB). Needed to apply a trained model to
+# new data, or to map a feature index back to a name.
+!data/processed/*/meta.pkl
+
+# HGSO feature masks (84 KB). ~70 minutes of search each, and they define the
+# feature set behind every reported result. The primary 51-feature NSL-KDD mask
+# predates run_logger and exists nowhere else.
+!data/processed/*_hgso*/hgso_result.pkl
+
+# The four model results predating run_logger (2026-07-26), absent from _runs:
+# the original NSL-KDD DQL, IA3C, A3CAD and A3CAD-w/o-FS runs quoted throughout
+# the reports. Unseeded, so these exact numbers cannot be recreated.
+!data/processed/nslkdd_dql/dql_result.pkl
+!data/processed/nslkdd_ia3c/ia3c_result.pkl
+!data/processed/nslkdd_a3cad/a3cad_result.pkl
+!data/processed/nslkdd_a3cad_nohgso/a3cad_result.pkl
+
+# Validation-split definitions. Deterministic given their seeds, but they define
+# which rows every selection decision was made on.
+!data/processed/_shiftval/split.pkl
+!data/processed/_holdout90/split_idx.pkl
+
+# Label conventions and attack-subtype arrays (label_maps.py) — the basis for
+# Decision 43's label correction and all per-subtype analysis.
+!data/processed/nslkdd/test_y_fixed.npy
+!data/processed/nslkdd/test_y_canonical.npy
+!data/processed/nslkdd/train_subtypes.npy
+!data/processed/nslkdd/test_subtypes.npy
+!data/processed/nslkdd/subtype_meta.pkl
+
+# Raw NSL-KDD (22 MB) — the primary dataset, freely redistributable and widely
+# mirrored, so the main results can be rebuilt from this repo alone.
+# UNSW-NB15 (605 MB) and AWID (13 GB) stay out on size and licensing.
+!data/nsl-kdd/**
+
+# ── Deliberately NOT tracked, recorded so it is not revisited ────────────────
+#   data/processed/_phaseD/  (8.1 MB)  all 25 results verified byte-identical to
+#   data/processed/_phaseG/  (2.4 MB)  snapshots already in _runs — redundant
+#   data/processed/_archive_prerewrite/ (1.3 GB) superseded invalid results
+#   data/processed/*_hgso*/{train,test}_{X,y}.npy  rebuilt by hgso.py from the
+#     tracked mask above
+#
 # ── Source papers and contact notes: INCLUDED (private repo only) ────────────
-# docs/papers/ and docs/progress_logs/author_emails.md are tracked deliberately,
-# so this is a self-contained archive. That is fine for a PRIVATE repository:
-# keeping licensed PDFs for personal use is not redistribution.
+# docs/papers/ and docs/progress_logs/author_emails.md are tracked deliberately.
+# Fine for a PRIVATE repo — retaining licensed PDFs for personal use is not
+# redistribution.
 #
 # *** IF THIS REPOSITORY IS EVER MADE PUBLIC, REMOVE THEM FIRST. ***
 #   - The IEEE paper's footer reads "Authorized licensed use limited to: Oulu
 #     University" — an institutional licence with no republication right. The
-#     other four are publisher-copyrighted (Elsevier / MDPI).
-#   - author_emails.md holds third-party researchers' email addresses and the
-#     author's university address, i.e. personal data.
-# Note that deleting them in a later commit does NOT remove them from history;
-# going public would require rewriting history (git filter-repo) or a fresh repo.
-
-# ── Machine-local tool configuration ─────────────────────────────────────────
-.claude/settings.local.json
+#     others are Elsevier / MDPI copyrighted.
+#   - author_emails.md holds third-party researchers' email addresses.
+# Deleting them in a later commit does NOT purge them from history; going public
+# would require git filter-repo or a fresh repository.
