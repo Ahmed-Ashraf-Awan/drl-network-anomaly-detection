@@ -48,13 +48,17 @@ sample counts. An earlier 70/30 split of the raw part files is **superseded**
 |---|---|---|---|---|---|---|---|
 | **DQL [10] (control)** | **0.7313** | 0.7153 | **0.8297** | 0.8332 | **−0.0984** | 1 | 5/10 |
 | DRL-IDS [11] | 0.7041 | 0.7159 | 0.8591 | 0.8606 | −0.1550 | 1 | 7/10 |
-| IA3C [12] | 0.4494 ‡ | 0.2787 | 0.8667 | 0.8779 | — | 1 | **1/10** |
+| IA3C [12] | 0.6328 ‡ | 0.6141 | 0.8667 | 0.8779 | −0.2339 | 1 | 4/10 |
 | A3CAD w/o FS | 0.7127 | 0.7202 | 0.9034 | 0.9125 | −0.1907 | 1 | 5/10 |
 | **A3CAD + HGSO** | 0.6131 § | — | **0.9251** | **0.9342** | −0.3120 | 5 | 4–7/10 |
 | A3CAD + HGSO + class-balanced ¶ | 0.3860 | — | — | — | — | 2 | — |
 
-`‡` **Collapsed** to all-Normal — verified genuine, not an epoch artifact, by a
-328-minute rerun at the full 100 epochs.
+`‡` An earlier figure of 0.4494 (exactly trivial, 1 of 10 classes) was an
+operator error: those runs used an entropy weight and momentum already shown to
+collapse this model. Corrected configuration gives the row above — no collapse,
+4 of 10 classes, +18.3pp over trivial, but still 23.4pp below the paper and with
+macro-recall of only 0.258. Uses 30 epochs rather than the paper's 100, and the
+run was CPU-contended, so treat the exact value as provisional.
 `§` **Bimodal, not noisy.** Five seeds: 0.6942, 0.7189, 0.4828, 0.7221, 0.4475
 — three near 0.71, two near 0.47 (barely above trivial). Training either learns
 or partially collapses; a mean ± sd misrepresents the distribution.
