@@ -1,0 +1,36 @@
+# Phase I batch -- the bounded programme (docs/progress_logs/PHASE_I_PLAN.md)
+#
+# Sequential only: A3CAD and IA3C each use 12 worker threads on a 12-core
+# machine, and contention changes the order gradients are applied, not just the
+# runtime. Run with:  python run_batch.py experiments/batches/batch_i.txt
+#
+# Budget: 5 A3CAD runs at ~22 min + 1 IA3C run  =  roughly 3 hours.
+
+# ---- I.2  audit finding A-1: dropout desynchronisation, n=3 ----------------
+# A3CAD holds the net in train() mode for the whole rollout and DMNN has two
+# Dropout(0.2) layers, so the action is chosen under one mask and its
+# log-probability differentiated under another. A3CAD is the only model of the
+# four with dropout and the only one that never calls eval() -- and DQL, which
+# does call it, is the one that reproduces to +0.08pp.
+#
+# Compare against the faithful baseline 0.7783 +/- 0.0044 (n=3). Decision 72
+# bounds any training-loop fix at well under 1pp, so a null is the likely
+# outcome and is still the answer to the audit's leading suspect. Report the
+# p-value either way.
+PY select_experiment.py --rollout_eval --seed 1 --n_workers 12 --notes "I.2 audit A-1: eval() mode for the rollout forward pass so action selection is not desynchronised from the log-prob and value used in the loss. vs faithful 0.7783 +/- 0.0044"
+PY select_experiment.py --rollout_eval --seed 2 --n_workers 12 --notes "I.2 audit A-1, seed 2"
+PY select_experiment.py --rollout_eval --seed 3 --n_workers 12 --notes "I.2 audit A-1, seed 3"
+
+# ---- I.3  audit finding B-1: the batch size that actually exists -----------
+# --batch_size was inert in all 98 logged runs; the real gradient batch is
+# t_max transitions = 5, six times smaller than every config claims. t_max has
+# never been swept. Two points, one seed each -- escalate to n=3 only if the
+# delta exceeds one sd (0.0044).
+PY a3cad.py --dataset nslkdd --t_max 16 --seed 1 --n_workers 12 --notes "I.3 audit B-1: t_max is the real gradient batch (batch_size was inert). 16 vs the default 5, one seed, probe before spending seeds"
+PY a3cad.py --dataset nslkdd --t_max 32 --seed 1 --n_workers 12 --notes "I.3 audit B-1: t_max 32, the value --batch_size claimed all along"
+
+# ---- I.4  audit finding B-3: IA3C actor capacity, reproduction+ -----------
+# IA3C carries the largest NSL-KDD gap (-6.8pp) and is the one model the
+# 0.8001 DMNN ceiling does NOT bound, since that measurement was of a different
+# architecture. Faithful IA3C on NSL-KDD is 0.7411 / 0.6923.
+PY ia3c.py --dataset nslkdd --actor_arch perfeature --n_workers 12 --notes "I.4 audit B-3, REPRODUCTION+: per-feature scale/offset instead of one shared Linear(1,64), attention-weighted pooling instead of mean over 122 feature tokens. vs faithful IA3C 0.7411/0.6923"
