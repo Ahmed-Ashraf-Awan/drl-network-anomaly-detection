@@ -40,8 +40,22 @@ from ids_env import IDSEnvironment
 def _worker_select(worker_id, global_model, optimizer, lock,
                    X_chunk, y_chunk, reward_fn, n_classes, epoch,
                    gamma, beta, t_max, batch_size, worker_losses,
-                   action_select="greedy", critic_coef=1.0):
-    """Identical to a3cad._worker except for the two options above."""
+                   action_select="greedy", critic_coef=1.0,
+                   rollout_eval=False):
+    """Identical to a3cad._worker except for the options above.
+
+    rollout_eval (audit finding A-1): a3cad.py holds the network in train()
+    mode for the whole worker loop, and DMNN carries two Dropout(0.2) layers.
+    The action is therefore chosen under one dropout mask (forward pass 1) but
+    its log-probability and V(s_t) are computed under a second (pass 2), and
+    V(s_t+1) under a third. The policy gradient is scored against a policy that
+    did not select the action, and the TD error mixes two value functions.
+    Measured at init: two train()-mode passes disagree on 1 of 8 argmaxes and
+    differ by 0.029 nats on the chosen action's log-probability.
+
+    With rollout_eval=True the selection pass runs in eval() mode, matching
+    dql.py — the one model in this project that reproduces its paper exactly.
+    Default False preserves the faithful behaviour."""
     device = next(global_model.parameters()).device
 
     env = IDSEnvironment(X_chunk, y_chunk, reward_fn=reward_fn,
@@ -66,7 +80,12 @@ def _worker_select(worker_id, global_model, optimizer, lock,
             s_t = torch.tensor(obs, dtype=torch.float32,
                                device=device).unsqueeze(0)
             with torch.no_grad():
-                policy_t, _ = local_model(s_t)
+                if rollout_eval:
+                    local_model.eval()
+                    policy_t, _ = local_model(s_t)
+                    local_model.train()
+                else:
+                    policy_t, _ = local_model(s_t)
 
             if action_select == "sample":
                 # Standard policy-gradient action selection (as in ia3c.py).
@@ -143,10 +162,13 @@ class A3CADSelect(A3CADExt):
     overrides only the worker, via the _worker_fn hook.
     """
 
-    def __init__(self, *args, action_select="greedy", critic_coef=1.0, **kwargs):
+    def __init__(self, *args, action_select="greedy", critic_coef=1.0,
+                 rollout_eval=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.action_select = action_select
         self.critic_coef = critic_coef
+        self.rollout_eval = rollout_eval
 
     def _worker_fn(self):
-        return _worker_select, (self.action_select, self.critic_coef)
+        return _worker_select, (self.action_select, self.critic_coef,
+                                self.rollout_eval)

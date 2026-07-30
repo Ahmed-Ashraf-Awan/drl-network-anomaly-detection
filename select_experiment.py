@@ -36,6 +36,11 @@ def main():
     p.add_argument("--action_select", choices=["greedy", "sample"],
                    default="greedy")
     p.add_argument("--critic_coef", type=float, default=1.0)
+    p.add_argument("--rollout_eval", action="store_true",
+                   help="Audit finding A-1: run the action-selection forward "
+                        "pass in eval() mode so dropout does not desynchronise "
+                        "action selection from the log-probability and value "
+                        "used in the loss.")
     p.add_argument("--resample", choices=["none", "class", "subtype"],
                    default="none")
     p.add_argument("--no_hgso", action="store_true")
@@ -65,7 +70,8 @@ def main():
     subs = np.load(os.path.join(NSL, "train_subtypes.npy"), allow_pickle=True)
 
     tag = args.tag or (f"sel_{args.action_select}_cc{args.critic_coef}"
-                       f"_{args.resample}"
+                       + ("_evalroll" if args.rollout_eval else "")
+                       + f"_{args.resample}"
                        + (f"_seed{args.seed}" if args.seed is not None else ""))
     out_dir = os.path.join(OUT_ROOT, tag)
     os.makedirs(out_dir, exist_ok=True)
@@ -84,6 +90,7 @@ def main():
                         n_workers=args.n_workers, seed=args.seed,
                         action_select=args.action_select,
                         critic_coef=args.critic_coef,
+                        rollout_eval=args.rollout_eval,
                         resample=args.resample, group_ids=gids)
     model.fit(env)
     model.save(os.path.join(out_dir, "model.pt"))
@@ -96,6 +103,7 @@ def main():
     print(f"  classes predicted: {len(np.unique(res['y_pred']))} of {N_CLASSES}")
 
     cfg = dict(action_select=args.action_select, critic_coef=args.critic_coef,
+               rollout_eval=args.rollout_eval,
                resample=args.resample, n_epochs=args.n_epochs, lr=args.lr,
                t_max=args.t_max, seed=args.seed,
                input_dim=int(X_tr.shape[1]),

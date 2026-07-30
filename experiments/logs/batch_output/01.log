@@ -1,0 +1,5 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" -c "print(chr(65)*3)"
+
+AAA
+
+--- stderr ---
