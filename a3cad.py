@@ -25,7 +25,7 @@
 #   gamma=0.99 (standard A3C, Mnih 2016)
 #   lr=1e-3 (Adam)
 #   beta=0.01 (Mnih 2016 A3C default)
-#   batch_size=32, t_max=5, n_epochs=10
+#   batch_size=32 (INERT, see audit B-1), t_max=5, n_epochs=10
 #
 # Data routing:
 #   Default (--no_hgso not set): HGSO-selected features ({dataset}_hgso/)
@@ -155,7 +155,6 @@ def _worker(worker_id: int,
             gamma: float,
             beta: float,
             t_max: int,
-            batch_size: int,
             worker_losses: list):
     """
     One async A3C worker thread.
@@ -439,7 +438,7 @@ class A3CAD:
                     args=(wid, self.model, self.optimizer, self.lock,
                           X_chunk, y_chunk, env.reward_fn, env.n_classes,
                           epoch, self.gamma, self.beta, self.t_max,
-                          self.batch_size, worker_losses) + extra,
+                          worker_losses) + extra,
                     daemon=True
                 )
                 threads.append(t)
@@ -489,7 +488,13 @@ class A3CAD:
                 "gamma":      self.gamma,
                 "lr":         self.lr,
                 "beta":       self.beta,
+                # Audit finding B-1: batch_size is INERT. The gradient is
+                # computed from the t_max transitions a worker accumulates
+                # before each push, so the effective batch is t_max (5), not
+                # 32. Kept in the config only so this column stays comparable
+                # with the runs already logged; effective_batch is the real one.
                 "batch_size": self.batch_size,
+                "effective_batch": self.t_max,
                 "t_max":      self.t_max,
                 "n_epochs":   self.n_epochs,
                 "n_workers":  self.n_workers,
@@ -614,6 +619,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
         "use_hgso": use_hgso, "hgso_variant": hgso_variant,
         "balanced_sampling": balanced_sampling,
         "gamma": GAMMA, "lr": LR, "beta": BETA, "batch_size": BATCH_SIZE,
+        "effective_batch": T_MAX,   # batch_size is inert � audit finding B-1
         "t_max": T_MAX, "n_epochs": N_EPOCHS, "n_workers": N_WORKERS,
         "seed": SEED,
     }
@@ -653,7 +659,10 @@ def main():
     parser.add_argument("--gamma",      type=float, default=GAMMA)
     parser.add_argument("--lr",         type=float, default=LR)
     parser.add_argument("--beta",       type=float, default=BETA)
-    parser.add_argument("--batch_size", type=int,   default=BATCH_SIZE)
+    parser.add_argument("--batch_size", type=int,   default=BATCH_SIZE,
+                        help="INERT (audit finding B-1) � kept for backward "
+                             "compatibility with logged run configs. The real "
+                             "gradient batch is t_max transitions; use --t_max.")
     parser.add_argument("--t_max",      type=int,   default=T_MAX)
     parser.add_argument("--n_epochs",   type=int,   default=N_EPOCHS)
     parser.add_argument("--n_workers",  type=int,   default=N_WORKERS)

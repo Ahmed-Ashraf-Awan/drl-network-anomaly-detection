@@ -1,9 +1,9 @@
 """
-ceiling_diagnostic.py — is the reinforcement-learning machinery the bottleneck,
+ceiling_diagnostic.py -- is the reinforcement-learning machinery the bottleneck,
 or is the data?
 
 The problem this answers. Every model in this project lands in a narrow
-0.74-0.79 band on NSL-KDD — DQL, DRL-IDS, IA3C, A3CAD, and also RandomForest
+0.74-0.79 band on NSL-KDD -- DQL, DRL-IDS, IA3C, A3CAD, and also RandomForest
 (0.7476) and 1-NN (0.7524). The paper spans 0.7715-0.8413. The single paper
 value inside our band is DQL, which we reproduce to +0.08pp. Individual
 implementation defects (dropout desynchronisation in A3CAD, mean-pooling in
@@ -23,7 +23,7 @@ Two hypotheses remain, and they demand opposite responses:
          -> no implementation fix reaches 0.84, and the paper's non-DQL numbers
             require something outside the stated setup.
 
-The discriminator. Train the IDENTICAL network (DMNN — same maxout layers, same
+The discriminator. Train the IDENTICAL network (DMNN -- same maxout layers, same
 dropout, same widths) on the IDENTICAL data, but with ordinary supervised
 cross-entropy instead of the actor-critic loss. Cross-entropy with full-batch
 gradients is a strictly stronger optimiser for supervised classification than a
@@ -36,7 +36,18 @@ architecture can extract.
 Also fits LightGBM as a second, architecture-independent upper bound, and
 reports train accuracy so under- vs over-fitting is visible.
 
-Run:  python ceiling_diagnostic.py [--dataset nslkdd] [--epochs 60]
+Runs on all three datasets. The NSL-KDD answer (2026-07-30, Decision 72) was
+that the gap decomposes ~35% optimiser / ~65% not-optimiser; repeating it on
+UNSW-official and AWID tests whether that split is a property of NSL-KDD or of
+the reproduction as a whole, which is the supervisor's cross-dataset question.
+
+On UNSW and AWID the four weighted metrics cannot distinguish a working
+detector from a collapsed one (Decision 46), so macro-recall and the number of
+classes actually predicted are reported alongside them and are the figures to
+read.
+
+Run:  python ceiling_diagnostic.py [--dataset nslkdd|unsw_official|awid]
+                                   [--epochs 60]
 """
 import os
 import argparse
@@ -48,7 +59,26 @@ from a3cad import DMNN
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data", "processed")
-CLASS_NAMES = ["Normal", "DoS", "Probe", "R2L", "U2R"]
+CLASS_NAMES = {
+    "nslkdd": ["Normal", "DoS", "Probe", "R2L", "U2R"],
+    "awid":   ["Normal", "Impersonation", "Injection", "Flooding"],
+}
+
+# Best RL result we have on each dataset, and the paper's figure for the same
+# model, so the decomposition below is computed against the right anchors.
+# Sources: results.csv (multi-seed where n_seeds > 1).
+ANCHORS = {
+    "nslkdd":        dict(rl=0.7783, paper=0.8413,
+                          note="A3CAD+HGSO 3-seed mean vs Dong Table 2"),
+    "unsw_official": dict(rl=0.7127, paper=0.9034,
+                          note="A3CAD no-FS (HGSO variant is bimodal, 0.6131) "
+                               "vs Dong no-FS"),
+    "awid":          dict(rl=0.9125, paper=0.9743,
+                          note="A3CAD no-FS class-balanced, the only working "
+                               "AWID config, vs Dong no-FS. NOTE the trivial "
+                               "all-Normal baseline here is 0.9221 - higher "
+                               "than the working detector"),
+}
 
 
 def weighted_f1(y, yp):
@@ -64,14 +94,18 @@ def weighted_f1(y, yp):
     return float(np.average(f1s, weights=sup))
 
 
-def report(name, y, yp, y_tr=None, yp_tr=None):
+def report(name, y, yp, n_classes, y_tr=None, yp_tr=None):
     acc = float((yp == y).mean())
     f1 = weighted_f1(y, yp)
     rec = [float(((yp == c) & (y == c)).sum() / max(1, (y == c).sum()))
-           for c in range(len(CLASS_NAMES))]
+           for c in range(n_classes)]
     tr = f"  train {float((yp_tr == y_tr).mean()):.4f}" if y_tr is not None else ""
     print(f"  {name:<34} test {acc:.4f}  F1 {f1:.4f}{tr}")
     print(f"  {'':<34} recall " + "/".join(f"{v:.3f}" for v in rec))
+    # Decision 46: on UNSW and AWID the weighted metrics above cannot tell a
+    # working detector from a collapsed one. These two can.
+    print(f"  {'':<34} macro-recall {np.mean(rec):.4f}   "
+          f"predicts {len(np.unique(yp))}/{n_classes} classes")
     return acc, f1
 
 
@@ -120,7 +154,8 @@ def train_dmnn_ce(Xtr, ytr, Xte, n_classes, epochs, lr, weighted, seed=1):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", default="nslkdd")
+    ap.add_argument("--dataset", default="nslkdd",
+                    choices=["nslkdd", "unsw_official", "unsw", "awid"])
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--jobs", type=int, default=4)
     args = ap.parse_args()
@@ -129,22 +164,31 @@ def main():
     Xtr = np.load(os.path.join(src, "train_X.npy"))
     ytr = np.load(os.path.join(src, "train_y.npy"), allow_pickle=True).astype(int)
     Xte = np.load(os.path.join(src, "test_X.npy"))
-    yte = np.load(os.path.join(src, "test_y_fixed.npy"), allow_pickle=True).astype(int)
+    # Decision 43 relabelling exists only for NSL-KDD; elsewhere test_y is the
+    # only convention there is.
+    yfix = os.path.join(src, "test_y_fixed.npy")
+    ypath = yfix if os.path.exists(yfix) else os.path.join(src, "test_y.npy")
+    yte = np.load(ypath, allow_pickle=True).astype(int)
     n_classes = int(max(ytr.max(), yte.max())) + 1
+    names = CLASS_NAMES.get(args.dataset,
+                            [f"c{i}" for i in range(n_classes)])
 
     print(f"  {args.dataset}: train {Xtr.shape}, test {Xte.shape}, "
-          f"{n_classes} classes")
+          f"{n_classes} classes   labels <- {os.path.basename(ypath)}")
+    print(f"  classes: {', '.join(names[:n_classes])}")
+    trivial = float(np.bincount(yte, minlength=n_classes).max() / len(yte))
+    print(f"  trivial (always-majority) baseline: {trivial:.4f}")
     print(f"  Question: does the SAME network trained with cross-entropy")
-    print(f"  instead of the actor-critic loss escape the 0.74-0.79 band?")
+    print(f"  instead of the actor-critic loss escape our RL results?")
     print()
 
     print("  --- DMNN (A3CAD's exact architecture), supervised cross-entropy ---")
     yp, yp_tr = train_dmnn_ce(Xtr, ytr, Xte, n_classes, args.epochs, 1e-3,
                               weighted=False)
-    a1, _ = report("DMNN + cross-entropy", yte, yp, ytr, yp_tr)
+    a1, _ = report("DMNN + cross-entropy", yte, yp, n_classes, ytr, yp_tr)
     yp, yp_tr = train_dmnn_ce(Xtr, ytr, Xte, n_classes, args.epochs, 1e-3,
                               weighted=True)
-    a2, _ = report("DMNN + class-weighted CE", yte, yp, ytr, yp_tr)
+    a2, _ = report("DMNN + class-weighted CE", yte, yp, n_classes, ytr, yp_tr)
 
     print()
     print("  --- LightGBM (architecture-independent upper bound) ---")
@@ -154,28 +198,39 @@ def main():
                                  learning_rate=0.05, n_jobs=args.jobs,
                                  verbose=-1, random_state=0)
         clf.fit(Xtr, ytr)
-        a3, _ = report("LightGBM", yte, clf.predict(Xte), ytr, clf.predict(Xtr))
+        a3, _ = report("LightGBM", yte, clf.predict(Xte), n_classes,
+                       ytr, clf.predict(Xtr))
     except Exception as e:
         a3 = None
         print(f"    skipped: {type(e).__name__}: {e}")
 
+    anchor = ANCHORS[args.dataset]
+    RL, PAPER = anchor["rl"], anchor["paper"]
+    best = max(x for x in (a1, a2, a3) if x is not None)
+
     print()
     print("  " + "=" * 66)
-    print("  Reference points on this exact data:")
-    print("    A3CAD (RL, 3 seeds)   0.7783      1-NN            0.7524")
-    print("    A3CAD + SMOTE         0.7905      RandomForest    0.7476")
-    print("    DQL (RL)              0.7723      paper A3CAD     0.8413")
+    print(f"  Anchors: {anchor['note']}")
     print()
-    best = max(x for x in (a1, a2, a3) if x is not None)
-    print(f"  Best non-RL / supervised result here: {best:.4f}")
-    if best < 0.80:
-        print("  -> H_data. A strictly stronger optimiser on the identical")
-        print("     architecture and data does NOT escape the band. The RL")
-        print("     machinery is not what caps performance; the representation")
-        print("     under this protocol is. No implementation fix reaches 0.84.")
-    else:
-        print("  -> H_rl. Supervised training DOES escape the band, so our RL")
-        print("     training is the bottleneck and should be fixed.")
+    print("  Gap decomposition. Read this as proportions, NOT as a verdict for")
+    print("  one hypothesis - an earlier version of this script compared the")
+    print("  best result against a hardcoded 0.80 and returned a binary that")
+    print("  overstated the conclusion roughly threefold.")
+    print(f"    our best RL result             {RL:.4f}")
+    print(f"    same DMNN, supervised CE       {best:.4f}   "
+          f"({(best - RL) * 100:+.1f}pp from the optimiser alone)")
+    print(f"    paper                          {PAPER:.4f}   "
+          f"({(PAPER - best) * 100:+.1f}pp unexplained by optimisation)")
+    print()
+    if PAPER > RL:
+        share = max(0.0, min(100.0, (best - RL) / (PAPER - RL) * 100))
+        print(f"    optimiser accounts for ~{share:.0f}% of the gap; "
+              f"~{100 - share:.0f}% survives a strictly")
+        print("    stronger optimiser on identical architecture and data.")
+    print()
+    print("  NSL-KDD reference (Decision 72): 35% optimiser / 65% not.")
+    print("  A similar split here means the cause is shared across datasets;")
+    print("  a different one means the NSL-KDD finding does not generalise.")
 
 
 if __name__ == "__main__":

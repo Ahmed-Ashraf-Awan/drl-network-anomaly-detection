@@ -133,7 +133,7 @@ def test_worker_hook():
                     action_select="sample", critic_coef=0.5)
     fn2, extra2 = s._worker_fn()
     check("A3CADSelect uses the modified worker",
-          fn2 is _worker_select and extra2 == ("sample", 0.5))
+          fn2 is _worker_select and extra2 == ("sample", 0.5, False))
 
 
 def test_logit_adjust_runs():
@@ -195,6 +195,28 @@ def test_scaler_fit_on_train_only():
           float(np.asarray(X).min()) >= 0.0 and float(np.asarray(X).max()) <= 1.0)
 
 
+def test_no_inert_worker_params():
+    """Audit finding B-1: `batch_size` was an accepted worker parameter, was
+    recorded in every logged run config, and was never referenced in either
+    worker body � so `--batch_size 32` was a no-op while the real gradient
+    batch was t_max=5. Every logged config therefore carried a value that had
+    no effect. Guard the whole class of defect, not just that one name: any
+    parameter a worker accepts must appear in its body."""
+    import ast
+    for fname, target in (("a3cad.py", "_worker"),
+                          ("a3cad_select.py", "_worker_select")):
+        with open(os.path.join(BASE, fname), encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        fn = next(n for n in ast.walk(tree)
+                  if isinstance(n, ast.FunctionDef) and n.name == target)
+        params = {a.arg for a in fn.args.args + fn.args.kwonlyargs}
+        used = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name)}
+        used |= {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute)}
+        inert = sorted(params - used - {"self"})
+        check(f"{fname}::{target} has no inert parameters",
+              not inert, ", ".join(inert) or "none")
+
+
 def main():
     print("Invariant regression tests\n")
     groups = [
@@ -203,7 +225,8 @@ def main():
         ("Rewards and device (Decisions 14, 35)", [test_rewards, test_cpu_forced]),
         ("Single training loop (2026-07-30 refactor)",
          [test_single_training_loop, test_sampling_equivalence,
-          test_worker_hook, test_logit_adjust_runs]),
+          test_worker_hook, test_logit_adjust_runs,
+          test_no_inert_worker_params]),
         ("Data pipeline (Decisions 43, 48)",
          [test_label_conventions, test_preprocessing_matches_paper,
           test_scaler_fit_on_train_only]),
