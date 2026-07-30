@@ -39,3 +39,14 @@ PY a3cad.py --dataset nslkdd --t_max 64 --n_workers 12 --seed 3 --notes "H.7: ef
 PY select_experiment.py --rollout_eval --n_workers 12 --seed 1 --notes "H.8 audit A-1: eval() during rollout so action selection and the loss share one dropout mask, seed1"
 PY select_experiment.py --rollout_eval --n_workers 12 --seed 2 --notes "H.8 audit A-1: eval() during rollout, seed2"
 PY select_experiment.py --rollout_eval --n_workers 12 --seed 3 --notes "H.8 audit A-1: eval() during rollout, seed3"
+
+# ---- H.9  DECISIVE DIAGNOSTIC: is the RL machinery the bottleneck, or the data?
+# Every model here - DQL, DRL-IDS, IA3C, A3CAD, RandomForest, 1-NN - lands in
+# 0.74-0.79, while the paper spans 0.77-0.84. No single implementation defect
+# explains a pattern shared by four independent implementations and two
+# classical baselines. This trains A3CAD's EXACT network (DMNN) on the SAME
+# data with ordinary cross-entropy, a strictly stronger optimiser for
+# supervised classification than a +1/0 policy gradient.
+#   lands near 0.79 -> the data caps us; no implementation fix reaches 0.84
+#   lands near 0.84 -> our RL training is the bottleneck
+PY ceiling_diagnostic.py --dataset nslkdd --epochs 60 --jobs 4
