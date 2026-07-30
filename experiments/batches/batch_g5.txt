@@ -1,0 +1,4 @@
+# 4th seed for the SMOTE best result (n=3 gave 0.7906 +/- 0.0155 / F1 0.7708).
+# The IA3C-on-AWID 100-epoch run was removed: at 204.7 min for 10 epochs it
+# would take ~34 hours, which does not fit before the meeting.
+PY d_experiment.py --split full --augment smote --n_epochs 10 --n_workers 12 --seed 4 --tag g5_smote_s4 --notes "G.5: 4th seed for the SMOTE best result"

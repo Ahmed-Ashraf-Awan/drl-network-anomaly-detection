@@ -1,0 +1,11 @@
+# Phase F — class-balanced sampling on UNSW/AWID.
+# Rationale: the faithful (+1/0, class-blind) configuration collapsed to the
+# majority class on AWID (1 of 4 classes predicted, accuracy exactly the
+# all-Normal baseline) and reached only 4-5 of 10 classes on UNSW. Phase D
+# established class-balanced resampling as the mechanism that works for this
+# failure mode. Subtype-granularity resampling is NOT available here: subtype
+# labels exist only for NSL-KDD.
+PY a3cad.py --dataset awid --balanced_sampling --t_max 32 --n_workers 12 --seed 1 --notes "Phase F: AWID A3CAD + HGSO, balanced sampling (faithful run collapsed to all-Normal)"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --t_max 32 --n_workers 12 --seed 1 --notes "Phase F: AWID A3CAD w/o FS, balanced sampling"
+PY a3cad.py --dataset unsw --balanced_sampling --t_max 32 --n_workers 12 --seed 1 --notes "Phase F: UNSW A3CAD + HGSO, balanced sampling (faithful run reached only 4/10 classes)"
+PY a3cad.py --dataset unsw --no_hgso --balanced_sampling --t_max 32 --n_workers 12 --seed 1 --notes "Phase F: UNSW A3CAD w/o FS, balanced sampling"

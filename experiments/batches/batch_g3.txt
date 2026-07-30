@@ -1,0 +1,27 @@
+# ================= PRIORITY-ORDERED. Tail is what gets cut if time runs out.
+# Deadline: Thursday 2026-07-30 15:00.
+
+# ---- P1: corrected UNSW official split (fixes Decision 49 defect; item 3) ----
+PY a3cad.py --dataset unsw_official --n_workers 12 --seed 1 --notes "G.3 P1: UNSW OFFICIAL split A3CAD+HGSO seed1 (Decision 49 correction)"
+PY a3cad.py --dataset unsw_official --n_workers 12 --seed 2 --notes "G.3 P1: UNSW OFFICIAL split A3CAD+HGSO seed2"
+PY a3cad.py --dataset unsw_official --n_workers 12 --seed 3 --notes "G.3 P1: UNSW OFFICIAL split A3CAD+HGSO seed3"
+PY a3cad.py --dataset unsw_official --no_hgso --n_workers 12 --seed 1 --notes "G.3 P1: UNSW OFFICIAL split A3CAD w/o FS seed1"
+PY dql.py --dataset unsw_official --notes "G.3 P1: UNSW OFFICIAL split DQL - the fully-specified control model"
+
+# ---- P2: deep-dive implementation tests (Decisions 51/52) - may IMPROVE results ----
+PY select_experiment.py --action_select sample --seed 1 --notes "G.3 P2: A3CAD with multinomial action sampling (Decision 51), seed1"
+PY select_experiment.py --action_select sample --seed 2 --notes "G.3 P2: A3CAD with multinomial action sampling, seed2"
+PY select_experiment.py --action_select sample --seed 3 --notes "G.3 P2: A3CAD with multinomial action sampling, seed3"
+PY select_experiment.py --critic_coef 0.5 --seed 1 --notes "G.3 P2: A3CAD critic_coef=0.5 (Mnih 2016 value weight, Decision 52), seed1"
+PY select_experiment.py --critic_coef 0.5 --seed 2 --notes "G.3 P2: A3CAD critic_coef=0.5, seed2"
+# best-of-both, only informative if either helps individually
+PY select_experiment.py --action_select sample --critic_coef 0.5 --resample subtype --seed 1 --notes "G.3 P2: sampling + critic 0.5 + subtype resampling combined, seed1"
+
+# ---- P3: supervisor item 4 - unified reward across all four models ----
+PY drl_ids.py --dataset nslkdd --reward unified --notes "G.3 P3 item4: DRL-IDS with the unified +1/0 reward used by DQL/IA3C/A3CAD"
+
+# ---- P4: grid completion (DRL-IDS is 5M timesteps = dataset-size independent) ----
+PY drl_ids.py --dataset unsw_official --notes "G.3 P4: DRL-IDS on the official UNSW split"
+PY ia3c.py --dataset unsw_official --t_max 32 --n_epochs 30 --n_workers 12 --notes "G.3 P4: IA3C on official UNSW split, t_max=32 and 30 epochs (reduced from 100 for tractability - documented deviation)"
+PY drl_ids.py --dataset awid --notes "G.3 P4: DRL-IDS on AWID"
+PY ia3c.py --dataset awid --t_max 32 --n_epochs 10 --n_workers 12 --notes "G.3 P4: IA3C on AWID, t_max=32 and 10 epochs (reduced from 100; 1.8M rows - documented deviation)"

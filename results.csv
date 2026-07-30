@@ -1,0 +1,25 @@
+dataset,model,accuracy,precision,recall,f1,paper_accuracy,paper_f1,n_seeds,run_date,note
+nslkdd,DQL [10],0.7723,0.6986,0.7723,0.7224,0.7715,0.7528,1,2026-06-26,control: reproduces to +0.08pp
+nslkdd,DRL-IDS [11] (no FS),0.7675,0.8011,0.7675,0.7379,0.7894,0.7543,1,2026-07-09,
+nslkdd,DRL-IDS [11] (+LightGBM k=43),0.7426,0.8103,0.7426,0.7120,0.7894,0.7543,1,2026-07-14,FS stage degrades results
+nslkdd,DRL-IDS [11] (unified +1/0 reward),0.7115,,0.7115,0.6646,0.7894,0.7543,1,2026-07-29,reproduction+: unifying rewards hurts
+nslkdd,IA3C [12],0.7411,,0.7411,0.6923,0.8094,0.8009,1,2026-07-15,
+nslkdd,A3CAD w/o FS,0.7772,0.8163,0.7772,0.7448,0.8200,0.8152,1,2026-07-09,
+nslkdd,A3CAD + HGSO (faithful),0.7783,,0.7783,0.7393,0.8413,0.8400,3,2026-07-27,"3-seed mean, sd 0.0044/0.0098"
+nslkdd,"A3CAD + HGSO, forced 91 features",0.7535,,0.7535,0.7105,0.8413,0.8400,3,2026-07-29,"reproduction+: significantly worse, p=0.003"
+nslkdd,A3CAD + HGSO + class-balanced,0.7764,,0.7764,0.7552,0.8413,0.8400,3,2026-07-27,reproduction+
+nslkdd,A3CAD + HGSO + subtype-balanced,0.7830,,0.7830,0.7580,0.8413,0.8400,3,2026-07-27,reproduction+
+nslkdd,A3CAD + HGSO + SMOTE,0.7905,,0.7905,0.7689,0.8413,0.8400,4,2026-07-30,"BEST. reproduction+. F1 +2.96pp vs faithful, p=0.015"
+nslkdd,1-NN on raw train (reference),0.7524,,,,,,1,2026-07-27,"ceiling probe, not a reproduction"
+nslkdd,RandomForest 5-class (reference),0.7476,,,,,,1,2026-07-27,"ceiling probe, not a reproduction"
+unsw_official,DQL [10] (control),0.7313,,0.7313,0.7153,0.8297,0.8332,1,2026-07-30,control FAILS here -> data-side cause
+unsw_official,DRL-IDS [11],0.7041,,0.7041,0.7159,0.8591,0.8606,1,2026-07-29,
+unsw_official,IA3C [12],,,,,0.8667,0.8779,0,,INVALID: earlier runs used a known-collapsing config; rerun in progress
+unsw_official,A3CAD w/o FS,0.7127,,0.7127,0.7202,0.9034,0.9125,1,2026-07-29,
+unsw_official,A3CAD + HGSO,0.6131,,0.6131,,0.9251,0.9342,5,2026-07-30,BIMODAL across seeds (0.45-0.72); mean misleads
+awid,DQL [10],0.9223,0.8794,0.9223,0.8853,0.9441,0.9480,1,2026-07-28,COLLAPSED to majority class
+awid,DRL-IDS [11],0.9352,,0.9352,0.9231,0.9582,0.9597,1,2026-07-29,only faithful config that works: 4/4 classes
+awid,IA3C [12],,,,,0.9709,0.9762,0,,INVALID: known-collapsing config; rerun outstanding
+awid,A3CAD w/o FS,0.8509,0.8986,0.8509,0.8668,0.9743,0.9782,1,2026-07-28,3/4 classes
+awid,A3CAD + HGSO,0.9221,0.8502,0.9221,0.8847,0.9921,0.9923,1,2026-07-28,COLLAPSED: predicts Normal for all 575643 rows
+awid,A3CAD w/o FS + class-balanced,0.9125,0.9386,0.9125,0.9203,,,1,2026-07-28,"reproduction+. Best working AWID config, 4/4 classes, macro-recall 0.620"

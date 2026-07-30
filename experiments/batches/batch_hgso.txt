@@ -1,0 +1,5 @@
+# Phase E — HGSO feature selection for UNSW-NB15 and AWID.
+# Both HGSO outputs were archived under Decision 31 (invalidated by the
+# Decision 26 constants correction); these are the corrected-algorithm reruns.
+PY hgso.py --dataset unsw --notes "Phase E: UNSW-NB15 HGSO rerun on corrected algorithm (Decision 26), 204-feature arrays, patience=None"
+PY hgso.py --dataset awid --notes "Phase E: AWID HGSO rerun on corrected algorithm (Decision 26), CLS-R 49-feature arrays, patience=None"

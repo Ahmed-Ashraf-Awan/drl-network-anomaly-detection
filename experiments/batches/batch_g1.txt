@@ -1,0 +1,12 @@
+# Phase G.1 — supervisor request: force HGSO to the paper's feature counts.
+# Paper counts: NSL-KDD 91/122, UNSW 164/204, AWID 29/49.
+# Same search, different binarisation (top-k by final position instead of >0.5).
+# Also saves the continuous best position, so any other k can be derived
+# offline from these runs without repeating the search.
+PY hgso.py --dataset nslkdd --force_k 91 --variant k91 --notes "G.1 supervisor: force NSL-KDD HGSO to the paper's 91 features"
+PY hgso.py --dataset unsw --force_k 164 --variant k164 --notes "G.1 supervisor: force UNSW HGSO to the paper's 164 features"
+PY hgso.py --dataset awid --force_k 29 --variant k29 --notes "G.1 supervisor: force AWID HGSO to the paper's 29 features"
+# Control: remove the sparsity penalty entirely (w2=0) and see what count the
+# search picks on its own. Tests whether the beta term is what suppresses the
+# feature count relative to the paper.
+PY hgso.py --dataset nslkdd --beta 0 --variant beta0 --notes "G.1 control: NSL-KDD HGSO with fitness sparsity weight w2=0"

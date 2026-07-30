@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mind Map: Network Abnormal Traffic Detection via DRL</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f1117;
+    font-family: 'Segoe UI', sans-serif;
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+  h1 {
+    text-align: center;
+    padding: 14px;
+    font-size: 15px;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #1e293b;
+    background: #0f1117;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  }
+  #hint {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: #475569; z-index: 10;
+  }
+  #canvas-wrap {
+    position: fixed; top: 40px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+  }
+  #canvas-wrap:active { cursor: grabbing; }
+  svg { position: absolute; top: 0; left: 0; }
+  .node { cursor: pointer; }
+  .node circle {
+    stroke-width: 2;
+    transition: r 0.2s, filter 0.2s;
+  }
+  .node:hover circle { filter: brightness(1.3); }
+  .node text {
+    pointer-events: none;
+    dominant-baseline: middle;
+    font-size: 11px;
+    fill: #e2e8f0;
+  }
+  .link { fill: none; stroke-width: 1.5; opacity: 0.5; }
+  .tooltip {
+    position: fixed;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    max-width: 280px;
+    line-height: 1.6;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+  }
+  .tooltip strong { color: #7dd3fc; display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>NETWORK ABNORMAL TRAFFIC DETECTION FRAMEWORK — DEEP REINFORCEMENT LEARNING &nbsp;|&nbsp; Dong, Xia, Wang (IEEE Wireless Comm. 2024)</h1>
+<div id="canvas-wrap"><svg id="svg"></svg></div>
+<div class="tooltip" id="tooltip"></div>
+<div id="hint">Scroll to zoom &nbsp;·&nbsp; Drag to pan &nbsp;·&nbsp; Hover nodes for details</div>
+
+<script>
+const W = window.innerWidth, H = window.innerHeight - 40;
+const svg = document.getElementById('svg');
+svg.setAttribute('width', W); svg.setAttribute('height', H);
+
+let transform = { x: W/2, y: H/2, k: 1 };
+
+const gAll = document.createElementNS('http://www.w3.org/2000/svg','g');
+gAll.setAttribute('transform', `translate(${transform.x},${transform.y}) scale(${transform.k})`);
+svg.appendChild(gAll);
+
+const gLinks = document.createElementNS('http://www.w3.org/2000/svg','g');
+const gNodes = document.createElementNS('http://www.w3.org/2000/svg','g');
+gAll.appendChild(gLinks);
+gAll.appendChild(gNodes);
+
+// ── DATA ───────────────────────────────────────────────────────────────────
+const nodes = [
+  // ROOT
+  { id:'root', label:'DRL-Based\nAbnormal Traffic\nDetection', r:52, color:'#6366f1',
+    info:'Core paper: proposes a 4-stage framework — Data Collection → Pre-processing → Feature Selection (HGSO) → Model Detection (A3CAD). Published IEEE Wireless Communications, June 2024.' },
+
+  // STAGE 1
+  { id:'s1', label:'① Data\nCollection', r:36, color:'#0ea5e9',
+    info:'Three public datasets used:\n• NSL-KDD — 41 features, 23 train / 38 test attack types, contains unknown attacks\n• UNSW-NB15 — 48 features, 9 attack types, 2.5M samples\n• AWID — 154 features, 3 attack types, WiFi environment (1.8M train)' },
+  { id:'nsl', label:'NSL-KDD', r:22, color:'#0284c7',
+    info:'Improved KDD Cup 99. 23 train / 38 test traffic types. 17 unknown attack types in test set only. Still widely used benchmark.' },
+  { id:'unsw', label:'UNSW-NB15', r:22, color:'#0284c7',
+    info:'2015 modern dataset. 2,540,044 samples. 9 attack categories: Fuzzers, Analysis, Backdoors, DoS, Exploits, Generic, Recon, Shellcode, Worms.' },
+  { id:'awid', label:'AWID', r:22, color:'#0284c7',
+    info:'WiFi 802.11 real-environment dataset. 154 features, 3 attack types: Injection, Impersonation, Flooding. Largest WiFi IDS dataset available.' },
+
+  // STAGE 2
+  { id:'s2', label:'② Dataset\nPre-processing', r:36, color:'#10b981',
+    info:'Raw traffic data contains: missing values, noise, redundant values, correlated attributes, outliers from labelling errors. Pre-processing standardises data before learning.' },
+  { id:'norm', label:'Max-Min\nNormalisation', r:22, color:'#059669',
+    info:'Scales continuous features to [0,1] range. Applied to: 32 continuous features in NSL-KDD, 28 integer + 10 float in UNSW-NB15, continuous vars in AWID.' },
+  { id:'ohe', label:'One-Hot\nEncoding', r:22, color:'#059669',
+    info:'Converts symbolic features to binary vectors.\nNSL-KDD: protocol_type(3), service(70), flag(11) → 122 total features after processing.\nUNSW-NB15: srcip, dstip, proto, state, service → 204 features.\nAWID: subtype vars → 49 features.' },
+  { id:'clean', label:'Data\nCleaning', r:22, color:'#059669',
+    info:'Remove: null-value features, network address columns, constant-value columns (AWID: 154→49). Binary features left unchanged. Timestamp features removed (UNSW-NB15).' },
+
+  // STAGE 3
+  { id:'s3', label:'③ Feature\nSelection\n(HGSO)', r:36, color:'#f59e0b',
+    info:'Henry Gas Solubility Optimisation (HGSO) selects optimal feature subset. Reduces dimensionality, removes correlated/redundant features, cuts model training time. Based on Henry\'s Law (gas solubility in liquid).' },
+  { id:'hgso_why', label:'Why HGSO?', r:22, color:'#d97706',
+    info:'Proven by Neggaz et al. (2020) to outperform same-period meta-heuristic algorithms on feature selection. Escapes local optima by repositioning worst individuals. Uses PSO updates when t < Max_iter, then HGSO position update.' },
+  { id:'hgso_out', label:'Selected\nFeatures', r:22, color:'#d97706',
+    info:'NSL-KDD: 122 → 91 features selected\nUNSW-NB15: 204 → 164 features selected\nAWID: 49 → 29 features selected' },
+  { id:'curse', label:'Curse of\nDimensionality', r:22, color:'#d97706',
+    info:'High-dimensional data causes: data sparsity, high memory/compute cost, feature interference, model accuracy degradation. Feature selection directly mitigates these.' },
+
+  // STAGE 4
+  { id:'s4', label:'④ Model\nDetection\n(A3CAD)', r:42, color:'#ec4899',
+    info:'A3CAD = Asynchronous Advantage Actor-Critic Abnormal Detection. Improves standard A3C with: (1) entropy exploration term in actor loss, (2) log(steps) term in critic loss, (3) Deep Maxout Neural Network (DMNN) as approximator.' },
+  { id:'actor', label:'Actor\nNetwork', r:26, color:'#be185d',
+    info:'Policy function approximator. Outputs probability distribution over 5 traffic classes (Normal, DoS, Probe, R2L, U2R) for NSL-KDD.\nLoss: LActor = −(1/n) Σ log π(a*t,i) + β∇p(st,i)×log p(st,i)\nEntropy term β forces exploration, avoids local optima.' },
+  { id:'critic', label:'Critic\nNetwork', r:26, color:'#be185d',
+    info:'Value function approximator. Outputs scalar state value Vt.\nLoss: LCritic = (1/n) Σ At,i × log(nt,i + 1)\nlog(steps+1) term accelerates convergence. Advantage value At = Rt − Vt.' },
+  { id:'dmnn', label:'Deep Maxout\nNeural Net\n(DMNN)', r:26, color:'#be185d',
+    info:'Architecture: Input(91) → Dense(100, ReLU) → Dense(100, ReLU) → Dense(100, Maxout+Dropout 0.2) → Dense(100, Maxout+Dropout 0.2) → Output\nActor output: 5 classes (Softmax). Critic output: 1 value (Softmax).\nMaxout + Dropout gives better function approximation.' },
+  { id:'async', label:'Async\nMulti-Agent', r:26, color:'#be185d',
+    info:'12 parallel CPU threads (i7-8700, 12 threads). Each agent has independent policy, explores different environment regions. Accumulated gradients update shared global network. No experience replay needed — decorrelation via parallelism.' },
+  { id:'reward', label:'Reward\nFunction', r:22, color:'#9d174d',
+    info:'Binary reward signal:\n• rt = 1 if predicted label a* matches true label at\n• rt = 0 otherwise\nSimple but effective for multi-class traffic classification.' },
+
+  // DRL BACKGROUND
+  { id:'drl', label:'DRL\nBackground', r:36, color:'#8b5cf6',
+    info:'Deep Reinforcement Learning = Deep Learning (perception) + Reinforcement Learning (decision-making). Key advantage: no manual feature extraction, end-to-end learning, handles dynamic environments.' },
+  { id:'valbased', label:'Value-Based\nDRL', r:26, color:'#7c3aed',
+    info:'Approximates Q-value function.\n• DQN — experience replay + target network\n• Nature DQN — separate target network with delayed parameter sync\n• DDQN — decouples action selection from Q-value estimation (fixes overestimation)' },
+  { id:'polbased', label:'Policy-Based\nDRL', r:26, color:'#7c3aed',
+    info:'Directly optimises policy.\n• PG — policy gradient, good for continuous spaces but converges to local optima\n• AC — actor-critic, temporal difference error guides both networks\n• PPO2 — importance sampling + clip shearing for stable updates\n• A3C — asynchronous multi-worker, no experience replay' },
+  { id:'a3c', label:'A3C\n(base)', r:22, color:'#5b21b6',
+    info:'Asynchronous Advantage Actor-Critic (Mnih et al., 2016). Multiple workers with independent policies update global network asynchronously. Lightweight, CPU-based, no replay buffer. A3CAD improves A3C for IDS context.' },
+
+  // CHALLENGES
+  { id:'chal', label:'Key\nChallenges', r:32, color:'#64748b',
+    info:'Problems motivating the paper: high-dimensional + massive traffic data, class imbalance (normal >> attack), unknown/zero-day attacks, real-time detection requirement, limited compute on network devices.' },
+  { id:'imbal', label:'Class\nImbalance', r:22, color:'#475569',
+    info:'In NSL-KDD: largest class = 53.46% of samples, smallest class (U2R) = 0.04%. Standard ML biases toward majority class. A3CAD with small-batch sampling handles this but still struggles on R2L and U2R.' },
+  { id:'unknown', label:'Unknown\nAttacks', r:22, color:'#475569',
+    info:'NSL-KDD test set has 17 attack types not in training set. DRL\'s generalisation via policy learning allows detection of unseen attacks — key advantage over supervised-only methods.' },
+  { id:'realtime', label:'Real-Time\nDetection', r:22, color:'#475569',
+    info:'High-speed networks require very low test/inference time. A3CAD avoids complex CNN architectures used by IA3C, achieving lower test time while maintaining higher accuracy.' },
+
+  // RESULTS
+  { id:'res', label:'Results\n& Evaluation', r:36, color:'#f97316',
+    info:'Metrics: Accuracy, Precision, Recall, F1-Score. Compared against: DQL, DRL-IDS (LightGBM+PPO2), IA3C (CNN+Attention+A3C), A3CAD without FS, proposed full framework.' },
+  { id:'nslres', label:'NSL-KDD\nResults', r:22, color:'#ea580c',
+    info:'Proposed: Acc=84.13%, P=84.35%, R=84.13%, F1=84.00%\nIA3C: Acc=80.94%, F1=80.09%\nDQL: Acc=77.15%, F1=75.28%\nHardest dataset (17 unknown attacks) → lowest absolute scores.' },
+  { id:'unswres', label:'UNSW-NB15\nResults', r:22, color:'#ea580c',
+    info:'Proposed: Acc=92.51%, P=94.35%, R=92.51%, F1=93.42%\nNo unknown attacks → higher scores than NSL-KDD.\n9 attack types, large sample count.' },
+  { id:'awidres', label:'AWID\nResults', r:22, color:'#ea580c',
+    info:'Proposed: Acc=99.21%, P=99.47%, R=99.21%, F1=99.23%\nBest results — large test set, only 3 attack types, WiFi-specific environment.' },
+  { id:'time', label:'Training &\nTest Time', r:22, color:'#ea580c',
+    info:'A3CAD is faster than IA3C and DRL-IDS.\nIA3C uses CNN+Attention → highest training/test time.\nDQL has simpler model → slightly faster than A3CAD but far lower accuracy.\nA3CAD best accuracy-speed trade-off.' },
+];
+
+const edges = [
+  ['root','s1'], ['root','s2'], ['root','s3'], ['root','s4'],
+  ['root','drl'], ['root','chal'], ['root','res'],
+  ['s1','nsl'], ['s1','unsw'], ['s1','awid'],
+  ['s2','norm'], ['s2','ohe'], ['s2','clean'],
+  ['s3','hgso_why'], ['s3','hgso_out'], ['s3','curse'],
+  ['s4','actor'], ['s4','critic'], ['s4','dmnn'], ['s4','async'], ['s4','reward'],
+  ['drl','valbased'], ['drl','polbased'], ['polbased','a3c'], ['a3c','s4'],
+  ['chal','imbal'], ['chal','unknown'], ['chal','realtime'],
+  ['res','nslres'], ['res','unswres'], ['res','awidres'], ['res','time'],
+];
+
+// ── LAYOUT (radial manual placement) ──────────────────────────────────────
+const pos = {
+  root:  [0, 0],
+  // stages
+  s1:    [-420, -180],
+  s2:    [-420,  80],
+  s3:    [-160,  320],
+  s4:    [ 200,  280],
+  // drl
+  drl:   [ 420, -180],
+  // challenges
+  chal:  [ 420,  100],
+  // results
+  res:   [  60, -320],
+
+  // s1 children
+  nsl:   [-580, -280],
+  unsw:  [-580, -160],
+  awid:  [-580,  -40],
+
+  // s2 children
+  norm:  [-600,   0],
+  ohe:   [-600, 100],
+  clean: [-600, 200],
+
+  // s3 children
+  hgso_why: [-300, 430],
+  hgso_out: [-130, 460],
+  curse:    [ 20,  430],
+
+  // s4 children
+  actor:  [ 130,  430],
+  critic: [ 260,  450],
+  dmnn:   [ 400,  420],
+  async:  [ 490,  300],
+  reward: [ 480,  200],
+
+  // drl children
+  valbased: [ 560, -260],
+  polbased: [ 560, -100],
+  a3c:      [ 560,   20],
+
+  // chal children
+  imbal:    [ 590,  50],
+  unknown:  [ 620, 140],
+  realtime: [ 590, 230],
+
+  // res children
+  nslres:  [-100, -420],
+  unswres: [  60, -460],
+  awidres: [ 220, -420],
+  time:    [ 350, -340],
+};
+
+const nodeMap = {};
+nodes.forEach(n => { nodeMap[n.id] = n; n.x = pos[n.id][0]; n.y = pos[n.id][1]; });
+
+// Draw edges
+edges.forEach(([a,b]) => {
+  const na = nodeMap[a], nb = nodeMap[b];
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  const dx = nb.x - na.x, dy = nb.y - na.y;
+  const mx = na.x + dx*0.5, my = na.y + dy*0.5;
+  path.setAttribute('d', `M${na.x},${na.y} Q${mx+dy*0.1},${my-dx*0.1} ${nb.x},${nb.y}`);
+  path.setAttribute('class','link');
+  path.setAttribute('stroke', na.color || '#64748b');
+  gLinks.appendChild(path);
+});
+
+// Draw nodes
+const tooltip = document.getElementById('tooltip');
+nodes.forEach(n => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','node');
+  g.setAttribute('transform',`translate(${n.x},${n.y})`);
+
+  const circ = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circ.setAttribute('r', n.r);
+  circ.setAttribute('fill', n.color);
+  circ.setAttribute('stroke', '#e2e8f0');
+  circ.setAttribute('stroke-opacity','0.3');
+  g.appendChild(circ);
+
+  // Text (multi-line)
+  const lines = n.label.split('\n');
+  const lineH = 13;
+  const startY = -(lines.length-1)*lineH/2;
+  lines.forEach((ln, i) => {
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('y', startY + i*lineH);
+    txt.setAttribute('font-size', n.r > 40 ? '12' : '10');
+    txt.setAttribute('font-weight', n.r > 35 ? 'bold' : 'normal');
+    txt.textContent = ln;
+    g.appendChild(txt);
+  });
+
+  g.addEventListener('mouseenter', (e) => {
+    tooltip.style.display = 'block';
+    tooltip.innerHTML = `<strong>${n.label.replace(/\n/g,' ')}</strong>${n.info.replace(/\n/g,'<br>')}`;
+  });
+  g.addEventListener('mousemove', (e) => {
+    tooltip.style.left = (e.clientX+14)+'px';
+    tooltip.style.top  = (e.clientY+14)+'px';
+  });
+  g.addEventListener('mouseleave', () => { tooltip.style.display='none'; });
+
+  gNodes.appendChild(g);
+});
+
+// ── PAN & ZOOM ─────────────────────────────────────────────────────────────
+let dragging=false, dx0=0, dy0=0, tx0=0, ty0=0;
+const wrap = document.getElementById('canvas-wrap');
+
+wrap.addEventListener('mousedown', e => {
+  dragging=true; dx0=e.clientX; dy0=e.clientY; tx0=transform.x; ty0=transform.y;
+});
+window.addEventListener('mouseup', () => dragging=false);
+window.addEventListener('mousemove', e => {
+  if(!dragging) return;
+  transform.x = tx0 + (e.clientX-dx0);
+  transform.y = ty0 + (e.clientY-dy0);
+  apply();
+});
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const mx = e.clientX, my = e.clientY - 40;
+  transform.x = mx + (transform.x - mx)*factor;
+  transform.y = my + (transform.y - my)*factor;
+  transform.k = Math.min(3, Math.max(0.2, transform.k*factor));
+  apply();
+}, { passive: false });
+
+function apply() {
+  gAll.setAttribute('transform', `translate(${transform.x},${transform.y}) scale(${transform.k})`);
+}
+</script>
+</body>
+</html>

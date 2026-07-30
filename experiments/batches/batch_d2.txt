@@ -1,0 +1,20 @@
+# ===== D.2 hypothesis ladder — ALL on the shiftval SELECTION split =====
+# Common: 51 HGSO features, 10 epochs, seed 1, 12 workers.
+# KDDTest+ is NOT touched by any of these runs.
+
+# --- baselines for comparison ---
+PY d_experiment.py --split shiftval --resample none --n_epochs 10 --n_workers 12 --seed 1 --tag d2_base_faithful --notes "D.2 baseline: faithful sampling, paper reward"
+PY d_experiment.py --split shiftval --resample class --n_epochs 10 --n_workers 12 --seed 1 --tag d2_base_classbal --notes "D.2 baseline: class-balanced sampling (current best mechanism)"
+
+# --- H1 inverse-frequency reward (Lopez-Martin 2020) ---
+PY d_experiment.py --split shiftval --reward invfreq --invfreq_power 0.5 --n_epochs 10 --n_workers 12 --seed 1 --tag d2_h1_invfreq_p50 --notes "D.2 H1: inverse-frequency reward, power 0.5"
+PY d_experiment.py --split shiftval --reward invfreq --invfreq_power 0.25 --n_epochs 10 --n_workers 12 --seed 1 --tag d2_h1_invfreq_p25 --notes "D.2 H1: inverse-frequency reward, power 0.25"
+
+# --- H2 asymmetric attack/normal reward (Decision 15 precedent) ---
+PY d_experiment.py --split shiftval --reward asymmetric --n_epochs 10 --n_workers 12 --seed 1 --tag d2_h2_asym --notes "D.2 H2: asymmetric reward, missed attack -1 / false alarm -0.5"
+
+# --- H5 subtype-aware resampling (Decision 42) ---
+PY d_experiment.py --split shiftval --resample subtype --n_epochs 10 --n_workers 12 --seed 1 --tag d2_h5_subtype --notes "D.2 H5: subtype-granularity resampling (targets guess_passwd starvation)"
+
+# --- H5 + H1 combined, only meaningful if both help individually ---
+PY d_experiment.py --split shiftval --resample subtype --reward invfreq --invfreq_power 0.25 --n_epochs 10 --n_workers 12 --seed 1 --tag d2_h5h1_combo --notes "D.2 H5+H1 combined"

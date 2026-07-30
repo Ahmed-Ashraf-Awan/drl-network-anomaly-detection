@@ -1,0 +1,5 @@
+# IA3C reruns with the CORRECT (Decision 38) configuration: beta=0.1,
+# momentum=0. The earlier UNSW/AWID collapses used beta=0.01/momentum=0.9,
+# which Decision 38 had already shown collapses to all-Normal — so those
+# results were an operator error, not a property of IA3C.
+PY ia3c.py --dataset unsw_official --t_max 32 --n_epochs 30 --n_workers 12 --notes "H.1 CORRECTION: IA3C official UNSW with the Decision 38 config (beta=0.1, momentum=0). Earlier runs used the known-collapsing beta=0.01/momentum=0.9."

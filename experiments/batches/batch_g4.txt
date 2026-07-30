@@ -1,0 +1,22 @@
+# ---- CRITICAL: the DQL control on the official UNSW split. ----
+# DQL is the only fully-specified model; on NSL-KDD it reproduced to +0.08pp
+# and that match is what validates the data pipeline. A3CAD on official UNSW
+# is 29pp below the paper, which is either a real model gap or a broken
+# pipeline. DQL distinguishes those two: if DQL also lags badly, the UNSW
+# pipeline is at fault; if DQL matches its 0.8297 target, the pipeline is
+# sound and the gap is A3CAD-specific.
+PY dql.py --dataset unsw_official --notes "G.4 CRITICAL control: DQL on the official UNSW split (paper target 0.8297)"
+
+# ---- Characterise the UNSW instability: seed3 gave 0.4828 vs 0.6942/0.7189 ----
+PY a3cad.py --dataset unsw_official --n_workers 12 --seed 4 --notes "G.4: UNSW official A3CAD+HGSO seed4 (variance characterisation; seed3 was near-trivial)"
+PY a3cad.py --dataset unsw_official --n_workers 12 --seed 5 --notes "G.4: UNSW official A3CAD+HGSO seed5"
+PY a3cad.py --dataset unsw_official --balanced_sampling --n_workers 12 --seed 1 --notes "G.4: UNSW official A3CAD+HGSO balanced sampling (collapse remedy), seed1"
+PY a3cad.py --dataset unsw_official --balanced_sampling --n_workers 12 --seed 2 --notes "G.4: UNSW official A3CAD+HGSO balanced sampling, seed2"
+
+# ---- Replicate the candidate best NSL-KDD result (plain SMOTE, 0.7976 n=1) ----
+PY d_experiment.py --split full --augment smote --n_epochs 10 --n_workers 12 --seed 2 --tag g4_smote_s2 --notes "G.4: replicate plain-SMOTE A3CAD (seed1 gave 0.7976, the highest observed), seed2"
+PY d_experiment.py --split full --augment smote --n_epochs 10 --n_workers 12 --seed 3 --tag g4_smote_s3 --notes "G.4: replicate plain-SMOTE A3CAD, seed3"
+
+# ---- Give IA3C a fair run on official UNSW: the 30-epoch run collapsed, and
+# Decision 38 established 100 epochs as its working configuration. ----
+PY ia3c.py --dataset unsw_official --t_max 32 --n_epochs 100 --n_workers 12 --notes "G.4: IA3C official UNSW at the full 100 epochs (the 30-epoch run collapsed to all-Normal)"

@@ -1,0 +1,9 @@
+# D.4 — the no-FS + subtype-resampling variant scored best F1 (0.7721) in D.3
+# on a single seed, and recovered guess_passwd far better than HGSO
+# (0.315 vs ~0.02). Confirm with two more seeds.
+PY d_experiment.py --split full --resample subtype --no_hgso --n_epochs 10 --n_workers 12 --seed 2 --tag d3_h5_full_nofs_seed2 --notes "D.4 H5 no-FS confirm, seed2"
+PY d_experiment.py --split full --resample subtype --no_hgso --n_epochs 10 --n_workers 12 --seed 3 --tag d3_h5_full_nofs_seed3 --notes "D.4 H5 no-FS confirm, seed3"
+# Control: class-balanced (not subtype) without FS, 2 seeds, to separate the
+# contribution of "no feature selection" from "subtype granularity".
+PY d_experiment.py --split full --resample class --no_hgso --n_epochs 10 --n_workers 12 --seed 1 --tag d4_classbal_nofs_seed1 --notes "D.4 control: class-balanced no-FS seed1"
+PY d_experiment.py --split full --resample class --no_hgso --n_epochs 10 --n_workers 12 --seed 2 --tag d4_classbal_nofs_seed2 --notes "D.4 control: class-balanced no-FS seed2"

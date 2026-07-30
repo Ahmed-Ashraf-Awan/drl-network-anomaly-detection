@@ -1,0 +1,10 @@
+# D.3 — confirm the D.2 screening winner (H5 subtype-aware resampling) on the
+# FULL split with 3 seeds. This is the reporting configuration: trained on all
+# of KDDTrain+, evaluated on KDDTest+. Configuration was chosen on the shift-
+# validation split only; KDDTest+ was not used for selection.
+PY d_experiment.py --split full --resample subtype --n_epochs 10 --n_workers 12 --seed 1 --tag d3_h5_full_seed1 --notes "D.3 H5 confirm: subtype resampling, full split, seed1"
+PY d_experiment.py --split full --resample subtype --n_epochs 10 --n_workers 12 --seed 2 --tag d3_h5_full_seed2 --notes "D.3 H5 confirm: subtype resampling, full split, seed2"
+PY d_experiment.py --split full --resample subtype --n_epochs 10 --n_workers 12 --seed 3 --tag d3_h5_full_seed3 --notes "D.3 H5 confirm: subtype resampling, full split, seed3"
+# Exploratory: same mechanism without feature selection (Phase B found no-FS
+# generalises better to shifted minority classes).
+PY d_experiment.py --split full --resample subtype --no_hgso --n_epochs 10 --n_workers 12 --seed 1 --tag d3_h5_full_nofs_seed1 --notes "D.3 H5 exploratory: subtype resampling, no feature selection, seed1"

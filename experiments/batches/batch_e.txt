@@ -1,0 +1,10 @@
+# Phase E — UNSW-NB15 and AWID model runs.
+# t_max=32 at this scale: ~5x faster at equal validation accuracy on NSL-KDD
+# (documented in the A3CAD NSL-KDD conclusion, 2026-07-14). 1.8M rows each.
+# AWID first (14 HGSO features, fastest).
+PY a3cad.py --dataset awid --t_max 32 --n_workers 12 --seed 1 --notes "Phase E: AWID A3CAD + HGSO (14 feat), t_max=32, seed1"
+PY a3cad.py --dataset awid --no_hgso --t_max 32 --n_workers 12 --seed 1 --notes "Phase E: AWID A3CAD w/o FS (49 feat), t_max=32, seed1"
+PY dql.py --dataset awid --notes "Phase E: AWID DQL baseline - the fully-specified control model"
+PY a3cad.py --dataset unsw --t_max 32 --n_workers 12 --seed 1 --notes "Phase E: UNSW A3CAD + HGSO (79 feat), t_max=32, seed1"
+PY a3cad.py --dataset unsw --no_hgso --t_max 32 --n_workers 12 --seed 1 --notes "Phase E: UNSW A3CAD w/o FS (204 feat), t_max=32, seed1"
+PY dql.py --dataset unsw --notes "Phase E: UNSW DQL baseline - the fully-specified control model"

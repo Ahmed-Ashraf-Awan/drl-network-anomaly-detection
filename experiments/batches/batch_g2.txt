@@ -1,0 +1,17 @@
+# ---- Supervisor item 1: does the paper's 91-feature count help? ----
+# 3 seeds, because D.1 measured a 1.0-1.7pp noise floor and the effect may be
+# smaller than that. Compare against the 51-feature 3-seed baseline
+# (0.7783 +/- 0.0044 faithful).
+PY a3cad.py --dataset nslkdd --hgso_variant k91 --n_workers 12 --seed 1 --notes "G.2 supervisor#1: NSL-KDD forced 91 HGSO features, seed1"
+PY a3cad.py --dataset nslkdd --hgso_variant k91 --n_workers 12 --seed 2 --notes "G.2 supervisor#1: NSL-KDD forced 91 HGSO features, seed2"
+PY a3cad.py --dataset nslkdd --hgso_variant k91 --n_workers 12 --seed 3 --notes "G.2 supervisor#1: NSL-KDD forced 91 HGSO features, seed3"
+# beta=0 control: HGSO's own choice with no sparsity penalty (66 features)
+PY a3cad.py --dataset nslkdd --hgso_variant beta0 --n_workers 12 --seed 1 --notes "G.2 control: NSL-KDD HGSO beta=0 natural 66 features, seed1"
+
+# ---- Supervisor item 2: does the SMOTE gain transfer from RF to A3CAD? ----
+PY d_experiment.py --split full --augment svmsmote --n_epochs 10 --n_workers 12 --seed 1 --tag g2_svmsmote_s1 --notes "G.2 supervisor#2: SVMSMOTE augmentation + A3CAD, seed1"
+PY d_experiment.py --split full --augment svmsmote --n_epochs 10 --n_workers 12 --seed 2 --tag g2_svmsmote_s2 --notes "G.2 supervisor#2: SVMSMOTE augmentation + A3CAD, seed2"
+PY d_experiment.py --split full --augment smote --n_epochs 10 --n_workers 12 --seed 1 --tag g2_smote_s1 --notes "G.2 supervisor#2: SMOTE augmentation + A3CAD, seed1"
+
+# ---- Supervisor item 3: corrected UNSW (official split) ----
+PY hgso.py --dataset unsw_official --notes "G.2: HGSO on the corrected official UNSW split (Decision 49)"

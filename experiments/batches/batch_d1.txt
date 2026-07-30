@@ -1,0 +1,12 @@
+# D.1 seeded baselines — HGSO + balanced sampling, 10 epochs, 3 seeds
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 10 --n_workers 12 --seed 1 --notes "D.1 seeded baseline: HGSO balanced 10ep seed1"
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 10 --n_workers 12 --seed 2 --notes "D.1 seeded baseline: HGSO balanced 10ep seed2"
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 10 --n_workers 12 --seed 3 --notes "D.1 seeded baseline: HGSO balanced 10ep seed3"
+# D.1 — HGSO + balanced, 30 epochs, 3 seeds (settles the C.7 epoch question)
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 30 --n_workers 12 --seed 1 --notes "D.1 seeded baseline: HGSO balanced 30ep seed1"
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 30 --n_workers 12 --seed 2 --notes "D.1 seeded baseline: HGSO balanced 30ep seed2"
+PY a3cad.py --dataset nslkdd --balanced_sampling --n_epochs 30 --n_workers 12 --seed 3 --notes "D.1 seeded baseline: HGSO balanced 30ep seed3"
+# D.1 — paper-faithful reference (no balanced sampling), 10 epochs, 3 seeds
+PY a3cad.py --dataset nslkdd --n_epochs 10 --n_workers 12 --seed 1 --notes "D.1 seeded baseline: HGSO faithful 10ep seed1"
+PY a3cad.py --dataset nslkdd --n_epochs 10 --n_workers 12 --seed 2 --notes "D.1 seeded baseline: HGSO faithful 10ep seed2"
+PY a3cad.py --dataset nslkdd --n_epochs 10 --n_workers 12 --seed 3 --notes "D.1 seeded baseline: HGSO faithful 10ep seed3"

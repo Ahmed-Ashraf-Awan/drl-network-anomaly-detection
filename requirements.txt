@@ -1,0 +1,29 @@
+# ============================================================
+# DRL Abnormal Traffic Detection — Python Environment
+# Paper: Dong, Xia, Wang 2024 (IEEE Wireless Communications)
+# ============================================================
+
+# Core ML / DRL
+# Install with CUDA: pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch>=2.2.0              # A3CAD implementation — GPU (RTX 4050) via CUDA 12.8
+numpy>=1.26.0             # Array operations
+
+# Reinforcement-learning environment
+gymnasium>=0.29.0         # IDSEnvironment base class in ids_env.py (CORE dependency;
+                          #   was missing from this file until the 2026-07-30 audit,
+                          #   so a fresh clone could not run at all)
+
+# Data handling
+pandas>=2.2.0             # Dataset loading and manipulation
+scikit-learn>=1.4.0       # KNN fitness evaluator for HGSO; preprocessing utilities
+lightgbm>=4.0.0           # DRL-IDS feature-selection stage (drl_ids.py --lgbm_k)
+imbalanced-learn>=0.12.0  # SMOTE / SVMSMOTE / ADASYN for the augmentation
+                          #   experiments (augment_probe.py, d_experiment.py --augment)
+
+# Utilities
+tqdm>=4.66.0              # Progress bars (HGSO population iterations, training loops)
+matplotlib>=3.8.0         # Plotting results (accuracy curves, confusion matrices)
+seaborn>=0.13.0           # Confusion matrix heatmaps
+
+# Optional but recommended
+joblib>=1.3.0             # Parallel KNN evaluation inside HGSO (speeds up fitness computation)

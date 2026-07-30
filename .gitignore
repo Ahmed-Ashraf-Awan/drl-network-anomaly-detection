@@ -1,0 +1,68 @@
+# ── Datasets and derived arrays ───────────────────────────────────────────────
+# data/ is ~21 GB. It is excluded for three separate reasons, each sufficient:
+#   1. Size. Single files reach 4.3 GB; GitHub rejects anything over 100 MB and
+#      warns above 50 MB.
+#   2. Redistribution rights. AWID required per-user registration with the
+#      University of the Aegean, and NSL-KDD / UNSW-NB15 have their own terms.
+#      Mirroring them in a public repo would redistribute data we only have a
+#      licence to use.
+#   3. Reproducibility does not need them. preprocessing.py rebuilds every
+#      processed array from the raw downloads, and the run history is preserved
+#      in results_log.csv (which IS committed).
+data/
+
+# ── Virtual environment ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ── Model checkpoints and result blobs ───────────────────────────────────────
+# Regenerable by rerunning the training scripts; large and binary.
+*.pt
+*.pth
+*.pkl
+*.npy
+
+# ── Scratch ──────────────────────────────────────────────────────────────────
+*.tmp
+*.bak
+experiments/logs/*.log
+!experiments/logs/.gitkeep
+
+# ── OS / editor ──────────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# ── Deliberately KEPT (documented here so nobody adds them above) ────────────
+# results_log.csv     append-only record of all 88 runs — the reproducibility index
+# results.csv         curated headline numbers
+# docs/**/*.md        reports and the full decision log
+# docs/*.docx         report deliverable
+# docs/papers/*.pdf   source papers (already excluded below if licensing requires)
+
+# ── Copyright: source papers must NOT be redistributed ───────────────────────
+# The IEEE paper's own footer reads "Authorized licensed use limited to: Oulu
+# University" — it was obtained under an institutional licence that does not
+# permit republication. The other four are likewise publisher-copyrighted.
+# Anyone reproducing this work should obtain them from IEEE / Elsevier / MDPI.
+docs/papers/
+*.pdf
+
+# ── Third-party contact details (PII) ────────────────────────────────────────
+# Contains researchers' email addresses and the author's university address.
+docs/progress_logs/author_emails.md
+
+# ── Machine-local tool configuration ─────────────────────────────────────────
+.claude/settings.local.json
