@@ -9,7 +9,24 @@
 #   3. Reproducibility does not need them. preprocessing.py rebuilds every
 #      processed array from the raw downloads, and the run history is preserved
 #      in results_log.csv (which IS committed).
-data/
+# Note the pattern below excludes directory CONTENTS (data/*) rather than the
+# directory itself (data/). git never descends into an excluded directory, so
+# "data/" plus a "!" negation underneath silently does nothing — each parent
+# level has to be re-included explicitly for the exception to work.
+data/*
+!data/processed/
+data/processed/*
+
+# EXCEPTION: the per-run snapshot record IS tracked. Only 93 MB across 87 runs
+# (largest single file 5.9 MB, well under GitHub's 100 MB limit), and it is the
+# reproducibility record behind every result in the reports: each directory
+# holds one run's exact config, metrics, confusion matrix and predictions.
+# It is append-only — run_logger writes each directory once and never modifies
+# it — so git stores each blob once with no churn. It is also NOT regenerable:
+# an unseeded A3CAD rerun lands 1-1.7pp away, so a lost snapshot can only be
+# approximated, never recreated. Excluding it under the blanket "data/ is 21 GB"
+# rule was wrong; corrected 2026-07-30.
+!data/processed/_runs/
 
 # ── Virtual environment ──────────────────────────────────────────────────────
 venv/
@@ -25,11 +42,16 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ── Model checkpoints and result blobs ───────────────────────────────────────
-# Regenerable by rerunning the training scripts; large and binary.
+# Regenerable by rerunning the training scripts; large and binary. Note the
+# negations above keep the _runs snapshots, which are NOT regenerable — an
+# unseeded A3CAD rerun lands 1-1.7pp away, so a lost snapshot cannot be
+# recreated, only approximated.
 *.pt
 *.pth
 *.pkl
 *.npy
+!data/processed/_runs/**/*.pkl
+!data/processed/_runs/**/*.pt
 
 # ── Scratch ──────────────────────────────────────────────────────────────────
 *.tmp
