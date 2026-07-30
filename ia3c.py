@@ -121,6 +121,70 @@ class AttentionActor(nn.Module):
         return policy
 
 
+class AttentionActorV2(nn.Module):
+    """REPRODUCTION+ actor. Audit finding B-3.
+
+    Not the paper's, and not our reconstruction of it -- a deliberate change to
+    two capacity bottlenecks in `AttentionActor`, kept behind
+    `--actor_arch perfeature` so the faithful path is untouched:
+
+      1. `AttentionActor` maps EVERY feature's scalar value through the same
+         `Linear(1, attn_dim)`. Feature identity enters only as an additive
+         constant (`feat_id`), so the value->vector transformation cannot
+         differ per feature: a 0.8 in `src_bytes` and a 0.8 in `duration` are
+         embedded identically up to an offset. Here each feature gets its own
+         scale and offset, so the transformation is per-feature.
+      2. `AttentionActor` mean-pools the D context vectors before the head,
+         discarding which feature contributed what. Here pooling is
+         attention-weighted by a learned query, so the head can concentrate on
+         the features that matter for the current flow.
+
+    Why this is worth measuring even after Decision 72. The ceiling diagnostic
+    bounded what a better optimiser can recover -- but it measured A3CAD's
+    DMNN. It says nothing about IA3C, whose 0.7411 could be an architectural
+    capacity limit rather than the shared representation ceiling. IA3C also
+    carries the largest NSL-KDD gap (-6.8pp) and a macro-recall of 0.258 on
+    UNSW, which is the signature of a head that cannot separate classes rather
+    than of data that cannot be separated.
+
+    Latitude for the change comes from Decision 36: this architecture is
+    already a documented reconstruction, since Zhou's attention runs over time
+    steps of sequential windows, not over the features of a single flow.
+    Attribute names `out_proj` and `attn_dim` are preserved because the worker
+    introspects them.
+    """
+    def __init__(self, input_dim: int, n_classes: int, attn_dim: int = ATTN_DIM):
+        super().__init__()
+        self.attn_dim = attn_dim
+        # Per-feature scale and offset, replacing the shared Linear(1, d).
+        # Initialised to match what the shared layer does at init (unit scale,
+        # small offset) so the change is to capacity, not to initialisation.
+        self.w_feat = nn.Parameter(torch.randn(input_dim, attn_dim) * 0.5)
+        self.b_feat = nn.Parameter(torch.randn(input_dim, attn_dim) * 0.02)
+        self.Wq = nn.Linear(attn_dim, attn_dim, bias=False)
+        self.Wk = nn.Linear(attn_dim, attn_dim, bias=False)
+        self.Wv = nn.Linear(attn_dim, attn_dim, bias=False)
+        # Learned query for attention-weighted pooling, replacing mean().
+        self.pool_q = nn.Parameter(torch.randn(attn_dim) * 0.02)
+        self.out_proj = nn.Linear(attn_dim, n_classes)
+        self.scale = math.sqrt(attn_dim)
+
+    def forward(self, x: torch.Tensor):
+        E = x.unsqueeze(2) * self.w_feat + self.b_feat   # (batch, D, attn_dim)
+
+        Q, K, V = self.Wq(E), self.Wk(E), self.Wv(E)
+        attn = F.softmax(torch.bmm(Q, K.transpose(1, 2)) / self.scale, dim=-1)
+        ctx = torch.bmm(attn, V)                         # (batch, D, attn_dim)
+
+        w = F.softmax(ctx @ self.pool_q / self.scale, dim=1)     # (batch, D)
+        pooled = (ctx * w.unsqueeze(2)).sum(dim=1)               # (batch, attn_dim)
+        return F.softmax(self.out_proj(pooled), dim=-1)
+
+
+ACTOR_ARCHS = {"shared": AttentionActor, "perfeature": AttentionActorV2}
+ACTOR_ARCH  = "shared"      # faithful by default; --actor_arch overrides
+
+
 # ---- Critic: 3-layer feedforward with ReLU (Conclusions, page 19) ----------
 
 class FeedforwardCritic(nn.Module):
@@ -140,9 +204,10 @@ class FeedforwardCritic(nn.Module):
 
 class IA3CNet(nn.Module):
     def __init__(self, input_dim: int, n_classes: int,
-                 attn_dim: int = ATTN_DIM, critic_hidden: int = 128):
+                 attn_dim: int = ATTN_DIM, critic_hidden: int = 128,
+                 actor_arch: str = "shared"):
         super().__init__()
-        self.actor  = AttentionActor(input_dim, n_classes, attn_dim)
+        self.actor  = ACTOR_ARCHS[actor_arch](input_dim, n_classes, attn_dim)
         self.critic = FeedforwardCritic(input_dim, critic_hidden)
 
     def forward(self, x: torch.Tensor):
@@ -198,7 +263,12 @@ def _ia3c_worker(worker_id, global_model, optimizer, lock,
     # Local model is constructed ONCE per worker; only the weights are
     # re-synced from the global model each cycle (constructing a fresh
     # network every t_max steps added ~2.5M allocations per full run).
-    local_model = IA3CNet(input_dim, n_cls, attn_dim).to(device)
+    # The worker rebuilds the network from the global model's shape, so the
+    # actor architecture has to be read off the global model too -- otherwise
+    # --actor_arch perfeature would silently train faithful workers.
+    arch = next(k for k, v in ACTOR_ARCHS.items()
+                if type(global_model.actor) is v)
+    local_model = IA3CNet(input_dim, n_cls, attn_dim, actor_arch=arch).to(device)
 
     while not terminated:
         # ---- Sync local weights from global ----
@@ -303,7 +373,7 @@ class IA3C:
                  gamma=GAMMA, lr=LR, beta=BETA,
                  epsilon=EPSILON, t_max=T_MAX,
                  n_epochs=N_EPOCHS, n_workers=N_WORKERS,
-                 attn_dim=ATTN_DIM, momentum=0.9):
+                 attn_dim=ATTN_DIM, momentum=0.9, actor_arch="shared"):
         self.input_dim  = input_dim
         self.n_classes  = n_classes
         self.gamma      = gamma
@@ -314,11 +384,13 @@ class IA3C:
         self.n_epochs   = n_epochs
         self.n_workers  = min(n_workers, os.cpu_count() or 4)
         self.attn_dim   = attn_dim
+        self.actor_arch = actor_arch
         # Async A3C with Python threading requires CPU.
         # Multiple threads sharing a CUDA default stream cause silent tensor
         # corruption. The paper (Zhou 2021) explicitly uses 12 CPU threads.
         self.device     = torch.device("cpu")
-        self.model      = IA3CNet(input_dim, n_classes, attn_dim).to(self.device)
+        self.model      = IA3CNet(input_dim, n_classes, attn_dim,
+                                  actor_arch=actor_arch).to(self.device)
         # Paper states RMSProp with momentum for the RL network; the momentum
         # VALUE is not stated (0.9 was our default; Mnih 2016 A3C RMSProp
         # uses momentum=0). Exposed as a parameter for the stability ablation.
@@ -448,7 +520,10 @@ class IA3C:
 
 def run_dataset(name, load_existing=False, notes=""):
     n_classes   = N_CLASSES[name]
-    out_dir     = os.path.join(DATA_DIR, f"{name}_ia3c")
+    # The reproduction+ actor gets its own output directory so it can never
+    # overwrite the faithful run's model or predictions.
+    suffix      = "" if ACTOR_ARCH == "shared" else f"_{ACTOR_ARCH}"
+    out_dir     = os.path.join(DATA_DIR, f"{name}_ia3c{suffix}")
     model_path  = os.path.join(out_dir, "ia3c_model.pt")
     result_path = os.path.join(out_dir, "ia3c_result.pkl")
     os.makedirs(out_dir, exist_ok=True)
@@ -471,7 +546,8 @@ def run_dataset(name, load_existing=False, notes=""):
         model = IA3C(input_dim=input_dim, n_classes=n_classes,
                      gamma=GAMMA, lr=LR, beta=BETA, epsilon=EPSILON,
                      t_max=T_MAX, n_epochs=N_EPOCHS, n_workers=N_WORKERS,
-                     attn_dim=ATTN_DIM, momentum=MOMENTUM)
+                     attn_dim=ATTN_DIM, momentum=MOMENTUM,
+                     actor_arch=ACTOR_ARCH)
         model.fit(train_env)
         model.save(model_path)
 
@@ -493,15 +569,18 @@ def run_dataset(name, load_existing=False, notes=""):
         "gamma": GAMMA, "lr": LR, "beta": BETA, "epsilon": EPSILON,
         "t_max": T_MAX, "n_epochs": N_EPOCHS, "n_workers": N_WORKERS,
         "attn_dim": ATTN_DIM, "momentum": MOMENTUM,
+        "actor_arch": ACTOR_ARCH,
     }
     run_logger.log_run(dataset=name, model="ia3c", config=run_config,
-                       results=results, notes=notes, model_src_path=model_path)
+                       results=results, notes=notes, model_src_path=model_path,
+                       variant=None if ACTOR_ARCH == "shared" else ACTOR_ARCH)
 
     return results
 
 
 def main():
     global GAMMA, LR, BETA, EPSILON, T_MAX, N_EPOCHS, N_WORKERS, ATTN_DIM
+    global ACTOR_ARCH
     parser = argparse.ArgumentParser(
         description="IA3C baseline for network intrusion detection (Zhou 2021)")
     parser.add_argument("--dataset",   default="nslkdd", help="nslkdd, unsw, awid, unsw_official, or all")
@@ -514,6 +593,15 @@ def main():
     parser.add_argument("--n_epochs",  type=int,   default=N_EPOCHS)
     parser.add_argument("--n_workers", type=int,   default=N_WORKERS)
     parser.add_argument("--attn_dim",  type=int,   default=ATTN_DIM)
+    parser.add_argument("--actor_arch", choices=["shared", "perfeature"],
+                        default="shared",
+                        help="REPRODUCTION+ (audit B-3). 'shared' is the "
+                             "faithful actor: one Linear(1,d) for every "
+                             "feature, mean-pooled over feature tokens. "
+                             "'perfeature' gives each feature its own scale "
+                             "and offset and pools by learned attention "
+                             "instead of the mean. Writes to its own output "
+                             "directory.")
     parser.add_argument("--momentum",  type=float, default=0.9,
                         help="RMSProp momentum (paper says 'with momentum', "
                              "value unstated; Mnih 2016 uses 0)")
@@ -526,6 +614,7 @@ def main():
     EPSILON, T_MAX     = args.epsilon, args.t_max
     N_EPOCHS, N_WORKERS = args.n_epochs, args.n_workers
     ATTN_DIM           = args.attn_dim
+    ACTOR_ARCH         = args.actor_arch
     global MOMENTUM
     MOMENTUM           = args.momentum
 
