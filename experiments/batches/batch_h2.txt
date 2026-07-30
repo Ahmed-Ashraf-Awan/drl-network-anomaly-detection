@@ -1,0 +1,36 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# H.2 - H.5, priority-ordered. If it overruns, the tail (H.5) is the least
+# consequential. Sequential only: never overlap two training jobs, and do not
+# run heavy analysis alongside them — CPU contention alters A3C thread
+# interleaving (this is why the H.1 IA3C run took 136 min instead of 90).
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ---- H.2  UNSW IP-encoding: turn the label-oracle finding into a measurement
+# Arm C (address columns alone) is the decisive one.
+PY ip_feature_test.py --rows 600000 --jobs 6
+
+# ---- H.3  HGSO with the macro-recall objective (Decision 63 fix)
+# Cheap datasets first so the selected feature counts are known early.
+PY hgso.py --dataset awid --fitness macro_recall --variant macroR --notes "H.3: AWID HGSO with macro-recall fitness (Decision 63 fix; unweighted accuracy was majority-dominated on 91%-Normal data)"
+PY hgso.py --dataset unsw --fitness macro_recall --variant macroR --notes "H.3: UNSW HGSO with macro-recall fitness"
+PY hgso.py --dataset nslkdd --fitness macro_recall --variant macroR --notes "H.3: NSL-KDD HGSO with macro-recall fitness"
+PY hgso.py --dataset unsw_official --fitness macro_recall --variant macroR --notes "H.3: UNSW-official HGSO with macro-recall fitness"
+
+# ---- H.3b  Retrain on the new masks. AWID first: that is where the
+# unweighted-accuracy defect did the most damage (Injection recall 0.000 with
+# feature selection vs 0.846 without).
+PY a3cad.py --dataset awid --hgso_variant macroR --balanced_sampling --t_max 32 --n_workers 12 --seed 1 --notes "H.3b: AWID A3CAD on macro-recall HGSO features, balanced sampling"
+PY a3cad.py --dataset nslkdd --hgso_variant macroR --n_workers 12 --seed 1 --notes "H.3b: NSL-KDD A3CAD on macro-recall HGSO features, seed1"
+PY a3cad.py --dataset nslkdd --hgso_variant macroR --n_workers 12 --seed 2 --notes "H.3b: NSL-KDD A3CAD on macro-recall HGSO features, seed2"
+PY a3cad.py --dataset nslkdd --hgso_variant macroR --n_workers 12 --seed 3 --notes "H.3b: NSL-KDD A3CAD on macro-recall HGSO features, seed3"
+
+# ---- H.4  IA3C on AWID with the corrected config (defaults now beta=0.1,
+# momentum=0). Fills the last grid cell; the earlier collapse used the
+# known-bad values so it was never a valid test.
+PY ia3c.py --dataset awid --t_max 32 --n_epochs 10 --n_workers 12 --notes "H.4: IA3C on AWID with the Decision 38 config (beta=0.1, momentum=0). Earlier run used the known-collapsing beta=0.01/momentum=0.9."
+
+# ---- H.5  Seed repeats to bring UNSW/AWID reproduction+ rows to n>=3
+PY a3cad.py --dataset unsw_official --no_hgso --n_workers 12 --seed 2 --notes "H.5: UNSW-official A3CAD w/o FS seed2 (row was n=1)"
+PY a3cad.py --dataset unsw_official --no_hgso --n_workers 12 --seed 3 --notes "H.5: UNSW-official A3CAD w/o FS seed3"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --t_max 32 --n_workers 12 --seed 2 --notes "H.5: AWID A3CAD w/o FS balanced seed2 (the only working AWID config, was n=1)"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --t_max 32 --n_workers 12 --seed 3 --notes "H.5: AWID A3CAD w/o FS balanced seed3"
