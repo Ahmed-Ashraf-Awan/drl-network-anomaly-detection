@@ -42,22 +42,50 @@ tabular ordering and adding a third model family to Decision 45's evidence.
 
 ---
 
-## 2. Running right now
+## 2. Cross-dataset: the decomposition does NOT generalise (Decision 73)
 
-`ceiling_diagnostic.py` on **unsw_official** (60 epochs) and **awid** (15
-epochs — train accuracy already hits 0.998 after one epoch on 1.8M rows).
-Output to `$TEMP/ceiling_unsw.log` and `$TEMP/ceiling_awid.log`.
+Nothing is running.
 
-This is the supervisor's cross-dataset question in its strongest form: if the
-35/65 split reappears on datasets with different feature spaces, class counts
-and failure modes, the finding is a property of the reproduction rather than of
-NSL-KDD.
+| dataset | our RL | DMNN+CE | paper | optimiser share | DMNN **train** acc |
+|---|---|---|---|---|---|
+| NSL-KDD | 0.7783 | 0.8001 | 0.8413 | ~35% | **0.9981** |
+| UNSW-official | 0.7127 | 0.7461 | 0.9034 | ~18% | **0.8244** |
+| AWID | 0.9125 | 0.9548 | 0.9743 | *invalid, see below* | 0.9995 |
 
-**One AWID number is already in hand** from the 1-epoch smoke run, and it does
-not depend on epochs because it is the gradient-boosting arm: **LightGBM 0.9548
-acc / macro-recall 0.6009, 4/4 classes** — against our best working A3CAD
-config at 0.9125 and the trivial all-Normal baseline at 0.9221. On AWID the
-tabular ordering is the usual one, the opposite of NSL-KDD.
+**Three datasets, three unrelated failure mechanisms** — which is evidence
+*against* a shared implementation defect, since a common bug would leave a
+common signature.
+
+- **NSL-KDD** — fits its training distribution essentially perfectly (0.9981)
+  and loses ~20pp on test. A covariate-shift ceiling.
+- **UNSW-official** — cannot fit even in-distribution: **0.8244 train** with a
+  strictly stronger optimiser and 60 epochs. Analysis 0.006, Backdoors 0.065,
+  DoS 0.081 recall *supervised*, and DoS has 4089 test rows, so it is not
+  imbalance. Representation insufficiency, corroborating Decision 60's IP
+  oracle.
+- **AWID** — the accuracy-anchored split (68% optimiser) is **invalid** by this
+  project's own Decision 46: the trivial all-Normal baseline (0.9221) outranks
+  the working detector (0.9125) on weighted accuracy. Re-anchored on
+  macro-recall the ordering inverts:
+
+  | | macro-recall |
+  |---|---|
+  | **A3CAD no-FS class-balanced (ours, RL)** | **0.6201** |
+  | LightGBM | 0.6009 |
+  | DMNN + class-weighted CE | 0.4941 |
+  | DMNN + cross-entropy | 0.2511 (collapses to 2/4 classes) |
+
+  Our RL model detects more attacks than a strictly stronger optimiser on the
+  same architecture and than gradient boosting on the same features. **The
+  optimiser headroom on AWID is negative.** `ceiling_diagnostic.py` now prints
+  both decompositions and says outright that accuracy is not a valid basis
+  there; the wrong first reading is recorded in Decision 73 rather than
+  replaced, because it is the second time a hardcoded metric choice inside this
+  one script produced a confident wrong answer.
+
+LightGBM sits *below* the neural net on NSL-KDD (0.7051 vs 0.8001) and
+UNSW-official (0.6911 vs 0.7461) and *above* it on AWID — the tabular ordering
+is itself dataset-dependent here.
 
 ---
 

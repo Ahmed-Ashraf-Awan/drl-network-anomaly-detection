@@ -73,11 +73,13 @@ ANCHORS = {
     "unsw_official": dict(rl=0.7127, paper=0.9034,
                           note="A3CAD no-FS (HGSO variant is bimodal, 0.6131) "
                                "vs Dong no-FS"),
-    "awid":          dict(rl=0.9125, paper=0.9743,
+    "awid":          dict(rl=0.9125, paper=0.9743, rl_macro=0.6201,
                           note="A3CAD no-FS class-balanced, the only working "
-                               "AWID config, vs Dong no-FS. NOTE the trivial "
-                               "all-Normal baseline here is 0.9221 - higher "
-                               "than the working detector"),
+                               "AWID config, vs Dong no-FS. The trivial "
+                               "all-Normal baseline here is 0.9221 - HIGHER "
+                               "than the working detector, so the accuracy "
+                               "decomposition below is not valid on this "
+                               "dataset; read the macro-recall block"),
 }
 
 
@@ -106,7 +108,7 @@ def report(name, y, yp, n_classes, y_tr=None, yp_tr=None):
     # working detector from a collapsed one. These two can.
     print(f"  {'':<34} macro-recall {np.mean(rec):.4f}   "
           f"predicts {len(np.unique(yp))}/{n_classes} classes")
-    return acc, f1
+    return acc, f1, float(np.mean(rec))
 
 
 def train_dmnn_ce(Xtr, ytr, Xte, n_classes, epochs, lr, weighted, seed=1):
@@ -170,8 +172,14 @@ def main():
     ypath = yfix if os.path.exists(yfix) else os.path.join(src, "test_y.npy")
     yte = np.load(ypath, allow_pickle=True).astype(int)
     n_classes = int(max(ytr.max(), yte.max())) + 1
-    names = CLASS_NAMES.get(args.dataset,
-                            [f"c{i}" for i in range(n_classes)])
+    names = CLASS_NAMES.get(args.dataset)
+    if names is None:
+        try:
+            import pickle
+            with open(os.path.join(src, "meta.pkl"), "rb") as fh:
+                names = pickle.load(fh)["class_names"]
+        except Exception:
+            names = [f"c{i}" for i in range(n_classes)]
 
     print(f"  {args.dataset}: train {Xtr.shape}, test {Xte.shape}, "
           f"{n_classes} classes   labels <- {os.path.basename(ypath)}")
@@ -185,10 +193,13 @@ def main():
     print("  --- DMNN (A3CAD's exact architecture), supervised cross-entropy ---")
     yp, yp_tr = train_dmnn_ce(Xtr, ytr, Xte, n_classes, args.epochs, 1e-3,
                               weighted=False)
-    a1, _ = report("DMNN + cross-entropy", yte, yp, n_classes, ytr, yp_tr)
+    macro = {}
+    a1, _, macro["DMNN + cross-entropy"] = report(
+        "DMNN + cross-entropy", yte, yp, n_classes, ytr, yp_tr)
     yp, yp_tr = train_dmnn_ce(Xtr, ytr, Xte, n_classes, args.epochs, 1e-3,
                               weighted=True)
-    a2, _ = report("DMNN + class-weighted CE", yte, yp, n_classes, ytr, yp_tr)
+    a2, _, macro["DMNN + class-weighted CE"] = report(
+        "DMNN + class-weighted CE", yte, yp, n_classes, ytr, yp_tr)
 
     print()
     print("  --- LightGBM (architecture-independent upper bound) ---")
@@ -198,8 +209,9 @@ def main():
                                  learning_rate=0.05, n_jobs=args.jobs,
                                  verbose=-1, random_state=0)
         clf.fit(Xtr, ytr)
-        a3, _ = report("LightGBM", yte, clf.predict(Xte), n_classes,
-                       ytr, clf.predict(Xtr))
+        a3, _, macro["LightGBM"] = report(
+            "LightGBM", yte, clf.predict(Xte), n_classes,
+            ytr, clf.predict(Xtr))
     except Exception as e:
         a3 = None
         print(f"    skipped: {type(e).__name__}: {e}")
@@ -227,6 +239,23 @@ def main():
         print(f"    optimiser accounts for ~{share:.0f}% of the gap; "
               f"~{100 - share:.0f}% survives a strictly")
         print("    stronger optimiser on identical architecture and data.")
+    # Decision 46: on AWID the weighted metrics rank a collapsed model above a
+    # working one, so an accuracy-anchored decomposition is meaningless there.
+    # Redo it on macro-recall, which is the figure that separates them.
+    if "rl_macro" in anchor:
+        print("  ---- and again on macro-recall, the metric that works here ----")
+        print(f"    our best RL result             {anchor['rl_macro']:.4f}")
+        for nm, mr in sorted(macro.items(), key=lambda kv: -kv[1]):
+            flag = "  <- best supervised" if mr == max(macro.values()) else ""
+            print(f"    {nm:<30} {mr:.4f}{flag}")
+        if anchor["rl_macro"] >= max(macro.values()):
+            print()
+            print("    Our RL model is the BEST detector measured on this")
+            print("    dataset. There is no optimiser headroom to recover: a")
+            print("    strictly stronger optimiser on the same architecture,")
+            print("    and gradient boosting on the same features, both detect")
+            print("    FEWER attacks. The accuracy split above is an artifact")
+            print("    of ranking on a metric a degenerate model wins.")
     print()
     print("  NSL-KDD reference (Decision 72): 35% optimiser / 65% not.")
     print("  A similar split here means the cause is shared across datasets;")
