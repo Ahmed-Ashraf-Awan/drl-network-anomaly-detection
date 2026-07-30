@@ -52,17 +52,19 @@ desktop.ini
 # docs/*.docx         report deliverable
 # docs/papers/*.pdf   source papers (already excluded below if licensing requires)
 
-# ── Copyright: source papers must NOT be redistributed ───────────────────────
-# The IEEE paper's own footer reads "Authorized licensed use limited to: Oulu
-# University" — it was obtained under an institutional licence that does not
-# permit republication. The other four are likewise publisher-copyrighted.
-# Anyone reproducing this work should obtain them from IEEE / Elsevier / MDPI.
-docs/papers/
-*.pdf
-
-# ── Third-party contact details (PII) ────────────────────────────────────────
-# Contains researchers' email addresses and the author's university address.
-docs/progress_logs/author_emails.md
+# ── Source papers and contact notes: INCLUDED (private repo only) ────────────
+# docs/papers/ and docs/progress_logs/author_emails.md are tracked deliberately,
+# so this is a self-contained archive. That is fine for a PRIVATE repository:
+# keeping licensed PDFs for personal use is not redistribution.
+#
+# *** IF THIS REPOSITORY IS EVER MADE PUBLIC, REMOVE THEM FIRST. ***
+#   - The IEEE paper's footer reads "Authorized licensed use limited to: Oulu
+#     University" — an institutional licence with no republication right. The
+#     other four are publisher-copyrighted (Elsevier / MDPI).
+#   - author_emails.md holds third-party researchers' email addresses and the
+#     author's university address, i.e. personal data.
+# Note that deleting them in a later commit does NOT remove them from history;
+# going public would require rewriting history (git filter-repo) or a fresh repo.
 
 # ── Machine-local tool configuration ─────────────────────────────────────────
 .claude/settings.local.json
