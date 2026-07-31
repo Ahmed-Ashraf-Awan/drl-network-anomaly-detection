@@ -1,30 +1,30 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" select_experiment.py --rollout_eval --seed 1 --n_workers 12 --notes "I.2 audit A-1: eval() mode for the rollout forward pass so action selection is not desynchronised from the log-prob and value used in the loss. vs faithful 0.7783 +/- 0.0044"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" select_experiment.py --rollout_eval --seed 4 --n_workers 12 --notes "I.2b audit A-1, seed 4 -- extending n=3 to n=5 because the effect trends negative at p=0.064 and the report leans on this result"
 
 
 ======================================================================
-  Phase G select experiment [sel_greedy_cc1.0_evalroll_none_seed1]
+  Phase G select experiment [sel_greedy_cc1.0_evalroll_none_seed4]
 ======================================================================
   train (125973, 51)  test (22544, 51)
   action_select=greedy  critic_coef=1.0
   Training A3CAD | input_dim=51 | n_classes=5 | workers=12
   gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  Epoch  1/10 | avg_loss=0.029345
-  Epoch  2/10 | avg_loss=0.004154
-  Epoch  3/10 | avg_loss=0.011955
-  Epoch  4/10 | avg_loss=0.003613
-  Epoch  5/10 | avg_loss=0.005890
-  Epoch  6/10 | avg_loss=0.000945
-  Epoch  7/10 | avg_loss=0.007068
-  Epoch  8/10 | avg_loss=0.003635
-  Epoch  9/10 | avg_loss=0.003722
-  Epoch 10/10 | avg_loss=0.003358
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed1\model.pt
+  Epoch  1/10 | avg_loss=0.030693
+  Epoch  2/10 | avg_loss=0.010719
+  Epoch  3/10 | avg_loss=0.010814
+  Epoch  4/10 | avg_loss=0.002626
+  Epoch  5/10 | avg_loss=0.002198
+  Epoch  6/10 | avg_loss=0.001545
+  Epoch  7/10 | avg_loss=0.002104
+  Epoch  8/10 | avg_loss=0.000075
+  Epoch  9/10 | avg_loss=0.005524
+  Epoch 10/10 | avg_loss=0.001773
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed4\model.pt
 
-  Accuracy 0.7562  F1 0.7129
-  recall 0.970/0.740/0.825/0.038/0.000
+  Accuracy 0.7583  F1 0.7193
+  recall 0.971/0.760/0.748/0.064/0.000
   classes predicted: 4 of 5
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_002805__nslkdd_a3cad_phaseG_sel_greedy_cc1.0_evalroll_none_seed1
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_060112__nslkdd_a3cad_phaseG_sel_greedy_cc1.0_evalroll_none_seed4
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
-  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed1
+  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed4
 
 --- stderr ---
