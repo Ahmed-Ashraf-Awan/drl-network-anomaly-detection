@@ -1,33 +1,30 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset nslkdd --t_max 32 --seed 2 --n_workers 12 --notes "I.3b audit B-1: t_max 32 seed 2 -- n=1 to n=3 on the value --batch_size falsely claimed in all 98 logged configs"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" select_experiment.py --step_weight global --seed 3 --n_workers 12 --notes "J.1 audit B-2, seed 3"
 
 
-============================================================
-  A3CAD -- NSLKDD  [HGSO features]
-============================================================
-  Loaded: train=(125973, 51), test=(22544, 51)
-  Input dim: 51 (HGSO features)
+======================================================================
+  Phase G select experiment [sel_greedy_cc1.0_globalstep_none_seed3]
+======================================================================
+  train (125973, 51)  test (22544, 51)
+  action_select=greedy  critic_coef=1.0
   Training A3CAD | input_dim=51 | n_classes=5 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=32 epochs=10
-  Epoch  1/10 | avg_loss=0.207652
-  Epoch  2/10 | avg_loss=0.158320
-  Epoch  3/10 | avg_loss=0.083667
-  Epoch  4/10 | avg_loss=0.098006
-  Epoch  5/10 | avg_loss=0.020032
-  Epoch  6/10 | avg_loss=0.084510
-  Epoch  7/10 | avg_loss=0.060019
-  Epoch  8/10 | avg_loss=0.061263
-  Epoch  9/10 | avg_loss=0.016329
-  Epoch 10/10 | avg_loss=0.055163
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed2\a3cad_model.pt
-  Evaluating on test set...
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  Epoch  1/10 | avg_loss=0.189034
+  Epoch  2/10 | avg_loss=0.105997
+  Epoch  3/10 | avg_loss=0.087767
+  Epoch  4/10 | avg_loss=0.086532
+  Epoch  5/10 | avg_loss=0.078220
+  Epoch  6/10 | avg_loss=0.076825
+  Epoch  7/10 | avg_loss=0.072333
+  Epoch  8/10 | avg_loss=0.056569
+  Epoch  9/10 | avg_loss=0.049011
+  Epoch 10/10 | avg_loss=0.039701
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_globalstep_none_seed3\model.pt
 
-  Results on NSLKDD test set:
-    Accuracy  : 0.7875
-    Precision : 0.8307
-    Recall    : 0.7875
-    F1-Score  : 0.7558
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed2\a3cad_result.pkl
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_063101__nslkdd_a3cad_a3cad_seed2
+  Accuracy 0.7669  F1 0.7171
+  recall 0.967/0.818/0.743/0.000/0.000
+  classes predicted: 3 of 5
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_144003__nslkdd_a3cad_phaseG_sel_greedy_cc1.0_globalstep_none_seed3
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_globalstep_none_seed3
 
 --- stderr ---

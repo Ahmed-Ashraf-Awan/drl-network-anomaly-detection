@@ -55,13 +55,14 @@ same network reaches **0.9981 training accuracy** — it fits the training
 distribution essentially perfectly and still scores 0.8001 on the test set,
 which is the signature of distribution shift rather than of underfitting (§6.2).
 
-**4. Three implementation defects were found by line-by-line audit, and
-measuring each one closes the "it's a bug in our code" hypothesis.** A
-dropout-desynchronisation defect in A3CAD's rollout, a `batch_size` parameter
-that was inert in all 98 runs that logged it, and a capacity bottleneck in
-IA3C's actor are all real as code. Fixed, they measure **−1.34pp (p=0.018)**,
-**+0.02pp (p=0.979)** and **−2.90pp** respectively. None was costing accuracy
-(§6.4).
+**4. Four implementation defects and ambiguities were found by line-by-line
+audit, and measuring each one closes the "it's a bug in our code" hypothesis.**
+A dropout-desynchronisation defect in A3CAD's rollout, a `batch_size` parameter
+inert in all 98 runs that logged it, an ambiguous step index in the critic
+weight, and a capacity bottleneck in IA3C's actor are all real as code. Fixed
+or re-read, they measure **−1.34pp (p=0.018)**, **+0.02pp (p=0.979)**,
+**−2.05pp (p=0.028)** and **−2.90pp**. **Not one was costing accuracy, and
+three of the four are actively worse** (§6.4).
 
 **5. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
@@ -80,11 +81,14 @@ the 98.3% figure was never adjusted for the 96.3% majority-class base rate it
 had to beat. Host identity is a **moderate confound** — +26.2pp among attack
 rows, where no base-rate artefact survives — **not an oracle**.
 
-What replaces it is better evidenced. RandomForest reaches **0.9910 on a random
-split of the raw part files** against a supervised ceiling of **0.7461** on the
-official partition — ~24pp from the split alone — and Dong reports 0.9034–0.9251,
-which fits the raw files far better than the partition whose sample counts the
-paper quotes. That the confound is data-side rather than ours is confirmed
+What replaces it is better evidenced and has been measured directly. Holding
+rows, features and model fixed and changing **only** the partition, the official
+split costs **7.5pp** (0.7547 → 0.8295) — about half the distance to Dong's
+0.9034. The rest is consistent with the raw part files, where RandomForest
+reaches **0.9910** on a random split and the class mixture is 96.3% Normal
+against the official split's 44.94%. **Dong's 0.9034–0.9251 fits the raw files
+far better than the partition whose sample counts the paper quotes.** That the
+confound is data-side rather than ours is confirmed
 twice over: our fully-specified DQL control also falls **9.8pp** short on the
 official split, and the supervised probe cannot reach even **0.8244 training
 accuracy** there with a stronger optimiser and 60 epochs. On UNSW the models are
@@ -551,10 +555,10 @@ nothing in common — covariate shift, representation insufficiency, metric
 invalidity — which is evidence against a shared implementation cause,
 independent of the DQL control.
 
-### 6.4 Three audit findings, measured: none was costing accuracy
+### 6.4 Four audit findings, measured: none was costing accuracy
 
 A line-by-line audit of all 34 modules, conducted deliberately as if by someone
-who had not written them, produced three findings capable in principle of
+who had not written them, produced four findings capable in principle of
 depressing results. Each was implemented behind a flag and measured against the
 faithful baseline rather than adopted on the strength of the argument.
 
@@ -562,6 +566,7 @@ faithful baseline rather than adopted on the strength of the argument.
 |---|---|---|---|
 | **A-1** dropout desynchronisation | A3CAD holds the network in `train()` mode for the whole rollout, so an action is chosen under one dropout mask and its log-probability differentiated under another, with the two value estimates under a third. The gradient scores an action the policy did not select | **0.7648 ± 0.0073** (n=5) vs 0.7782 ± 0.0044 — **−1.34pp, p=0.018** | significantly **worse** |
 | **B-1** inert `batch_size` | accepted, recorded in all 98 runs that logged it, referenced in neither worker body; the real gradient batch was `t_max` = 5, six times smaller than every config claimed | at `t_max`=32: **0.7784 ± 0.0093** (n=3), **+0.02pp, p=0.979**, at **2.1× the speed** | null on quality |
+| **B-2** the ambiguous `n_t` in Eq. 2 | the critic weight `log(n_t + 1)` uses the index *within* the 5-step window, so the 5th transition is weighted 2.6× the 1st and the pattern resets every window. The equally plausible reading is the global update counter | 0.7577 ± 0.0080 (n=3) vs 0.7782 ± 0.0044 — **−2.05pp, p=0.028** | alternative is **worse** |
 | **B-3** IA3C actor capacity | one shared `Linear(1,64)` for every feature's value, then a mean-pool of all 122 feature tokens into a single 64-dim vector before the classifier | **0.7121 / 0.6653** vs faithful 0.7411 / 0.6923 — **−2.90pp** (n=1) | **worse** |
 
 A-1 was the audit's leading suspect: A3CAD is the only one of the four models
@@ -586,9 +591,17 @@ method rather than a bug — and it explains why the paper's feature counts sit
 on the wrong side of its own search dynamics on all three datasets: 51 vs 91,
 79 vs 164, 14 vs 29, always fewer, never more.
 
+B-2 is the one finding that returned a *positive* result rather than a null.
+Equation 2 defines `n_t` only as "the number of steps per iteration", and the
+reading this project chose months ago — index within the window — outperforms
+the global-counter alternative by 2.05pp (p=0.028). Where the paper is
+ambiguous, our reconstruction is at least the better-performing one, which is
+weak evidence that it is the intended one.
+
 Taken with §6.2 and the DQL control, the hypothesis that the reproduction gap
 is caused by defects in our implementation is closed by measurement rather than
-by argument.
+by argument. Four real ambiguities or defects; not one was costing accuracy,
+and three of the four are actively worse when "fixed".
 
 ---
 
@@ -640,14 +653,39 @@ reveal an oracle effect even if one existed, and these raw part files are 96.3%
 Normal against the official split's 44.94%. It is nonetheless the best evidence
 available, because srcip/dstip exist *only* in the raw files.
 
-**What replaces it is better evidenced.** RandomForest reaches **0.9910 on a
-random split of the raw part files**, while the supervised ceiling on the
-**official** split is **0.7461** (§6.3) — roughly 24pp of difference
-attributable to the split alone. Dong reports 0.9034–0.9251 on UNSW. **Those
-numbers are far more consistent with a random split of the raw part files than
-with the official train/test partition**, even though the paper's stated sample
-counts match the official one. That is now the leading hypothesis for the UNSW
-gap, and unlike the oracle claim it is directly testable.
+**What replaces it is better evidenced, and has now been measured directly.**
+The first version of this argument compared RandomForest's 0.9910 on the raw
+part files against the 0.7461 supervised ceiling on the official split — but
+those two differ in rows, class mixture *and* feature construction at once, so
+the comparison could not attribute the difference to anything. Isolating the
+split, on the same 257,673 rows, the same 196 features and the same model:
+
+| | accuracy | F1 | macro-recall | trivial |
+|---|---|---|---|---|
+| A — official partition | 0.7547 | 0.7761 | 0.4890 | 0.4494 |
+| B — identical rows, random 80/20 | **0.8295** | 0.8195 | 0.5306 | 0.3638 |
+
+**The official partition costs 7.5pp on identical data.** That is roughly half
+the ~15pp between our 0.7547 and Dong's 0.9034, so the split is a large and
+now-quantified contributor — but it does not close the gap alone: a random
+re-split of the official rows still lands 7pp below the paper. What *does*
+exceed the paper's range is the raw part files, where RandomForest reaches
+0.9910; those are 96.3% Normal against the official split's 44.94%, a far
+easier problem.
+
+**The most consistent single account of Dong's 0.9034–0.9251 is therefore a
+random split of the raw part files rather than the official partition**, even
+though the paper quotes the official partition's sample counts. That remains an
+inference about what the paper did, and is labelled as one — but unlike the
+oracle claim it rests on two measurements rather than on an unadjusted
+statistic.
+
+Two details worth recording. RandomForest on the official split (0.7547) beats
+the DMNN supervised ceiling there (0.7461) and LightGBM (0.6911), and all three
+beat our A3CAD (0.7127) — the same narrow-band ordering as NSL-KDD. And a
+RandomForest on the official split still gets Analysis 0.01, Backdoors 0.09 and
+DoS 0.10 recall, confirming §6.3's finding that those classes are not separable
+in this feature space rather than merely under-sampled.
 
 Our pipeline drops srcip/dstip regardless. We still do not recommend encoding
 them — the paper cites Arp et al., *"Dos and Don'ts of Machine Learning in

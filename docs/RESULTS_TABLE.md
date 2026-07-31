@@ -169,16 +169,30 @@ above a working one here (§4), so it cannot be used to rank candidates either.
 stronger optimiser on the same architecture and better than gradient boosting on
 the same features. The optimiser headroom there is negative.
 
-**5c. Three audit findings, measured against the faithful baseline.** Each was
+**5c. Four audit findings, measured against the faithful baseline.** Each was
 implemented behind a flag rather than adopted on the strength of the argument.
 
 | Finding | Fixed result | vs baseline | Verdict |
 |---|---|---|---|
 | **A-1** dropout desynchronisation in A3CAD's rollout | 0.7648 ± 0.0073 (n=5) | **−1.34pp, p=0.018** | significantly **worse** |
 | **B-1** inert `batch_size`; real batch was `t_max`=5 | 0.7784 ± 0.0093 (n=3) at `t_max`=32 | **+0.02pp, p=0.979**, **2.1× faster** | null on quality |
+| **B-2** Eq. 2's ambiguous `n_t` read as the global update counter | 0.7577 ± 0.0080 (n=3) | **−2.05pp, p=0.028** | alternative **worse** |
 | **B-3** IA3C actor: shared scalar embedding + mean-pool | 0.7121 / 0.6653 (n=1) | **−2.90pp** | **worse** |
 
-All three are real defects in the code. **None was costing accuracy.** A-1 was
+**5d. The UNSW split, isolated.** Same 257,673 rows, same 196 features, same
+RandomForest — only the partition changes.
+
+| | accuracy | F1 | macro-recall |
+|---|---|---|---|
+| official partition | 0.7547 | 0.7761 | 0.4890 |
+| identical rows, random 80/20 | **0.8295** | 0.8195 | 0.5306 |
+
+**The official partition costs 7.5pp on identical data** — about half the gap to
+Dong's 0.9034, and the clearest single explanation available now that the
+label-oracle claim is retracted.
+
+All four are real defects or ambiguities in the code. **None was costing
+accuracy**, and three of the four are actively worse when "fixed". A-1 was
 the audit's leading suspect — A3CAD is the only model of the four with dropout
 and the only one that never calls `.eval()` during rollout — but the
 dropout-perturbed argmax turns out to be undocumented exploration, and removing
