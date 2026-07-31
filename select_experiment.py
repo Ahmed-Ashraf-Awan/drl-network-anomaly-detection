@@ -41,6 +41,14 @@ def main():
                         "pass in eval() mode so dropout does not desynchronise "
                         "action selection from the log-probability and value "
                         "used in the loss.")
+    p.add_argument("--step_weight", choices=["window", "global"],
+                   default="window",
+                   help="Audit finding B-2: how to read n_t in Eq. 2's "
+                        "log(n_t+1) critic weight. 'window' is our original "
+                        "reading (index within the t_max window, resets every "
+                        "5 steps); 'global' treats n_t as the global update "
+                        "counter. The paper says only 'the number of steps "
+                        "per iteration'.")
     p.add_argument("--resample", choices=["none", "class", "subtype"],
                    default="none")
     p.add_argument("--no_hgso", action="store_true")
@@ -71,6 +79,7 @@ def main():
 
     tag = args.tag or (f"sel_{args.action_select}_cc{args.critic_coef}"
                        + ("_evalroll" if args.rollout_eval else "")
+                       + ("_globalstep" if args.step_weight == "global" else "")
                        + f"_{args.resample}"
                        + (f"_seed{args.seed}" if args.seed is not None else ""))
     out_dir = os.path.join(OUT_ROOT, tag)
@@ -91,6 +100,7 @@ def main():
                         action_select=args.action_select,
                         critic_coef=args.critic_coef,
                         rollout_eval=args.rollout_eval,
+                        step_weight=args.step_weight,
                         resample=args.resample, group_ids=gids)
     model.fit(env)
     model.save(os.path.join(out_dir, "model.pt"))
@@ -103,7 +113,7 @@ def main():
     print(f"  classes predicted: {len(np.unique(res['y_pred']))} of {N_CLASSES}")
 
     cfg = dict(action_select=args.action_select, critic_coef=args.critic_coef,
-               rollout_eval=args.rollout_eval,
+               rollout_eval=args.rollout_eval, step_weight=args.step_weight,
                resample=args.resample, n_epochs=args.n_epochs, lr=args.lr,
                t_max=args.t_max, seed=args.seed,
                input_dim=int(X_tr.shape[1]),

@@ -1,0 +1,25 @@
+# Phase J -- the remaining Appendix B open items that are affordable.
+#
+# Sequential. Run with:  python run_batch.py experiments/batches/batch_j.txt
+# Budget: 3 x ~21 min = roughly 1 hour.
+#
+# NOT included, deliberately:
+#   * IA3C on AWID at 100 epochs -- ~34 h for a result whose qualitative
+#     answer (genuine collapse) is already established at 10 epochs with the
+#     corrected hyperparameters.
+#   * Seed repeats for the IA3C per-feature actor -- 250 min per run, and the
+#     -2.90pp effect is far outside any spread that would change the sign.
+
+# ---- J.1  audit finding B-2: the ambiguous n_t in Eq. 2 -------------------
+# Eq. 2 weights the squared advantage by log(n_t + 1) and defines n_t only as
+# "the number of steps per iteration". Our reading makes it the index INSIDE
+# the current t_max window, so the 5th transition is weighted 2.6x the 1st and
+# the pattern resets every 5 steps -- weighting by position in an arbitrary
+# window has no obvious justification. The equally plausible reading is the
+# global update counter, giving one near-constant weight per window that grows
+# slowly over training. This is the last untested audit finding.
+#
+# Baseline: 0.7782 +/- 0.0044 acc, 0.7393 +/- 0.0098 F1 (n=3).
+PY select_experiment.py --step_weight global --seed 1 --n_workers 12 --notes "J.1 audit B-2: n_t read as the GLOBAL update counter rather than the index within the t_max window. Last untested audit finding. vs 0.7782 +/- 0.0044"
+PY select_experiment.py --step_weight global --seed 2 --n_workers 12 --notes "J.1 audit B-2, seed 2"
+PY select_experiment.py --step_weight global --seed 3 --n_workers 12 --notes "J.1 audit B-2, seed 3"

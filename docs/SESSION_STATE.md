@@ -155,8 +155,13 @@ individual bug fix. Supporting evidence:
   rows going to *Injection*.
 - **Representation ceiling**: ~14.6pp of accuracy sits in rows that 1-NN labels
   Normal 84-100% of the time and a binary RandomForest flags at 0.000-0.009.
-- **UNSW label oracle**: the paper one-hot encodes IP addresses on a 40-host
-  testbed where the address pair alone predicts class with 98.3% purity. Our
-  DQL control also fails there (−9.8pp), confirming a data-side cause.
+- **UNSW: the confound is the SPLIT, not the IP features** (Decision 76,
+  correcting our own earlier claim). Encoding srcip/dstip is worth +0.05pp and
+  the 98.3% purity we published was unadjusted for a 96.3% base rate — host
+  identity is a moderate confound (+26.2pp among attack rows), not an oracle.
+  RandomForest reaches 0.9910 on a random split of the raw part files against a
+  0.7461 supervised ceiling on the official partition; Dong reports
+  0.9034–0.9251. Our DQL control also fails on the official split (−9.8pp),
+  so the cause is data-side either way.
 - **AWID metrics cannot detect collapse**: the degenerate all-Normal model
   scores 0.9221/0.8847, beating a working detector's 0.9125/0.9203.

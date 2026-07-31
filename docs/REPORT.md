@@ -71,16 +71,24 @@ are *indistinguishable from normal traffic* in the paper's own feature space:
 `processtable` test flows as Normal, and a RandomForest binary attack detector
 flags them at 0.000–0.009. Those rows are worth ≈14.6pp of accuracy (§6).
 
-**6. The paper's UNSW-NB15 result appears to depend on a label oracle.** The
-paper one-hot encodes **source and destination IP addresses**. UNSW-NB15 is a
-40-host testbed in which the (srcip, dstip) pair alone predicts the attack
-class with **98.3% purity**. Our pipeline drops those columns; the paper's
-encodes them. Independently, our fully-specified DQL control also falls 9.8pp
-short on UNSW, confirming the discrepancy is in the data rather than in
-A3CAD (§7). The supervised-ceiling probe corroborates this independently: on
-the official UNSW split the same network cannot reach even **0.8244 training
-accuracy** with a stronger optimiser and 60 epochs. It is not failing to
-generalise there — it never separates the classes at all (§6.3).
+**6. The paper's UNSW-NB15 comparison is confounded — though not in the way we
+first claimed, and this report retracts its own explanation.** Earlier drafts
+argued that the paper's one-hot encoding of **source and destination IP
+addresses** hands the model a **98.3%-pure label oracle** on that 40-host
+testbed. Measured directly, encoding those columns is worth **+0.05pp**, and
+the 98.3% figure was never adjusted for the 96.3% majority-class base rate it
+had to beat. Host identity is a **moderate confound** — +26.2pp among attack
+rows, where no base-rate artefact survives — **not an oracle**.
+
+What replaces it is better evidenced. RandomForest reaches **0.9910 on a random
+split of the raw part files** against a supervised ceiling of **0.7461** on the
+official partition — ~24pp from the split alone — and Dong reports 0.9034–0.9251,
+which fits the raw files far better than the partition whose sample counts the
+paper quotes. That the confound is data-side rather than ours is confirmed
+twice over: our fully-specified DQL control also falls **9.8pp** short on the
+official split, and the supervised probe cannot reach even **0.8244 training
+accuracy** there with a stronger optimiser and 60 epochs. On UNSW the models are
+not failing to generalise; they never separate the classes at all (§6.3, §7).
 
 ---
 
@@ -584,7 +592,7 @@ by argument.
 
 ---
 
-## 7. UNSW-NB15: the paper's features contain a label oracle
+## 7. UNSW-NB15: what actually confounds the comparison
 
 Our UNSW results fall far short of the paper's, and the cause is identifiable.
 
@@ -595,26 +603,57 @@ attributed to our tuning: the discrepancy is in the data, not the model. That
 reframes A3CAD's −31pp shortfall, which is not evidence about A3CAD when the
 control fails on the same data.
 
-**The likely cause.** The paper states: *"We transform **srcip, dstip**, proto,
-state and service features by one-hot coding."* Measured on the raw UNSW-NB15
-files:
+**The likely cause — and a claim of ours that measurement has since cut down.**
+The paper states: *"We transform **srcip, dstip**, proto, state and service
+features by one-hot coding."* UNSW-NB15 has only **40 unique source IPs** and
+**44 unique destination IPs** — a small controlled testbed — and earlier drafts
+of this report argued that one-hot encoding those columns hands the model a
+**98.3%-pure label oracle**, and that this explained the paper's UNSW numbers.
 
-- only **40 unique source IPs** and **44 unique destination IPs** (a small
-  controlled testbed);
-- the **(srcip, dstip) pair alone predicts the attack class with 98.3%
-  weighted purity**;
-- the eight highest-volume source hosts are **100% pure Normal**.
+**That argument was inference, and when finally measured it did not hold.** A
+controlled A/B on identical rows and an identical split, the only difference
+being whether the two address columns are encoded:
 
-One-hot encoding those two columns therefore supplies ~84 indicators that
-encode *which host*, and host identity determines the label almost perfectly.
-A lookup table on IP addresses alone would score ≈98% on this dataset.
+| arm | features | accuracy | F1 |
+|---|---|---|---|
+| A — no IP (our pipeline) | 204 | 0.9910 | 0.9901 |
+| B — + srcip/dstip (paper's choice) | 288 | **0.9914** | 0.9906 |
+| C — srcip/dstip **only** | 84 | 0.9797 | 0.9764 |
 
-Our pipeline drops srcip/dstip and must learn from traffic characteristics
-instead. **We do not recommend reproducing this choice**, and our UNSW numbers
-should be read as measuring a substantially harder and more meaningful task.
-Note that the paper cites Arp et al., *"Dos and Don'ts of Machine Learning in
-Computer Security"* (USENIX Security 2022) as reference [15]; spurious
-host-identity features are among the pitfalls that work catalogues.
+**Adding the paper's address features is worth +0.05pp.** And the 98.3% figure
+was never adjusted for the base rate it has to beat: the trivial all-Normal
+baseline on those rows is **0.9630**, so an IP-only classifier at ~0.98 is
+**+1.7pp over predicting Normal for everything**. We quoted a statistic that
+reads like near-perfect prediction and is very nearly the base rate.
+
+Measured with quantities that *are* base-rate adjusted, host identity is a
+**moderate confound rather than an oracle**: Cramér's V 0.4664, normalised
+mutual information 0.7606, and — restricting to the 22,215 non-Normal rows,
+where no base-rate artefact can survive — purity **0.6003 against a 0.3386
+majority-attack base rate, +26.2pp**. Host identity does carry real information
+about *which* attack, which remains a legitimate methodological criticism of
+encoding it; it does not carry enough to manufacture the paper's result.
+
+Two limits on this measurement, stated so it is not oversold in the other
+direction: arms A and B both sit at 0.991, so the design has little headroom to
+reveal an oracle effect even if one existed, and these raw part files are 96.3%
+Normal against the official split's 44.94%. It is nonetheless the best evidence
+available, because srcip/dstip exist *only* in the raw files.
+
+**What replaces it is better evidenced.** RandomForest reaches **0.9910 on a
+random split of the raw part files**, while the supervised ceiling on the
+**official** split is **0.7461** (§6.3) — roughly 24pp of difference
+attributable to the split alone. Dong reports 0.9034–0.9251 on UNSW. **Those
+numbers are far more consistent with a random split of the raw part files than
+with the official train/test partition**, even though the paper's stated sample
+counts match the official one. That is now the leading hypothesis for the UNSW
+gap, and unlike the oracle claim it is directly testable.
+
+Our pipeline drops srcip/dstip regardless. We still do not recommend encoding
+them — the paper cites Arp et al., *"Dos and Don'ts of Machine Learning in
+Computer Security"* (USENIX Security 2022) as reference [15], and spurious
+host-identity features are among the pitfalls that work catalogues — but the
+recommendation now rests on principle rather than on an overstated measurement.
 
 ---
 
@@ -701,14 +740,19 @@ configuration in `results_log.csv` and snapshotted under
    demonstrable reasons** — reward reweighting cannot reach a class the policy
    never selects; post-hoc prior correction is too small against a saturated
    softmax. Synthetic oversampling is the exception and yields our best result.
-7. **The paper's UNSW-NB15 result appears to rest on IP-address features that
-   act as a label oracle**, and its faithful configuration collapses entirely
-   on AWID. Of the three datasets, only NSL-KDD supports a meaningful
-   comparison.
+7. **The UNSW comparison is confounded by the evaluation split, not by IP
+   features — correcting our own earlier claim.** Encoding srcip/dstip is worth
+   +0.05pp, and the "98.3% purity" we published was unadjusted for a 96.3% base
+   rate. RandomForest reaches 0.9910 on a random split of the raw part files
+   against a 0.7461 supervised ceiling on the official partition, and the
+   paper's 0.9034–0.9251 sits with the former. A3CAD's faithful configuration
+   also collapses entirely on AWID. Of the three datasets, only NSL-KDD
+   supports a meaningful comparison.
 8. **Two of the paper's three headline numbers carry little information as
    published**: AWID's is +7.0pp over a do-nothing classifier and is reported
    with metrics that cannot distinguish a working detector from a degenerate
-   one, and UNSW's depends on the feature choice in (5).
+   one, and UNSW's is reported on a partition its own difficulty does not
+   match — see (7).
 
 ---
 
@@ -743,5 +787,7 @@ configuration in `results_log.csv` and snapshotted under
 - HGSO under a leave-subtypes-out fitness function. Written and smoke-tested;
   deprioritised once §6.2 bounded what any feature-selection change can
   recover.
-- A UNSW variant *with* IP features, to confirm §7 quantitatively rather than
-  by inference from the 98.3% purity measurement.
+- **Done, and it overturned the claim** — see §7 and Decision 76. What remains
+  open is the replacement hypothesis: run the full model grid on a random split
+  of the raw UNSW part files and check whether it reproduces the paper's
+  0.9034–0.9251, which would settle the split question directly.

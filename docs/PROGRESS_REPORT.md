@@ -204,7 +204,7 @@ Training `guess_passwd` is almost entirely *rejected* connection attempts; test
 phenomena wearing one label. No amount of reweighting 53 unrepresentative rows
 makes them represent 1,231 different ones.
 
-### 4.3 The paper's UNSW-NB15 result appears to rest on a label oracle
+### 4.3 What confounds the UNSW-NB15 comparison (claim corrected 2026-07-31)
 
 The paper states it one-hot encodes **`srcip` and `dstip`** — source and
 destination IP addresses. Measured on the raw data:
@@ -352,7 +352,7 @@ paper.
    grid cell). The 10-epoch run collapsed but is epoch-confounded, so no IA3C
    AWID number is claimed.
 2. **UNSW/AWID reproduction+ results are n≤2** and need seed repeats.
-3. **The UNSW IP-oracle finding is inferred**, from a 98.3% purity measurement
+3. **The UNSW IP-oracle finding was inferred, and measurement retracted it.** Encoding srcip/dstip is worth +0.05pp; the 98.3% purity figure was never adjusted for a 96.3% base rate. Host identity is a moderate confound (+26.2pp among attack rows), not an oracle. The split, not the features, is the better-evidenced explanation — see Decision 76.
    plus the DQL control's failure. Building a UNSW variant *with* IP features
    would confirm it directly.
 4. **One prediction file was permanently lost** early on, before per-run

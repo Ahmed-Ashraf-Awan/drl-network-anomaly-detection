@@ -41,7 +41,7 @@ def _worker_select(worker_id, global_model, optimizer, lock,
                    X_chunk, y_chunk, reward_fn, n_classes, epoch,
                    gamma, beta, t_max, worker_losses,
                    action_select="greedy", critic_coef=1.0,
-                   rollout_eval=False):
+                   rollout_eval=False, step_weight="window"):
     """Identical to a3cad._worker except for the options above.
 
     rollout_eval (audit finding A-1): a3cad.py holds the network in train()
@@ -52,6 +52,18 @@ def _worker_select(worker_id, global_model, optimizer, lock,
     did not select the action, and the TD error mixes two value functions.
     Measured at init: two train()-mode passes disagree on 1 of 8 argmaxes and
     differ by 0.029 nats on the chosen action's log-probability.
+
+    step_weight (audit finding B-2): Eq. 2 weights the squared advantage by
+    log(n_t + 1), with n_t described only as "the number of steps per
+    iteration". "window" is our original reading -- n_t is the index INSIDE the
+    current t_max window, so the 5th transition is weighted log6/log2 = 2.6x
+    more than the 1st and the pattern RESETS every 5 steps. Weighting by
+    position in an arbitrary window has no obvious justification, and the
+    equally plausible alternative is that n_t is the global update counter,
+    which makes the weight near-constant within a window and slowly increasing
+    over training -- a completely different schedule. "global" implements that
+    alternative. The equation is genuinely ambiguous; this makes the choice
+    measurable instead of assumed.
 
     With rollout_eval=True the selection pass runs in eval() mode, matching
     dql.py — the one model in this project that reproduces its paper exactly.
@@ -125,8 +137,16 @@ def _worker_select(worker_id, global_model, optimizer, lock,
         neg_entropy = (policy * torch.log(policy + 1e-8)).sum(dim=1)
         actor_loss = (-(log_probs * adv) + beta * neg_entropy).mean()
 
-        step_nums = torch.arange(1, T + 1, dtype=torch.float32, device=device)
-        critic_loss = (td.pow(2) * torch.log(step_nums + 1)).mean()
+        if step_weight == "global":
+            # n_t is the global update counter: one weight for the whole
+            # window, growing across training.
+            w = torch.log(torch.tensor(float(n_updates + 1),
+                                       device=device) + 1)
+            critic_loss = (td.pow(2) * w).mean()
+        else:
+            step_nums = torch.arange(1, T + 1, dtype=torch.float32,
+                                     device=device)
+            critic_loss = (td.pow(2) * torch.log(step_nums + 1)).mean()
 
         total_loss = actor_loss + critic_coef * critic_loss
 
@@ -163,12 +183,14 @@ class A3CADSelect(A3CADExt):
     """
 
     def __init__(self, *args, action_select="greedy", critic_coef=1.0,
+                 step_weight="window",
                  rollout_eval=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.action_select = action_select
         self.critic_coef = critic_coef
+        self.step_weight = step_weight
         self.rollout_eval = rollout_eval
 
     def _worker_fn(self):
         return _worker_select, (self.action_select, self.critic_coef,
-                                self.rollout_eval)
+                                self.rollout_eval, self.step_weight)

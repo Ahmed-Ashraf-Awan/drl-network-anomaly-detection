@@ -133,7 +133,7 @@ def test_worker_hook():
                     action_select="sample", critic_coef=0.5)
     fn2, extra2 = s._worker_fn()
     check("A3CADSelect uses the modified worker",
-          fn2 is _worker_select and extra2 == ("sample", 0.5, False))
+          fn2 is _worker_select and extra2 == ("sample", 0.5, False, "window"))
 
 
 def test_logit_adjust_runs():

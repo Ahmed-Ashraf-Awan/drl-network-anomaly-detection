@@ -67,11 +67,17 @@ the opposite of its effect on AWID.
 
 > **This table is explained by the data, not by model quality.** The DQL control
 > has *no* unstated hyperparameters and still falls 9.8pp short, so the
-> discrepancy cannot be attributed to our tuning. The paper one-hot encodes
-> **srcip and dstip**; UNSW-NB15 is a 40-host testbed in which the
-> (srcip, dstip) pair alone predicts the attack class with **98.3% purity**, and
-> its busiest source hosts are 100% pure Normal. Our pipeline drops those
-> columns. See report §7.
+> discrepancy cannot be attributed to our tuning.
+>
+> **Correction (2026-07-31).** Earlier versions attributed this to the paper's
+> one-hot encoding of **srcip and dstip** acting as a "98.3%-pure label
+> oracle". Measured directly, adding those columns is worth **+0.05pp**, and
+> the 98.3% figure was never adjusted for the 96.3% majority-class base rate.
+> Host identity is a moderate confound (+26.2pp among attack rows), not an
+> oracle. The better-evidenced explanation is the **split**: RandomForest gets
+> **0.9910** on a random split of the raw part files versus a supervised
+> ceiling of **0.7461** on the official partition, and the paper's
+> 0.9034–0.9251 sits with the former. See report §7.
 
 ## Table 3 — AWID (4 classes, test 92.21% Normal, trivial 0.9221)
 
@@ -223,9 +229,13 @@ per-class recall beside it.**
    implementation defect: our A3CAD (0.7905 with SMOTE) beats 1-NN (0.7524) and
    RandomForest (0.7476) on identical data, and ≈14.6pp of accuracy sits in rows
    indistinguishable from Normal traffic in the paper's own feature space.
-6. **The UNSW comparison is confounded by the paper's use of IP-address
-   features**, which act as a 98.3%-pure label oracle on that 40-host testbed.
-   Our DQL control fails there too, confirming a data-side cause.
+6. **The UNSW comparison is confounded, but by the evaluation split rather
+   than by IP features.** Our earlier label-oracle claim is retracted in part:
+   encoding srcip/dstip is worth +0.05pp, and the 98.3% purity figure was
+   unadjusted for a 96.3% base rate. RandomForest reaches 0.9910 on a random
+   split of the raw part files against a 0.7461 supervised ceiling on the
+   official partition, which fits the paper's 0.9034–0.9251 far better. Our DQL
+   control also fails on the official split, confirming a data-side cause.
 7. **HGSO helps on NSL-KDD but is harmful on AWID** (macro-recall 0.249 vs 0.620
    for the full feature set) — the opposite sign to the paper's claim.
 8. **Grid completeness: 15 of 15 cells filled.** Every model × dataset cell
