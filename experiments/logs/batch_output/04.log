@@ -1,0 +1,33 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset nslkdd --t_max 16 --seed 1 --n_workers 12 --notes "I.3 audit B-1: t_max is the real gradient batch (batch_size was inert). 16 vs the default 5, one seed, probe before spending seeds"
+
+
+============================================================
+  A3CAD -- NSLKDD  [HGSO features]
+============================================================
+  Loaded: train=(125973, 51), test=(22544, 51)
+  Input dim: 51 (HGSO features)
+  Training A3CAD | input_dim=51 | n_classes=5 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=16 epochs=10
+  Epoch  1/10 | avg_loss=0.138821
+  Epoch  2/10 | avg_loss=0.042908
+  Epoch  3/10 | avg_loss=0.041333
+  Epoch  4/10 | avg_loss=0.021150
+  Epoch  5/10 | avg_loss=0.034622
+  Epoch  6/10 | avg_loss=0.008817
+  Epoch  7/10 | avg_loss=0.007179
+  Epoch  8/10 | avg_loss=0.014477
+  Epoch  9/10 | avg_loss=0.005569
+  Epoch 10/10 | avg_loss=0.005353
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_model.pt
+  Evaluating on test set...
+
+  Results on NSLKDD test set:
+    Accuracy  : 0.7654
+    Precision : 0.8012
+    Recall    : 0.7654
+    F1-Score  : 0.7369
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_result.pkl
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_011900__nslkdd_a3cad_a3cad_seed1
+  [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+
+--- stderr ---

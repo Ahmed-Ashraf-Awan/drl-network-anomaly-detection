@@ -1,0 +1,30 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" select_experiment.py --rollout_eval --seed 2 --n_workers 12 --notes "I.2 audit A-1, seed 2"
+
+
+======================================================================
+  Phase G select experiment [sel_greedy_cc1.0_evalroll_none_seed2]
+======================================================================
+  train (125973, 51)  test (22544, 51)
+  action_select=greedy  critic_coef=1.0
+  Training A3CAD | input_dim=51 | n_classes=5 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  Epoch  1/10 | avg_loss=0.031270
+  Epoch  2/10 | avg_loss=0.010189
+  Epoch  3/10 | avg_loss=0.001779
+  Epoch  4/10 | avg_loss=0.002776
+  Epoch  5/10 | avg_loss=0.003825
+  Epoch  6/10 | avg_loss=-0.000609
+  Epoch  7/10 | avg_loss=0.003782
+  Epoch  8/10 | avg_loss=0.001605
+  Epoch  9/10 | avg_loss=0.004347
+  Epoch 10/10 | avg_loss=0.000605
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed2\model.pt
+
+  Accuracy 0.7667  F1 0.7355
+  recall 0.968/0.799/0.642/0.127/0.000
+  classes predicted: 5 of 5
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_004857__nslkdd_a3cad_phaseG_sel_greedy_cc1.0_evalroll_none_seed2
+  [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_evalroll_none_seed2
+
+--- stderr ---

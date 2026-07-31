@@ -1,0 +1,23 @@
+# Phase I follow-up -- firm up the two n<3 results from batch_i.
+#
+# Sequential. Run with:  python run_after.py <batch_i pid> experiments/batches/batch_i2.txt
+# Budget: 2 x ~21 min + 2 x ~10 min = roughly 1 hour.
+
+# ---- I.2b  two more seeds for audit finding A-1  (n=3 -> n=5) --------------
+# n=3 gave 0.7644 +/- 0.0075 against the faithful 0.7782 +/- 0.0044: the fix
+# trends WORSE by 1.38pp at p=0.064. The audit called this the single most
+# suspicious asymmetry in the codebase, so the report will lean on the result
+# and it deserves n=5 rather than a borderline p-value. Note the audit's own
+# third consequence predicted this direction: the dropout-perturbed argmax is
+# undocumented exploration, and removing it removes that exploration.
+PY select_experiment.py --rollout_eval --seed 4 --n_workers 12 --notes "I.2b audit A-1, seed 4 -- extending n=3 to n=5 because the effect trends negative at p=0.064 and the report leans on this result"
+PY select_experiment.py --rollout_eval --seed 5 --n_workers 12 --notes "I.2b audit A-1, seed 5"
+
+# ---- I.3b  two more seeds at t_max=32  (n=1 -> n=3) -----------------------
+# Seed 1 gave 0.7689 acc / 0.7347 F1 against the faithful 0.7739 / 0.7281 --
+# accuracy down 0.50pp, F1 up 0.66pp, both inside ~1 sd, in HALF the runtime
+# (9.7 min vs 21). 32 is the value every one of the 98 logged run configs
+# claimed while --batch_size was inert, so "what would have happened if it had
+# worked" is worth a defensible n=3 rather than one seed.
+PY a3cad.py --dataset nslkdd --t_max 32 --seed 2 --n_workers 12 --notes "I.3b audit B-1: t_max 32 seed 2 -- n=1 to n=3 on the value --batch_size falsely claimed in all 98 logged configs"
+PY a3cad.py --dataset nslkdd --t_max 32 --seed 3 --n_workers 12 --notes "I.3b audit B-1: t_max 32 seed 3"
