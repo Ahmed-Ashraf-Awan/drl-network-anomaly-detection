@@ -23,3 +23,9 @@ awid,IA3C [12],,,,,0.9709,0.9762,0,,INVALID: known-collapsing config; rerun outs
 awid,A3CAD w/o FS,0.8509,0.8986,0.8509,0.8668,0.9743,0.9782,1,2026-07-28,3/4 classes
 awid,A3CAD + HGSO,0.9221,0.8502,0.9221,0.8847,0.9921,0.9923,1,2026-07-28,COLLAPSED: predicts Normal for all 575643 rows
 awid,A3CAD w/o FS + class-balanced,0.9125,0.9386,0.9125,0.9203,,,1,2026-07-28,"reproduction+. Best working AWID config, 4/4 classes, macro-recall 0.620"
+nslkdd,"A3CAD + HGSO, rollout_eval (audit A-1)",0.7648,,0.7648,0.7293,0.8413,0.8400,5,2026-07-31,"reproduction+ audit fix: significantly WORSE, -1.34pp p=0.018"
+nslkdd,"A3CAD + HGSO, t_max=32 (audit B-1)",0.7784,,0.7784,0.7421,0.8413,0.8400,3,2026-07-31,audit fix: null on quality (+0.02pp p=0.979) but 2.1x faster
+nslkdd,"IA3C, per-feature actor (audit B-3)",0.7121,0.6498,0.7121,0.6653,0.8094,0.8009,1,2026-07-31,reproduction+ audit fix: WORSE by 2.90pp; macro-recall 0.4635 vs 0.5017
+nslkdd,DMNN + cross-entropy (supervised ceiling),0.8001,,0.8001,0.7729,,,1,2026-07-30,"diagnostic, not a reproduction: upper bound on A3CAD architecture; train acc 0.9981"
+unsw_official,DMNN + cross-entropy (supervised ceiling),0.7461,,0.7461,0.7578,,,1,2026-07-31,"diagnostic: cannot fit even in-distribution, train acc only 0.8244"
+awid,LightGBM (supervised ceiling),0.9548,,0.9548,0.9456,,,1,2026-07-31,"diagnostic: macro-recall 0.6009, BELOW our RL model 0.6201"

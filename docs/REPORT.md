@@ -5,7 +5,7 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-07-30. 86 logged training runs across three datasets.
+**Draft:** 2026-07-31. 109 logged training runs across three datasets.
 
 ---
 
@@ -27,7 +27,7 @@ attempts to reproduce the published results on NSL-KDD, UNSW-NB15 and AWID.
 | A3CAD + HGSO (faithful, n=3) | 0.7783 ± 0.0044 | 0.8413 | −6.3pp |
 | **A3CAD + HGSO + SMOTE (n=4, reproduction+)** | **0.7905 ± 0.0127** | 0.8413 | **−5.1pp** |
 
-Four findings carry the scientific weight.
+Five findings carry the scientific weight.
 
 **1. The reproduction is faithful where the source is complete.** DQL — the
 only model whose specification is fully stated — reproduces NSL-KDD to **0.08
@@ -42,7 +42,28 @@ training data only, and a train/test split with 23 and 38 attack subtypes of
 which 17 are test-only — all precisely as the paper states. This closes off
 "different data" as an explanation for the residual gap.
 
-**3. The residual NSL-KDD gap is a representation ceiling, not an
+**3. The gap has been decomposed by direct measurement, and roughly two
+thirds of it is not an optimisation problem at all.** Training A3CAD's *exact*
+network on *identical* data with supervised cross-entropy instead of the
+actor-critic loss — a strictly stronger optimiser for what is really a
+classification task, hence an upper bound on the architecture — reaches
+**0.8001**, against our 0.7783 and the paper's 0.8413. So ~35% of the gap is
+attributable to reinforcement learning being a weaker optimiser, and ~65%
+survives a strictly stronger one on the same architecture and data. Our best
+configuration (0.7905) is already within 1.0pp of that supervised ceiling. The
+same network reaches **0.9981 training accuracy** — it fits the training
+distribution essentially perfectly and still scores 0.8001 on the test set,
+which is the signature of distribution shift rather than of underfitting (§6.2).
+
+**4. Three implementation defects were found by line-by-line audit, and
+measuring each one closes the "it's a bug in our code" hypothesis.** A
+dropout-desynchronisation defect in A3CAD's rollout, a `batch_size` parameter
+that was inert in all 98 runs that logged it, and a capacity bottleneck in
+IA3C's actor are all real as code. Fixed, they measure **−1.34pp (p=0.018)**,
+**+0.02pp (p=0.979)** and **−2.90pp** respectively. None was costing accuracy
+(§6.4).
+
+**5. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
 and a tuned RandomForest (0.7476) on identical data. The rows all three fail on
 are *indistinguishable from normal traffic* in the paper's own feature space:
@@ -50,13 +71,16 @@ are *indistinguishable from normal traffic* in the paper's own feature space:
 `processtable` test flows as Normal, and a RandomForest binary attack detector
 flags them at 0.000–0.009. Those rows are worth ≈14.6pp of accuracy (§6).
 
-**4. The paper's UNSW-NB15 result appears to depend on a label oracle.** The
+**6. The paper's UNSW-NB15 result appears to depend on a label oracle.** The
 paper one-hot encodes **source and destination IP addresses**. UNSW-NB15 is a
 40-host testbed in which the (srcip, dstip) pair alone predicts the attack
 class with **98.3% purity**. Our pipeline drops those columns; the paper's
 encodes them. Independently, our fully-specified DQL control also falls 9.8pp
 short on UNSW, confirming the discrepancy is in the data rather than in
-A3CAD (§7).
+A3CAD (§7). The supervised-ceiling probe corroborates this independently: on
+the official UNSW split the same network cannot reach even **0.8244 training
+accuracy** with a stronger optimiser and 60 epochs. It is not failing to
+generalise there — it never separates the classes at all (§6.3).
 
 ---
 
@@ -211,11 +235,22 @@ raw part files; that is not comparable to the paper and has been superseded.
 |---|---|---|---|---|
 | **DQL (control)** | **0.7313** | **0.8297** | **−9.8pp** | 5 of 10 |
 | DRL-IDS | 0.7041 | 0.8591 | −15.5pp | 7 of 10 |
-| IA3C | 0.4494 (collapsed) | 0.8667 | — | **1 of 10** |
+| IA3C | 0.6328 | 0.8667 | −23.4pp | 4 of 10 |
 | A3CAD w/o FS | 0.7127 | 0.9034 | −19.1pp | 5 of 10 |
 | A3CAD + HGSO (5 seeds) | 0.6131 ± 0.1361 | 0.9251 | −31.2pp | 4–7 of 10 |
 
 Trivial (all-Normal) baseline: 0.4494.
+
+**The IA3C entry was previously reported here as a collapse to 0.4494, and
+that was our error, not the model's.** Three IA3C runs were executed with
+`beta=0.01, momentum=0.9` — the exact combination this project had already
+documented as collapsing — because the corrected values lived in a decisions
+table while the module defaults still held the old ones. Rerun correctly:
+0.4494 → **0.6328**, 1 → 4 classes. Macro-recall is still only 0.258 (Normal,
+Exploits, Generic, and essentially nothing else), and the run was CPU-contended,
+so the figure is provisional. Recorded rather than silently replaced because the
+process failure is the more useful lesson — it is why `test_invariants.py` now
+asserts these defaults executably.
 
 **A3CAD is bimodal here**, not merely noisy: five seeds gave 0.6942, 0.7189,
 0.4828, 0.7221, 0.4475 — three near 0.71 and two near 0.47, a 27.5pp range.
@@ -228,7 +263,7 @@ Training either learns or partially collapses. Class-balanced sampling made it
 |---|---|---|---|---|
 | DQL | 0.9223 (collapsed) | 0.9441 | 0.9221 | ~1 of 4 |
 | **DRL-IDS** | **0.9352** | 0.9582 | 0.9221 | **4 of 4** |
-| IA3C | 0.9221 (collapsed, 10 ep) | 0.9709 | 0.9221 | 1 of 4 |
+| IA3C | 0.9221 (collapsed) | 0.9709 | 0.9221 | 1 of 4 |
 | A3CAD + HGSO, faithful | 0.9221 (collapsed) | 0.9921 | 0.9221 | **1 of 4** |
 | A3CAD w/o FS + balanced * | 0.9125 | 0.9743 | 0.9221 | **4 of 4** |
 
@@ -363,13 +398,18 @@ IA3C deserves specific comment. The paragraph stating its γ, learning rate and
 exploration rate also describes target-network updates, a 100K replay buffer,
 minibatch 32 and ε-greedy annealing — **all DQN machinery absent from A3C** —
 so those values cannot be confidently attributed to the model, and this
-explains a parameter (ε=0.85) the architecture never uses. IA3C also proved
-unstable beyond NSL-KDD: it collapses to all-Normal on the official UNSW split
-even at its full 100-epoch configuration (verified in a 328-minute run).
+explains a parameter (ε=0.85) the architecture never uses. IA3C also proved unstable beyond NSL-KDD, though less so than we first
+reported. Its apparent total collapse on the official UNSW split was an
+artefact of our own misconfiguration; corrected, it reaches 0.6328 and four of
+ten classes. On AWID the collapse is genuine — the corrected configuration
+still scores exactly the trivial 0.9221 and predicts one class of four. What is
+fragile about IA3C is the stability of its optimisation across a narrow and
+entirely unstated region of (gamma, beta), not its capacity: giving its actor
+substantially more capacity makes it worse (§6.4).
 
 ---
 
-## 6. The representation ceiling on NSL-KDD
+## 6. Where the gap actually is
 
 Rather than continue testing techniques, the residual errors were tested
 directly for learnability using three independent model families on identical
@@ -412,6 +452,135 @@ Every leakage variant *overshoots* by 12–16pp; every legitimate variant
 undershoots. 0.8413 sits in a band no tested protocol produces. The paper also
 states subtype counts (23 train / 38 test / 17 test-only) that match the
 official split exactly, confirming it used the standard protocol.
+
+
+### 6.2 The supervised ceiling: decomposing the gap by measurement
+
+The classical baselines above bound *learnability* but not *our own training
+loop*. To separate the two, A3CAD's exact network — same maxout layers, same
+two dropout layers, same widths — was trained on identical data with ordinary
+supervised cross-entropy instead of the actor-critic loss. Cross-entropy with
+mini-batch gradients is a strictly stronger optimiser for supervised
+classification than a policy gradient built from +1/0 rewards, so this upper
+bounds what the architecture can extract.
+
+| | accuracy | F1 | **train** accuracy |
+|---|---|---|---|
+| DMNN + cross-entropy | **0.8001** | 0.7729 | **0.9981** |
+| DMNN + class-weighted cross-entropy | 0.7844 | 0.7596 | 0.9960 |
+| LightGBM | 0.7051 | 0.6680 | 0.9246 |
+
+```
+A3CAD, RL training                0.7783
+same network, supervised CE       0.8001    +2.2pp   the optimiser
+Dong 2024                         0.8413    +4.1pp   not the optimiser
+
+optimiser        ~35% of the gap
+everything else  ~65% of the gap
+```
+
+Three things follow. **The answer is both hypotheses in measurable
+proportions**, not one or the other. **The practical headroom is smaller than
+2.2pp**: our best configuration (A3CAD + SMOTE, 0.7905) already sits within
+1.0pp of the supervised ceiling, so most of the optimiser-side headroom has
+been captured by data-side work already — against a run-to-run standard
+deviation of 0.44pp. And **0.9981 training accuracy settles the character of
+the failure**: the network fits the training distribution essentially perfectly
+and still scores 0.8001 on KDDTest+, which is distribution shift, not
+underfitting or insufficient capacity.
+
+LightGBM landing *below* the neural network is worth noting on its own — it
+reverses the usual ordering on tabular data and adds a third independent model
+family to this section's evidence.
+
+*Method note.* The script that ran this experiment originally printed a binary
+verdict by comparing its best result against a hardcoded threshold of 0.80. At
+0.8001 it returned "the reinforcement learning is at fault", overstating the
+conclusion roughly threefold. The threshold logic was replaced with the
+decomposition above. It is recorded because the lesson generalises: a
+pre-registered binary threshold is not a substitute for reading the numbers.
+
+### 6.3 The decomposition does not generalise — three datasets, three mechanisms
+
+Repeating the same probe on the other two datasets tests whether the lag is a
+property of our implementation, which would show up as a common signature.
+
+| dataset | ours (RL) | supervised ceiling | paper | optimiser share | **train** acc |
+|---|---|---|---|---|---|
+| NSL-KDD | 0.7783 | 0.8001 | 0.8413 | ~35% | **0.9981** |
+| UNSW-official | 0.7127 | 0.7461 | 0.9034 | ~18% | **0.8244** |
+| AWID | 0.9125 | 0.9548 | 0.9743 | *invalid — see below* | 0.9995 |
+
+**It does not generalise, and that is the more informative outcome.**
+
+- **NSL-KDD** — fits its training distribution essentially perfectly and loses
+  ~20pp on test. A covariate-shift ceiling.
+- **UNSW-official** — cannot fit even in-distribution: **0.8244** training
+  accuracy with a stronger optimiser and 60 epochs. Supervised per-class recall
+  is Analysis 0.006, Backdoors 0.065, DoS 0.081 — and DoS has 4,089 test rows,
+  so this is not class imbalance. The features do not separate the classes,
+  which is exactly what the label-oracle finding of §7 predicts.
+- **AWID** — the accuracy-anchored decomposition is **invalid here**, by this
+  report's own §3.4: the trivial all-Normal baseline (0.9221) outranks the
+  working detector (0.9125) on weighted accuracy, so ranking candidates by
+  accuracy selects for degeneracy. Re-anchored on macro-recall the ordering
+  inverts:
+
+  | | macro-recall |
+  |---|---|
+  | **A3CAD, no FS, class-balanced (ours, RL)** | **0.6201** |
+  | LightGBM | 0.6009 |
+  | DMNN + class-weighted cross-entropy | 0.4941 |
+  | DMNN + cross-entropy | 0.2511 (collapses to 2 of 4 classes) |
+
+  **Our reinforcement-learning model detects more attacks than a strictly
+  stronger optimiser on the same architecture, and more than gradient boosting
+  on the same features.** On AWID the optimiser headroom is not small; it is
+  negative.
+
+A single implementation defect would leave a single signature. These three have
+nothing in common — covariate shift, representation insufficiency, metric
+invalidity — which is evidence against a shared implementation cause,
+independent of the DQL control.
+
+### 6.4 Three audit findings, measured: none was costing accuracy
+
+A line-by-line audit of all 34 modules, conducted deliberately as if by someone
+who had not written them, produced three findings capable in principle of
+depressing results. Each was implemented behind a flag and measured against the
+faithful baseline rather than adopted on the strength of the argument.
+
+| finding | what is wrong | fixed result | verdict |
+|---|---|---|---|
+| **A-1** dropout desynchronisation | A3CAD holds the network in `train()` mode for the whole rollout, so an action is chosen under one dropout mask and its log-probability differentiated under another, with the two value estimates under a third. The gradient scores an action the policy did not select | **0.7648 ± 0.0073** (n=5) vs 0.7782 ± 0.0044 — **−1.34pp, p=0.018** | significantly **worse** |
+| **B-1** inert `batch_size` | accepted, recorded in all 98 runs that logged it, referenced in neither worker body; the real gradient batch was `t_max` = 5, six times smaller than every config claimed | at `t_max`=32: **0.7784 ± 0.0093** (n=3), **+0.02pp, p=0.979**, at **2.1× the speed** | null on quality |
+| **B-3** IA3C actor capacity | one shared `Linear(1,64)` for every feature's value, then a mean-pool of all 122 feature tokens into a single 64-dim vector before the classifier | **0.7121 / 0.6653** vs faithful 0.7411 / 0.6923 — **−2.90pp** (n=1) | **worse** |
+
+A-1 was the audit's leading suspect: A3CAD is the only one of the four models
+with dropout and the only one that never calls `.eval()` during rollout — while
+DQL, which does, is the model that reproduces to +0.08pp. The defect is real.
+But the audit's own third listed consequence predicted the outcome without
+recognising it: the dropout-perturbed argmax is *undocumented exploration* on
+top of the entropy term, and `eval()` mode removes it.
+
+B-3 mattered most, because §6.2's ceiling does **not** bound IA3C — that
+measurement was of A3CAD's network, so IA3C's larger gap could genuinely have
+been a capacity limit. It was a real open question, and it is now closed. The
+higher-capacity actor is worse on accuracy, worse on macro-recall (0.4635
+versus 0.5017), predicts the same 3 of 5 classes, scores **exactly 0.000 on R2L
+and U2R just as the faithful actor does**, and takes 2.8× as long.
+
+A fourth finding was investigated and **is not a defect**: HGSO's position
+update contains an attraction term that in practice pulls toward deselecting
+features. This was checked against Neggaz et al.'s Eq. 10 in the source PDF and
+is faithful to the published algorithm, so it is reported as a property of the
+method rather than a bug — and it explains why the paper's feature counts sit
+on the wrong side of its own search dynamics on all three datasets: 51 vs 91,
+79 vs 164, 14 vs 29, always fewer, never more.
+
+Taken with §6.2 and the DQL control, the hypothesis that the reproduction gap
+is caused by defects in our implementation is closed by measurement rather than
+by argument.
 
 ---
 
@@ -461,7 +630,7 @@ serialising them would change the algorithm. Measured spread between identical
 configurations is **1.0–1.7pp** on NSL-KDD and **up to 27.5pp** on the official
 UNSW split.
 
-**Four single-run claims were overturned by replication:**
+**Five single-run claims were overturned by replication:**
 
 1. A 30-epoch configuration reported at 0.7987 as the project's best A3CAD
    result: three seeds average **0.7624** — 30 epochs is *worse* than 10.
@@ -469,8 +638,12 @@ UNSW split.
    **0.7523**, worse than the HGSO variant.
 3. An ensemble rule reported at 0.8013/0.7933 was found to have been selected
    using the test set; re-derived cleanly its benefit is +0.89pp, not +3.3pp.
-4. An IA3C collapse initially attributed to a reduced epoch count proved
-   genuine when rerun at the full 100 epochs.
+4. An IA3C collapse initially attributed to a reduced epoch count was
+   traced instead to our own misconfiguration; corrected, UNSW-official goes
+   0.4494 to **0.6328** and 1 to 4 classes. On AWID the collapse is genuine.
+5. A single-seed probe read `t_max`=32 at **-0.50pp** and would have been
+   written up as a small regression. At n=3 it is **+0.02pp** - one seed on a
+   0.44pp-sd quantity produced a confident wrong sign.
 
 **One of our own validation designs was inadequate.** A stratified hold-out of
 the training set cannot validate techniques aimed at NSL-KDD's train/test gap:
@@ -479,6 +652,17 @@ A replacement split reproducing frequency inversion and unseen subtypes was
 built — and it *still* overestimated subtype resampling, because its validation
 rows came from the training pool and so carried no within-subtype covariate
 shift. Both limitations are recorded rather than patched over.
+
+**A hyperparameter incident cost a 328-minute run, and produced the
+project's most useful process change.** Three IA3C runs were executed with the
+exact (beta, momentum) pair this project had already documented as collapsing,
+because the corrected values lived in a decisions table while the module
+defaults still held the old ones. The log was safe to read forwards and unsafe
+to read by lookup, which is how it is actually used. Two fixes followed: every
+superseded decision is now annotated at both ends, and `test_invariants.py`
+makes the decisions that must not be violated executable - 21 tests covering
+hyperparameter defaults, reward and device choices, the refactor's behavioural
+equivalence, and the data-pipeline claims.
 
 **One conclusion was reached by argument rather than experiment, and was
 wrong.** We foreclosed synthetic oversampling on analytical grounds; when
@@ -498,19 +682,30 @@ configuration in `results_log.csv` and snapshotted under
 2. **Reproduction error tracks specification incompleteness** across all five
    models. A3CAD, the paper's own contribution, has the most unstated
    parameters and among the largest gaps.
-3. **The residual NSL-KDD gap is a representation ceiling.** Our reproduction
+3. **The gap has been decomposed, not merely observed.** The identical
+   network trained with a strictly stronger optimiser on identical data reaches
+   0.8001: ~35% of the NSL-KDD gap is attributable to reinforcement learning
+   being the weaker optimiser and ~65% is not an optimisation problem at all.
+   Our best configuration is already within 1.0pp of that ceiling.
+4. **The implementation-defect hypothesis is closed by measurement.** Three
+   real defects found by line-by-line audit measure -1.34pp (p=0.018),
+   +0.02pp (p=0.979) and -2.90pp when fixed. None was costing accuracy. The
+   three datasets also fail by three unrelated mechanisms - covariate shift,
+   representation insufficiency, metric invalidity - where a shared code defect
+   would leave a shared signature.
+5. **The residual NSL-KDD gap is a representation ceiling.** Our reproduction
    beats 1-NN and RandomForest on identical data, and ≈14.6pp of accuracy sits
    in rows indistinguishable from normal traffic in the paper's own feature
    space. Reaching 0.8413 is not a matter of model choice.
-4. **Standard imbalanced-learning remedies mostly fail here, for specific and
+6. **Standard imbalanced-learning remedies mostly fail here, for specific and
    demonstrable reasons** — reward reweighting cannot reach a class the policy
    never selects; post-hoc prior correction is too small against a saturated
    softmax. Synthetic oversampling is the exception and yields our best result.
-5. **The paper's UNSW-NB15 result appears to rest on IP-address features that
+7. **The paper's UNSW-NB15 result appears to rest on IP-address features that
    act as a label oracle**, and its faithful configuration collapses entirely
    on AWID. Of the three datasets, only NSL-KDD supports a meaningful
    comparison.
-6. **Two of the paper's three headline numbers carry little information as
+8. **Two of the paper's three headline numbers carry little information as
    published**: AWID's is +7.0pp over a do-nothing classifier and is reported
    with metrics that cannot distinguish a working detector from a degenerate
    one, and UNSW's depends on the feature choice in (5).
@@ -521,9 +716,9 @@ configuration in `results_log.csv` and snapshotted under
 
 | Artefact | Contents |
 |---|---|
-| `results_log.csv` | Append-only log of all 86 runs: config, metrics, notes |
+| `results_log.csv` | Append-only log of all 109 runs: config, metrics, notes |
 | `data/processed/_runs/` | Permanent per-run snapshots (config, metrics, confusion matrix, predictions, checkpoint) |
-| `docs/progress_logs/INTERNSHIP_PROGRESS.md` | Full history, 60 numbered Decisions, 17 Challenges |
+| `docs/progress_logs/INTERNSHIP_PROGRESS.md` | Full history, 75 numbered Decisions, 17 Challenges |
 | `docs/progress_logs/GAP_ANALYSIS.md` | Formula verification and parameter provenance audit |
 | `docs/RESULTS_TABLE.md` | Full model × dataset comparison against the paper |
 | `paper_compare.py` | Per-run confusion matrix, error budget, per-subtype recall, paper deltas |
@@ -531,11 +726,22 @@ configuration in `results_log.csv` and snapshotted under
 | `augment_probe.py` | Oversampling comparison with geometric diagnostics |
 | `shift_split.py` | Distribution-shifted validation split |
 | `preprocess_unsw_official.py` | Corrected UNSW pipeline on the paper's stated split |
+| `ceiling_diagnostic.py` | The supervised-ceiling probe of §6.2-6.3 |
+| `test_invariants.py` | 21 executable regression tests on the project's own decisions |
+| `docs/CODE_AUDIT_2026-07-30.md` | The line-by-line audit behind §6.4 |
 
 ## Appendix B — Open items
 
-- IA3C and DRL-IDS on AWID at their full configurations (IA3C's AWID collapse
-  is still epoch-confounded).
+- IA3C and DRL-IDS on AWID at their full 100-epoch configurations. IA3C's
+  AWID collapse has been confirmed with the corrected hyperparameters at 10
+  epochs but not at 100, which is a ~34-hour run.
+- Seed repeats for the UNSW/AWID reproduction+ configurations, and for the
+  IA3C actor variant of §6.4 (n=1, at 250 min per run).
+- Audit finding B-2 — the critic's log-step weight uses position within an
+  arbitrary 5-step window, where the plausible alternative reading is the
+  global iteration counter. Flagged, never tested.
+- HGSO under a leave-subtypes-out fitness function. Written and smoke-tested;
+  deprioritised once §6.2 bounded what any feature-selection change can
+  recover.
 - A UNSW variant *with* IP features, to confirm §7 quantitatively rather than
   by inference from the 98.3% purity measurement.
-- Seed repeats for the UNSW/AWID reproduction+ configurations (currently n≤2).
