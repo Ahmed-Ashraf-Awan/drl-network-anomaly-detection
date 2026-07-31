@@ -59,9 +59,14 @@ collapse this model. Corrected configuration gives the row above — no collapse
 4 of 10 classes, +18.3pp over trivial, but still 23.4pp below the paper and with
 macro-recall of only 0.258. Uses 30 epochs rather than the paper's 100, and the
 run was CPU-contended, so treat the exact value as provisional.
-`§` **Bimodal, not noisy.** Five seeds: 0.6942, 0.7189, 0.4828, 0.7221, 0.4475
-— three near 0.71, two near 0.47 (barely above trivial). Training either learns
-or partially collapses; a mean ± sd misrepresents the distribution.
+`§` **Bimodal, not noisy — and not a collapse.** Five seeds: 0.6942, 0.7189,
+0.4828, 0.7221, 0.4475 — three near 0.71, two near 0.47. A mean ± sd
+misrepresents that distribution. Diagnosed (Decision 79): **all five policies
+end equally saturated** (entropy 0.004–0.014 of a possible 2.303), so this is
+not majority-class capture. The two failures differ by losing **one class
+pair** — they predict Generic at 0.000 against its 0.229 true share, sending
+**99.3% of Generic rows to Exploits**, which accounts for essentially the whole
+27pp. A premature-convergence bifurcation, not a collapse.
 `¶` reproduction+. Class-balanced sampling made UNSW **worse** — below trivial —
 the opposite of its effect on AWID.
 

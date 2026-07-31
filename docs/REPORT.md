@@ -27,7 +27,7 @@ attempts to reproduce the published results on NSL-KDD, UNSW-NB15 and AWID.
 | A3CAD + HGSO (faithful, n=3) | 0.7783 ± 0.0044 | 0.8413 | −6.3pp |
 | **A3CAD + HGSO + SMOTE (n=4, reproduction+)** | **0.7905 ± 0.0127** | 0.8413 | **−5.1pp** |
 
-Five findings carry the scientific weight.
+Six findings carry the scientific weight.
 
 **1. The reproduction is faithful where the source is complete.** DQL — the
 only model whose specification is fully stated — reproduces NSL-KDD to **0.08
@@ -64,7 +64,17 @@ or re-read, they measure **−1.34pp (p=0.018)**, **+0.02pp (p=0.979)**,
 **−2.05pp (p=0.028)** and **−2.90pp**. **Not one was costing accuracy, and
 three of the four are actively worse** (§6.4).
 
-**5. The residual NSL-KDD gap is a representation ceiling, not an
+**5. The degenerate runs have two unrelated causes, and class imbalance is
+not one of them.** Varying NSL-KDD's training majority fraction from 0.53 to
+**0.95** — above AWID's 0.9096 — never produces a collapse, and the degenerate
+policy is never reward-optimal. UNSW's failed seeds are not majority-class
+capture at all: every seed saturates equally (entropy 0.004 of a possible
+2.303), and the two failures differ by sending **99.3% of Generic rows to
+Exploits**. AWID needs imbalance *and* distribution shift together — the same
+network fits AWID's training set to **0.9995** and still loses the minority
+classes at test time (§6.5).
+
+**6. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
 and a tuned RandomForest (0.7476) on identical data. The rows all three fail on
 are *indistinguishable from normal traffic* in the paper's own feature space:
@@ -72,7 +82,7 @@ are *indistinguishable from normal traffic* in the paper's own feature space:
 `processtable` test flows as Normal, and a RandomForest binary attack detector
 flags them at 0.000–0.009. Those rows are worth ≈14.6pp of accuracy (§6).
 
-**6. The paper's UNSW-NB15 comparison is confounded — though not in the way we
+**7. The paper's UNSW-NB15 comparison is confounded — though not in the way we
 first claimed, and this report retracts its own explanation.** Earlier drafts
 argued that the paper's one-hot encoding of **source and destination IP
 addresses** hands the model a **98.3%-pure label oracle** on that 40-host
@@ -602,6 +612,102 @@ Taken with §6.2 and the DQL control, the hypothesis that the reproduction gap
 is caused by defects in our implementation is closed by measurement rather than
 by argument. Four real ambiguities or defects; not one was costing accuracy,
 and three of the four are actively worse when "fixed".
+
+
+### 6.5 Why models collapse — two unrelated failures under one word
+
+Several runs in this project predict far fewer classes than exist: A3CAD+HGSO,
+DQL and IA3C all degenerate on AWID, and A3CAD fails on two of five UNSW seeds.
+Both were attributed to "extreme class imbalance plus a class-blind +1/0
+reward". That was an argument, not a measurement, and measuring it shows it is
+wrong in both halves.
+
+The class distributions refute a single cause before any experiment:
+
+| dataset | train majority | described as collapsing? |
+|---|---|---|
+| AWID | **0.9096** | yes, every model |
+| UNSW-official | **0.3194** | yes, 2 of 5 A3CAD seeds |
+| NSL-KDD | 0.5346 | no |
+
+At 31.94% majority, UNSW is not an imbalance problem at all.
+
+#### UNSW is not collapsing to the majority class
+
+All five UNSW checkpoints were probed directly. **Every seed ends saturated —
+policy entropy 0.0035–0.0143 against a maximum of ln 10 = 2.3026, mean
+max-probability 0.994–0.998.** Saturation is universal, so it cannot be what
+separates the two modes; nor is a flat critic, since the failed runs have
+*higher* value spread (0.349 vs 0.272).
+
+What differs is one class pair:
+
+| seed | accuracy | Generic predicted | true share |
+|---|---|---|---|
+| 1 (healthy) | 0.6942 | 0.217 | 0.229 |
+| 2 (healthy) | 0.7189 | 0.184 | 0.229 |
+| 4 (healthy) | 0.7221 | 0.185 | 0.229 |
+| 3 (failed) | 0.4828 | **0.000** | 0.229 |
+| 5 (failed) | 0.4475 | **0.000** | 0.229 |
+
+Of 18,871 true **Generic** rows, healthy seed 2 recovers **80.2%**; failed seed
+5 sends **99.3% of them to Exploits** and recovers none. Generic is 22.9% of the
+test set, which accounts for essentially the whole 27pp between the modes.
+
+**This is a bifurcation on Generic-vs-Exploits under an already-deterministic
+policy — premature convergence, not majority-class capture.** With greedy action
+selection and β=0.01 there is no exploration left by epoch 10 to leave whichever
+basin a run fell into. Calling it "collapse" in earlier drafts was imprecise and
+is corrected throughout.
+
+#### Class imbalance alone does not cause collapse
+
+Holding NSL-KDD's features, model and protocol fixed and varying **only** the
+training majority fraction, by thinning attack rows. Evaluation is always the
+real, untouched KDDTest+:
+
+| train majority | A3CAD | plain CE | weighted CE | A3CAD accuracy |
+|---|---|---|---|---|
+| 0.5346 (native) | 5/5 | 5/5 | 5/5 | 0.7500 |
+| 0.70 | 4/5 | 5/5 | 5/5 | 0.7393 |
+| 0.80 | 4/5 | 5/5 | 5/5 | 0.7808 |
+| 0.90 | 3/5 | 5/5 | 5/5 | 0.7343 |
+| **0.95** | 4/5 | 5/5 | 5/5 | **0.7019** |
+
+**At 95% majority — above AWID's 90.96% — there is no collapse**, and accuracy
+stays far above the 0.4308 trivial baseline. The degenerate policy is never
+reward-optimal either: under the paper's +1/0 reward the trained policy earns
+**0.9924–0.9972** on the mixture it optimises, against 0.5346–0.9500 for
+always-predicting-Normal. **The majority fixed point simply is not attractive
+when the classes are separable.**
+
+The RL objective *is* more fragile than cross-entropy here — the same DMNN under
+plain or class-weighted cross-entropy holds 5/5 classes at every level while
+A3CAD drops to 3–4. That is a real difference worth reporting, but it costs a
+class or two of recall, not degeneracy.
+
+#### What AWID needs is imbalance *plus* distribution shift
+
+On AWID the same DMNN reaches **0.9995 training accuracy** and still predicts
+only 2 of 4 classes on test, at macro-recall 0.2511 (§6.3). It fits the training
+distribution essentially perfectly and loses the minority classes *only at test
+time* — which is the within-class covariate shift of §6, where AWID
+Impersonation goes from 1.000 recall in-distribution to 0.066 on test with 92.9%
+of it landing in Injection.
+
+**Neither ingredient is sufficient alone.** NSL-KDD at 95% majority does not
+collapse, and AWID's own training distribution is learned perfectly. AWID fails
+because the shifted minority rows land *inside the majority region at test
+time*, and at 92% Normal nothing in the paper's four weighted metrics registers
+it. Class-weighted cross-entropy partially rescues it — 2/4 → 4/4 classes,
+macro-recall 0.2511 → 0.4941 — which fits the diagnosis: reweighting cannot undo
+a distribution shift, but it does stop the majority prior from swallowing what
+survives.
+
+**"Collapse" has been used in this project for three different things** —
+majority-class capture on AWID, a class-pair bifurcation on UNSW, and IA3C's
+genuine all-Normal degeneracy. They have different causes and different
+remedies, and the single word obscured that.
 
 ---
 
