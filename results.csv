@@ -29,3 +29,8 @@ nslkdd,"IA3C, per-feature actor (audit B-3)",0.7121,0.6498,0.7121,0.6653,0.8094,
 nslkdd,DMNN + cross-entropy (supervised ceiling),0.8001,,0.8001,0.7729,,,1,2026-07-30,"diagnostic, not a reproduction: upper bound on A3CAD architecture; train acc 0.9981"
 unsw_official,DMNN + cross-entropy (supervised ceiling),0.7461,,0.7461,0.7578,,,1,2026-07-31,"diagnostic: cannot fit even in-distribution, train acc only 0.8244"
 awid,LightGBM (supervised ceiling),0.9548,,0.9548,0.9456,,,1,2026-07-31,"diagnostic: macro-recall 0.6009, BELOW our RL model 0.6201"
+nslkdd,"A3CAD + HGSO, step_weight=global (audit B-2)",0.7577,,0.7577,0.7107,0.8413,0.8400,3,2026-07-31,"audit fix: significantly WORSE, -2.05pp p=0.028; our reading is better"
+unsw_official,"RandomForest, official partition",0.7547,,0.7547,0.7761,,,1,2026-07-31,diagnostic: macro-recall 0.4890; beats the DMNN ceiling and LightGBM
+unsw_official,"RandomForest, same rows random 80/20",0.8295,,0.8295,0.8195,,,1,2026-07-31,diagnostic: the official split costs 7.5pp on IDENTICAL rows/features/model
+unsw_raw,"RandomForest, raw part files random split",0.9910,,0.9910,0.9901,,,1,2026-07-31,"diagnostic: 96.3% Normal, far easier; adding srcip/dstip is worth +0.05pp"
+nslkdd,"A3CAD, training majority thinned to 0.95",0.7019,,0.7019,,,,1,2026-07-31,diagnostic: 4/5 classes at 95% majority - imbalance alone does NOT collapse

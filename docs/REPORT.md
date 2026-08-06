@@ -5,7 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-07-31. 109 logged training runs across three datasets.
+**Draft:** 2026-07-31 (rev. 2). 112 logged training runs across three
+datasets, 79 recorded decisions.
 
 ---
 
@@ -813,7 +814,8 @@ serialising them would change the algorithm. Measured spread between identical
 configurations is **1.0–1.7pp** on NSL-KDD and **up to 27.5pp** on the official
 UNSW split.
 
-**Five single-run claims were overturned by replication:**
+**Six of this project's own claims were overturned by its own later
+measurements.** Five by replication:
 
 1. A 30-epoch configuration reported at 0.7987 as the project's best A3CAD
    result: three seeds average **0.7624** — 30 epochs is *worse* than 10.
@@ -827,6 +829,23 @@ UNSW split.
 5. A single-seed probe read `t_max`=32 at **-0.50pp** and would have been
    written up as a small regression. At n=3 it is **+0.02pp** - one seed on a
    0.44pp-sd quantity produced a confident wrong sign.
+
+And one, more seriously, by finally running an experiment we had been
+substituting an argument for. **The claim that the paper's UNSW result rests on
+a 98.3%-pure IP-address label oracle was published in four documents and is
+retracted in part** (§7): encoding those columns is worth +0.05pp, and the
+purity figure was never adjusted for the 96.3% base rate it had to beat. The
+same failure mode had already occurred once - a striking statistic, quoted
+without the baseline it must be read against, propagating before anyone
+computed the control. The first instance was foreclosing synthetic oversampling
+on analytical grounds; when measured it produced this project's best result.
+
+**A third claim was corrected in kind rather than in degree.** "Collapse" was
+used for what turned out to be two unrelated failures (§6.5): AWID's
+majority-class capture, which needs imbalance *and* distribution shift
+together, and UNSW's Generic-vs-Exploits bifurcation, which is not
+majority-class capture at all and occurs at 31.94% majority. Class imbalance on
+its own, measured up to 95%, does not produce either.
 
 **One of our own validation designs was inadequate.** A stratified hold-out of
 the training set cannot validate techniques aimed at NSL-KDD's train/test gap:
@@ -870,33 +889,40 @@ configuration in `results_log.csv` and snapshotted under
    0.8001: ~35% of the NSL-KDD gap is attributable to reinforcement learning
    being the weaker optimiser and ~65% is not an optimisation problem at all.
    Our best configuration is already within 1.0pp of that ceiling.
-4. **The implementation-defect hypothesis is closed by measurement.** Three
-   real defects found by line-by-line audit measure -1.34pp (p=0.018),
-   +0.02pp (p=0.979) and -2.90pp when fixed. None was costing accuracy. The
-   three datasets also fail by three unrelated mechanisms - covariate shift,
-   representation insufficiency, metric invalidity - where a shared code defect
-   would leave a shared signature.
-5. **The residual NSL-KDD gap is a representation ceiling.** Our reproduction
+4. **The implementation-defect hypothesis is closed by measurement.** Four
+   real defects and ambiguities found by line-by-line audit measure -1.34pp
+   (p=0.018), +0.02pp (p=0.979), -2.05pp (p=0.028) and -2.90pp when fixed or
+   re-read. None was costing accuracy and three of the four are actively worse.
+   The three datasets also fail by three unrelated mechanisms - covariate
+   shift, representation insufficiency, metric invalidity - where a shared code
+   defect would leave a shared signature.
+5. **The degenerate runs have two unrelated causes, and class imbalance is not
+   one of them.** Varying only NSL-KDD's training majority fraction up to 0.95
+   - above AWID's 0.9096 - never produces a collapse, and the degenerate policy
+   is never reward-optimal. UNSW's failed seeds send 99.3% of Generic rows to
+   Exploits under a policy that has already saturated; AWID needs imbalance
+   *and* distribution shift together.
+6. **The residual NSL-KDD gap is a representation ceiling.** Our reproduction
    beats 1-NN and RandomForest on identical data, and ≈14.6pp of accuracy sits
    in rows indistinguishable from normal traffic in the paper's own feature
    space. Reaching 0.8413 is not a matter of model choice.
-6. **Standard imbalanced-learning remedies mostly fail here, for specific and
+7. **Standard imbalanced-learning remedies mostly fail here, for specific and
    demonstrable reasons** — reward reweighting cannot reach a class the policy
    never selects; post-hoc prior correction is too small against a saturated
    softmax. Synthetic oversampling is the exception and yields our best result.
-7. **The UNSW comparison is confounded by the evaluation split, not by IP
+8. **The UNSW comparison is confounded by the evaluation split, not by IP
    features — correcting our own earlier claim.** Encoding srcip/dstip is worth
    +0.05pp, and the "98.3% purity" we published was unadjusted for a 96.3% base
    rate. RandomForest reaches 0.9910 on a random split of the raw part files
    against a 0.7461 supervised ceiling on the official partition, and the
    paper's 0.9034–0.9251 sits with the former. A3CAD's faithful configuration
-   also collapses entirely on AWID. Of the three datasets, only NSL-KDD
+   also degenerates entirely on AWID. Of the three datasets, only NSL-KDD
    supports a meaningful comparison.
-8. **Two of the paper's three headline numbers carry little information as
+9. **Two of the paper's three headline numbers carry little information as
    published**: AWID's is +7.0pp over a do-nothing classifier and is reported
    with metrics that cannot distinguish a working detector from a degenerate
    one, and UNSW's is reported on a partition its own difficulty does not
-   match — see (7).
+   match — see (8).
 
 ---
 
@@ -904,9 +930,9 @@ configuration in `results_log.csv` and snapshotted under
 
 | Artefact | Contents |
 |---|---|
-| `results_log.csv` | Append-only log of all 109 runs: config, metrics, notes |
+| `results_log.csv` | Append-only log of all 112 runs: config, metrics, notes |
 | `data/processed/_runs/` | Permanent per-run snapshots (config, metrics, confusion matrix, predictions, checkpoint) |
-| `docs/progress_logs/INTERNSHIP_PROGRESS.md` | Full history, 75 numbered Decisions, 17 Challenges |
+| `docs/progress_logs/INTERNSHIP_PROGRESS.md` | Full history, 79 numbered Decisions, 17 Challenges |
 | `docs/progress_logs/GAP_ANALYSIS.md` | Formula verification and parameter provenance audit |
 | `docs/RESULTS_TABLE.md` | Full model × dataset comparison against the paper |
 | `paper_compare.py` | Per-run confusion matrix, error budget, per-subtype recall, paper deltas |
@@ -917,6 +943,11 @@ configuration in `results_log.csv` and snapshotted under
 | `ceiling_diagnostic.py` | The supervised-ceiling probe of §6.2-6.3 |
 | `test_invariants.py` | 21 executable regression tests on the project's own decisions |
 | `docs/CODE_AUDIT_2026-07-30.md` | The line-by-line audit behind §6.4 |
+| `collapse_diagnostic.py` | Imbalance dose-response, three objectives, reward-optimality check (§6.5) |
+| `collapse_unsw_probe.py` | Entropy, saturation and critic spread from saved checkpoints (§6.5) |
+| `split_hypothesis.py` | Isolates the UNSW split from rows, features and model (§7) |
+| `ip_feature_test.py` / `ip_purity_check.py` | The IP-encoding A/B and its base-rate correction (§7) |
+| `make_docx.py` | Renders this report to Word, so the two cannot drift |
 
 ## Appendix B — Open items
 
@@ -931,7 +962,12 @@ configuration in `results_log.csv` and snapshotted under
 - HGSO under a leave-subtypes-out fitness function. Written and smoke-tested;
   deprioritised once §6.2 bounded what any feature-selection change can
   recover.
-- **Done, and it overturned the claim** — see §7 and Decision 76. What remains
-  open is the replacement hypothesis: run the full model grid on a random split
-  of the raw UNSW part files and check whether it reproduces the paper's
-  0.9034–0.9251, which would settle the split question directly.
+- **The replacement UNSW hypothesis.** Run the full model grid on a random
+  split of the raw part files and check whether it reproduces the paper's
+  0.9034–0.9251. §7 establishes the direction with a RandomForest probe; the
+  grid would settle it.
+- **Whether raising the entropy weight removes UNSW's bifurcation.** §6.5
+  diagnoses it as premature convergence — all five seeds saturate to entropy
+  ~0.004 of a possible 2.303 — which predicts that a larger β should reduce the
+  spread. Three seeds at β=0.05 would test it directly, and it is the cheapest
+  open experiment.
