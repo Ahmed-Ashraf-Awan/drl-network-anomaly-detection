@@ -241,6 +241,44 @@ def test_run_logger_records_baselines():
           run_logger._baseline_and_macro({"accuracy": 0.9}) == ("", ""))
 
 
+def test_epoch_telemetry():
+    """For most of this project the only per-epoch record was avg_loss, which
+    reveals neither saturation nor collapse. A3CAD's UNSW bimodality (every
+    policy saturating to entropy ~0.004 of a possible 2.303) and AWID's
+    majority-class capture were both found by probing saved checkpoints after
+    the fact -- which cannot show WHEN the divergence began. These metrics cost
+    nothing: every quantity is already computed inside the worker."""
+    import numpy as np
+    import train_metrics
+    from ids_env import IDSEnvironment, a3cad_reward
+    from a3cad import A3CAD
+
+    acc = train_metrics.EpochMetrics()
+    acc.add(n_steps=2, reward=1.0, entropy=0.5)
+    acc.add(n_steps=2, reward=0.0, entropy=1.5)
+    sm = acc.summary()
+    check("EpochMetrics averages by step count",
+          abs(sm["reward"] - 0.5) < 1e-9 and abs(sm["entropy"] - 1.0) < 1e-9
+          and sm["n_steps"] == 4)
+    acc.reset()
+    check("EpochMetrics resets between epochs", acc.summary()["n_steps"] == 0)
+
+    rng = np.random.default_rng(0)
+    X = rng.random((400, 6)).astype(np.float32)
+    y = rng.integers(0, 4, 400)
+    env = IDSEnvironment(X, y, reward_fn=a3cad_reward, n_classes=4)
+    m = A3CAD(input_dim=6, n_classes=4, n_epochs=2, n_workers=2, seed=1)
+    m.fit(env)
+    check("A3CAD records one history row per epoch", len(m.history) == 2,
+          f"{len(m.history)} rows")
+    h = m.history[0]
+    missing = [f for f in train_metrics.FIELDS if f not in h]
+    check("every declared metric is recorded", not missing,
+          ", ".join(missing) or "none")
+    check("entropy is reported as a fraction of its maximum too",
+          0.0 <= h["entropy_frac"] <= 1.0 + 1e-9, f"{h['entropy_frac']:.3f}")
+
+
 def main():
     print("Invariant regression tests\n")
     groups = [
@@ -252,7 +290,7 @@ def main():
           test_worker_hook, test_logit_adjust_runs,
           test_no_inert_worker_params]),
         ("Reporting discipline (Decisions 73, 76, 82)",
-         [test_run_logger_records_baselines]),
+         [test_run_logger_records_baselines, test_epoch_telemetry]),
         ("Data pipeline (Decisions 43, 48)",
          [test_label_conventions, test_preprocessing_matches_paper,
           test_scaler_fit_on_train_only]),

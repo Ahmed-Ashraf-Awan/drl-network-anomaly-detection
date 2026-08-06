@@ -98,7 +98,8 @@ def make_run_id(dataset: str, model: str, variant: str = None) -> str:
 
 
 def log_run(dataset: str, model: str, config: dict, results: dict,
-           variant: str = None, notes: str = "", model_src_path: str = None):
+           variant: str = None, notes: str = "", model_src_path: str = None,
+           history: list = None):
     """
     Persist one run permanently and append a row to the master comparison log.
 
@@ -158,6 +159,18 @@ def log_run(dataset: str, model: str, config: dict, results: dict,
     if model_src_path and os.path.exists(model_src_path):
         dst = os.path.join(run_dir, os.path.basename(model_src_path))
         shutil.copy2(model_src_path, dst)
+
+    # Per-epoch telemetry (reward, policy entropy, advantage, critic spread).
+    # Written beside the snapshot so a run's TRAJECTORY survives, not just its
+    # final score -- the UNSW saturation and the AWID collapse were both only
+    # visible in the trajectory.
+    if history:
+        try:
+            import train_metrics
+            train_metrics.write_history(
+                os.path.join(run_dir, "epoch_metrics.csv"), history)
+        except Exception as exc:
+            print(f"  [run_logger] could not write epoch metrics: {exc}")
 
     trivial, macro = _baseline_and_macro(results)
     file_exists = os.path.exists(MASTER_LOG)

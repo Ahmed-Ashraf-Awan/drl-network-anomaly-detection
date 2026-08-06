@@ -49,6 +49,7 @@ from sklearn.metrics import (accuracy_score, precision_score,
 
 from ids_env import make_env, IDSEnvironment
 import run_logger
+import train_metrics
 
 # ---- Hyperparameters -------------------------------------------------------
 # GAMMA is NOT stated in Dong 2024. 0.99 (Mnih default) diverges: with
@@ -155,7 +156,8 @@ def _worker(worker_id: int,
             gamma: float,
             beta: float,
             t_max: int,
-            worker_losses: list):
+            worker_losses: list,
+            metrics=None):
     """
     One async A3C worker thread.
 
@@ -292,11 +294,19 @@ def _worker(worker_id: int,
                         gp.grad = lp.grad.clone()
                     else:
                         gp.grad += lp.grad
-            # Gradient clipping (standard A3C hygiene, same as ia3c.py)
-            torch.nn.utils.clip_grad_norm_(global_model.parameters(),
-                                           max_norm=5.0)
+            # Gradient clipping (standard A3C hygiene, same as ia3c.py).
+            # Returns the PRE-clip norm, which is worth recording: a norm
+            # pinned at max_norm every step means clipping is doing the
+            # optimising, not the gradient.
+            gnorm = torch.nn.utils.clip_grad_norm_(global_model.parameters(),
+                                                   max_norm=5.0)
             optimizer.step()
             optimizer.zero_grad()
+
+        if metrics is not None:
+            metrics.add(n_steps=T, **train_metrics.worker_metrics(
+                policy, adv, value, reward_t, actor_loss, critic_loss,
+                n_classes, gnorm))
 
         total_loss_val += total_loss.item()
         n_updates      += 1
@@ -344,6 +354,9 @@ class A3CAD:
         self.t_max      = t_max
         self.n_epochs   = n_epochs
         self.n_workers  = n_workers
+        # Per-epoch telemetry. Only avg_loss used to be recorded, and that is
+        # the one number that reveals neither saturation nor collapse.
+        self.history    = []
         # REPRODUCTION+ (beyond the paper's text): per-epoch class-balanced
         # resampling. Hypothesis test for Dong's unstated "small-batch
         # sampling" mechanism — the literature-standard remedy for the
@@ -427,6 +440,7 @@ class A3CAD:
             chunks = np.array_split(idx, self.n_workers)
 
             worker_losses = [0.0] * self.n_workers
+            metrics = train_metrics.EpochMetrics()
             threads = []
 
             for wid in range(self.n_workers):
@@ -438,7 +452,7 @@ class A3CAD:
                     args=(wid, self.model, self.optimizer, self.lock,
                           X_chunk, y_chunk, env.reward_fn, env.n_classes,
                           epoch, self.gamma, self.beta, self.t_max,
-                          worker_losses) + extra,
+                          worker_losses, metrics) + extra,
                     daemon=True
                 )
                 threads.append(t)
@@ -447,8 +461,12 @@ class A3CAD:
             for t in threads:
                 t.join()
 
-            avg_loss = np.mean(worker_losses)
-            print(f"  Epoch {epoch+1:2d}/{self.n_epochs} | avg_loss={avg_loss:.6f}")
+            avg_loss = float(np.mean(worker_losses))
+            m = metrics.summary()
+            m["epoch"], m["avg_loss"] = epoch + 1, avg_loss
+            self.history.append(m)
+            print(train_metrics.format_line(epoch + 1, self.n_epochs,
+                                            avg_loss, m))
 
         torch.set_num_threads(n_torch_threads)
         return self
@@ -627,6 +645,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
     run_logger.log_run(
         dataset=name, model="a3cad", config=run_config, results=results,
         variant="_".join(variant_parts), notes=notes, model_src_path=model_path,
+        history=getattr(model, "history", None),
     )
 
     return results

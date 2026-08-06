@@ -39,7 +39,7 @@ from ids_env import IDSEnvironment
 
 def _worker_select(worker_id, global_model, optimizer, lock,
                    X_chunk, y_chunk, reward_fn, n_classes, epoch,
-                   gamma, beta, t_max, worker_losses,
+                   gamma, beta, t_max, worker_losses, metrics=None,
                    action_select="greedy", critic_coef=1.0,
                    rollout_eval=False, step_weight="window"):
     """Identical to a3cad._worker except for the options above.
@@ -149,6 +149,12 @@ def _worker_select(worker_id, global_model, optimizer, lock,
             critic_loss = (td.pow(2) * torch.log(step_nums + 1)).mean()
 
         total_loss = actor_loss + critic_coef * critic_loss
+
+        if metrics is not None:
+            import train_metrics
+            metrics.add(n_steps=T, **train_metrics.worker_metrics(
+                policy, adv, value, reward_t, actor_loss, critic_loss,
+                n_classes))
 
         local_model.zero_grad(set_to_none=True)
         total_loss.backward()

@@ -45,6 +45,7 @@ from sklearn.metrics import (accuracy_score, precision_score,
 
 from ids_env import make_env, IDSEnvironment
 import run_logger
+import train_metrics
 
 # ---- Hyperparameters -------------------------------------------------------
 GAMMA     = 0.95        # stated (page 19)
@@ -221,7 +222,7 @@ class IA3CNet(nn.Module):
 def _ia3c_worker(worker_id, global_model, optimizer, lock,
                  X_chunk, y_chunk, reward_fn, n_classes,
                  epoch, gamma, beta, t_max,
-                 worker_losses, n_workers):
+                 worker_losses, n_workers, metrics=None):
     """
     One async A3C worker thread.
 
@@ -338,6 +339,10 @@ def _ia3c_worker(worker_id, global_model, optimizer, lock,
         # Critic loss (Algorithm 1): (R - V)^2
         critic_loss = ((R_t - value.squeeze(1)) ** 2).mean()
 
+        if metrics is not None:
+            metrics.add(n_steps=T, **train_metrics.worker_metrics(
+                policy, adv, value, reward_t, actor_loss, critic_loss, n_cls))
+
         loss = actor_loss + critic_loss
 
         # Zero LOCAL grads before backward: backward() ACCUMULATES into
@@ -385,6 +390,7 @@ class IA3C:
         self.n_workers  = min(n_workers, os.cpu_count() or 4)
         self.attn_dim   = attn_dim
         self.actor_arch = actor_arch
+        self.history    = []      # per-epoch telemetry (train_metrics)
         # Async A3C with Python threading requires CPU.
         # Multiple threads sharing a CUDA default stream cause silent tensor
         # corruption. The paper (Zhou 2021) explicitly uses 12 CPU threads.
@@ -433,6 +439,7 @@ class IA3C:
             chunks = np.array_split(idx, self.n_workers)
 
             worker_losses = [0.0] * self.n_workers
+            metrics = train_metrics.EpochMetrics()
             threads = []
             for wid in range(self.n_workers):
                 X_chunk = env.X[chunks[wid]]
@@ -442,14 +449,19 @@ class IA3C:
                     args=(wid, self.model, self.optimizer, self.lock,
                           X_chunk, y_chunk, env.reward_fn, env.n_classes,
                           epoch, self.gamma, self.beta,
-                          self.t_max, worker_losses, self.n_workers),
+                          self.t_max, worker_losses, self.n_workers, metrics),
                     daemon=True)
                 threads.append(t)
                 t.start()
             for t in threads:
                 t.join()
 
-            avg_loss = np.mean(worker_losses)
+            avg_loss = float(np.mean(worker_losses))
+            m = metrics.summary()
+            m["epoch"], m["avg_loss"] = epoch + 1, avg_loss
+            self.history.append(m)
+            print(train_metrics.format_line(epoch + 1, self.n_epochs,
+                                            avg_loss, m))
             if (epoch + 1) % 10 == 0 or epoch == 0:
                 # Train-accuracy probe on a 10K subsample: makes policy
                 # capture visible DURING training instead of post mortem.
@@ -573,7 +585,8 @@ def run_dataset(name, load_existing=False, notes=""):
     }
     run_logger.log_run(dataset=name, model="ia3c", config=run_config,
                        results=results, notes=notes, model_src_path=model_path,
-                       variant=None if ACTOR_ARCH == "shared" else ACTOR_ARCH)
+                       variant=None if ACTOR_ARCH == "shared" else ACTOR_ARCH,
+                       history=getattr(model, "history", None))
 
     return results
 
