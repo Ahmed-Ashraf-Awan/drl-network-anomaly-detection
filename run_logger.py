@@ -33,11 +33,44 @@ BASE       = os.path.dirname(os.path.abspath(__file__))
 RUNS_DIR   = os.path.join(BASE, "data", "processed", "_runs")
 MASTER_LOG = os.path.join(BASE, "results_log.csv")
 
+# `trivial` and `macro_recall` are appended AFTER the original columns so every
+# historical row still parses; readers key by name, not position.
+#
+# They exist because three conclusions in this project were withdrawn after an
+# accuracy was compared across datasets with different class balances
+# (Decisions 73, 76, 82). Accuracy alone is not interpretable: on AWID a
+# do-nothing classifier scores 0.9221, and on the raw UNSW files 0.9630. Since
+# the failure recurred three times despite being understood each time, the
+# baseline is now recorded automatically rather than remembered.
 MASTER_LOG_FIELDS = [
     "run_id", "timestamp", "dataset", "model", "variant",
     "accuracy", "precision", "recall", "f1",
+    "trivial", "macro_recall",
     "config_json", "notes", "run_dir",
 ]
+
+
+def _baseline_and_macro(results):
+    """Trivial (always-majority) accuracy and macro-recall, from y_true/y_pred
+    if the caller supplied them. Returns ("", "") when they are absent rather
+    than guessing -- a blank is honest, a wrong number is not."""
+    import numpy as np
+    y = results.get("y_true")
+    yp = results.get("y_pred")
+    if y is None or yp is None:
+        return "", ""
+    try:
+        y = np.asarray(y).astype(int).ravel()
+        yp = np.asarray(yp).astype(int).ravel()
+        if len(y) == 0 or len(y) != len(yp):
+            return "", ""
+        counts = np.bincount(y)
+        trivial = float(counts.max() / counts.sum())
+        classes = np.flatnonzero(counts)
+        rec = [float(((yp == c) & (y == c)).sum() / counts[c]) for c in classes]
+        return round(trivial, 6), round(float(np.mean(rec)), 6)
+    except Exception:
+        return "", ""
 
 
 def _json_safe(obj):
@@ -126,6 +159,7 @@ def log_run(dataset: str, model: str, config: dict, results: dict,
         dst = os.path.join(run_dir, os.path.basename(model_src_path))
         shutil.copy2(model_src_path, dst)
 
+    trivial, macro = _baseline_and_macro(results)
     file_exists = os.path.exists(MASTER_LOG)
     with open(MASTER_LOG, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=MASTER_LOG_FIELDS)
@@ -141,11 +175,20 @@ def log_run(dataset: str, model: str, config: dict, results: dict,
             "precision":   results.get("precision", ""),
             "recall":      results.get("recall", ""),
             "f1":          results.get("f1", ""),
+            "trivial":     trivial,
+            "macro_recall": macro,
             "config_json": json.dumps(config_safe, default=str),
             "notes":       notes,
             "run_dir":     os.path.relpath(run_dir, BASE),
         })
 
+    if trivial != "":
+        print(f"  [run_logger] trivial baseline {trivial:.4f}  "
+              f"macro-recall {macro:.4f}  "
+              f"margin {(results.get('accuracy', 0) - trivial) * 100:+.1f}pp")
+    else:
+        print("  [run_logger] no y_true/y_pred supplied -- trivial baseline and "
+              "macro-recall left blank")
     print(f"  [run_logger] Snapshot saved -> {run_dir}")
     print(f"  [run_logger] Appended row   -> {MASTER_LOG}")
     return run_dir

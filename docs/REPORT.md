@@ -5,8 +5,14 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-07-31 (rev. 2). 112 logged training runs across three
-datasets, 79 recorded decisions.
+**Draft:** 2026-08-06 (rev. 3). 112 logged training runs across three
+datasets, 82 recorded decisions.
+
+> **Reading note.** Every accuracy in this report is quoted with the
+> trivial (always-majority) baseline it must be read against. That rule
+> exists because three of this report's own conclusions were withdrawn
+> after being stated as bare accuracies across datasets with different
+> class balances (§8).
 
 ---
 
@@ -92,18 +98,24 @@ the 98.3% figure was never adjusted for the 96.3% majority-class base rate it
 had to beat. Host identity is a **moderate confound** — +26.2pp among attack
 rows, where no base-rate artefact survives — **not an oracle**.
 
-What replaces it is better evidenced and has been measured directly. Holding
-rows, features and model fixed and changing **only** the partition, the official
-split costs **7.5pp** (0.7547 → 0.8295) — about half the distance to Dong's
-0.9034. The rest is consistent with the raw part files, where RandomForest
-reaches **0.9910** on a random split and the class mixture is 96.3% Normal
-against the official split's 44.94%. **Dong's 0.9034–0.9251 fits the raw files
-far better than the partition whose sample counts the paper quotes.** That the
-confound is data-side rather than ours is confirmed
-twice over: our fully-specified DQL control also falls **9.8pp** short on the
-official split, and the supervised probe cannot reach even **0.8244 training
-accuracy** there with a stronger optimiser and 60 epochs. On UNSW the models are
-not failing to generalise; they never separate the classes at all (§6.3, §7).
+The replacement explanation was **also** withdrawn. Holding rows, features
+and model fixed, the official partition costs **7.5pp** (0.7547 → 0.8295) — half
+the distance to Dong's 0.9034 — and an earlier draft attributed the rest to the
+paper having used the raw part files, where RandomForest reaches 0.9910. But
+those files are **96.3% Normal**: expressed as margin over trivial, **every one
+of Dong's published UNSW numbers falls *below* a do-nothing classifier there**
+(−13.3pp to −3.8pp), while on the official partition they sit +38 to +48pp above
+it. No paper reports a result worse than the majority class, so that attribution
+is retracted too.
+
+What is documentary rather than inferred: the partition files have **45 columns
+and no `srcip`/`dstip`**, so the paper's stated one-hot encoding of those fields
+and its quoted sample counts **cannot both be true**. And the sharpest finding
+is that none of this moves detection — macro-recall is **0.489 / 0.531 / 0.517**
+across all three protocols, so a 24pp accuracy spread is the class balance
+moving, not detection improving. Roughly **7pp of UNSW remains genuinely
+unexplained**, and is stated as an open question rather than attributed a fourth
+time (§7).
 
 ---
 
@@ -538,11 +550,26 @@ property of our implementation, which would show up as a common signature.
 
 - **NSL-KDD** — fits its training distribution essentially perfectly and loses
   ~20pp on test. A covariate-shift ceiling.
-- **UNSW-official** — cannot fit even in-distribution: **0.8244** training
-  accuracy with a stronger optimiser and 60 epochs. Supervised per-class recall
-  is Analysis 0.006, Backdoors 0.065, DoS 0.081 — and DoS has 4,089 test rows,
-  so this is not class imbalance. The features do not separate the classes,
-  which is exactly what the label-oracle finding of §7 predicts.
+- **UNSW-official** — reaches only **0.8244** training accuracy with a
+  stronger optimiser and 60 epochs. **An earlier draft called this
+  "underfitting"; that was wrong.** Grouping exactly-equal feature vectors —
+  no model involved — **47.9% of UNSW's training rows sit in groups that
+  disagree on the label**, so the best accuracy *any* function of these
+  features can reach on the training set is **0.9075**. The observed 0.8244 is
+  therefore **90.8% of what is fittable**, not 82% of a notional 1.0. The
+  controls make this decisive: the identical measurement gives NSL-KDD a
+  ceiling of **0.9999 with 0.0% duplicate rows** and AWID **1.0000 with 0.0%**,
+  and the same network reaches 99.8% of NSL-KDD's ceiling. **Training accuracy
+  is therefore not comparable across these three datasets**, and the column
+  above must be read with each ceiling in mind. Supervised per-class recall is
+  still Analysis 0.006, Backdoors 0.065, DoS 0.081 — with 4,089 DoS test rows,
+  so not class imbalance — but the right description is a data ceiling, not a
+  failure to fit. Nor is it overfitting: a **sixteenfold** capacity increase
+  buys +1.9pp train and +0.6pp test, and UNSW's train–test gap (7.5–9.5pp) is
+  *smaller* than NSL-KDD's (19.8pp). Training on the official test half and
+  scoring on the train half gives **0.7428**, statistically the same as the
+  forward direction — poor transfer in **both** directions is distribution
+  mismatch, not a fitting failure of either half.
 - **AWID** — the accuracy-anchored decomposition is **invalid here**, by this
   report's own §3.4: the trivial all-Normal baseline (0.9221) outranks the
   working detector (0.9125) on weighted accuracy, so ranking candidates by
@@ -760,45 +787,83 @@ reveal an oracle effect even if one existed, and these raw part files are 96.3%
 Normal against the official split's 44.94%. It is nonetheless the best evidence
 available, because srcip/dstip exist *only* in the raw files.
 
-**What replaces it is better evidenced, and has now been measured directly.**
-The first version of this argument compared RandomForest's 0.9910 on the raw
-part files against the 0.7461 supervised ceiling on the official split — but
-those two differ in rows, class mixture *and* feature construction at once, so
-the comparison could not attribute the difference to anything. Isolating the
-split, on the same 257,673 rows, the same 196 features and the same model:
+**What replaces it, after two further corrections of our own reasoning.** The
+first replacement argument compared RandomForest's 0.9910 on the raw part files
+against 0.7461 on the official split and concluded the paper must have used the
+raw files. **That was the same base-rate error as the oracle claim, and it is
+retracted too.** The corrected account has three parts.
 
-| | accuracy | F1 | macro-recall | trivial |
-|---|---|---|---|---|
-| A — official partition | 0.7547 | 0.7761 | 0.4890 | 0.4494 |
-| B — identical rows, random 80/20 | **0.8295** | 0.8195 | 0.5306 | 0.3638 |
+**1. The split matters, and by how much is now measured.** Holding rows,
+features and model fixed and changing only the partition:
 
-**The official partition costs 7.5pp on identical data.** That is roughly half
-the ~15pp between our 0.7547 and Dong's 0.9034, so the split is a large and
-now-quantified contributor — but it does not close the gap alone: a random
-re-split of the official rows still lands 7pp below the paper. What *does*
-exceed the paper's range is the raw part files, where RandomForest reaches
-0.9910; those are 96.3% Normal against the official split's 44.94%, a far
-easier problem.
+| | accuracy | trivial | margin | F1 | macro-recall |
+|---|---|---|---|---|---|
+| A — official partition | 0.7547 | 0.4494 | **+30.5pp** | 0.7761 | 0.4890 |
+| B — identical rows, random 80/20 | 0.8295 | 0.3638 | **+46.6pp** | 0.8195 | 0.5306 |
 
-**The most consistent single account of Dong's 0.9034–0.9251 is therefore a
-random split of the raw part files rather than the official partition**, even
-though the paper quotes the official partition's sample counts. That remains an
-inference about what the paper did, and is labelled as one — but unlike the
-oracle claim it rests on two measurements rather than on an unadjusted
-statistic.
+**The official partition costs 7.5pp on identical data** — roughly half the
+~15pp between our 0.7547 and Dong's 0.9034. It does not close the gap alone.
+
+**2. The paper did *not* use the raw part files.** Those files are 96.3%
+Normal, so their trivial baseline is **0.9630**. Expressed as margin over
+trivial — the only way accuracies from different class balances can be
+compared — every published UNSW figure falls *below* a do-nothing classifier
+there:
+
+| protocol | trivial | Dong DQL | Dong DRL-IDS | Dong IA3C | Dong A3CAD | Dong A3CAD+HGSO |
+|---|---|---|---|---|---|---|
+| official partition | 0.4494 | +38.0pp | +41.0pp | +41.7pp | +45.4pp | +47.6pp |
+| official rows, random 80/20 | 0.3638 | +46.6pp | +49.5pp | +50.3pp | +54.0pp | +56.1pp |
+| **raw part files, random split** | **0.9630** | **−13.3pp** | **−10.4pp** | **−9.6pp** | **−6.0pp** | **−3.8pp** |
+
+No paper reports a result worse than predicting the majority class. On the
+official partition the same numbers sit +38 to +48pp above trivial, which is
+where a published result belongs.
+
+For completeness, the raw-file score is **not** inflated by leakage: those
+files are 15.2% duplicate rows (against the official partition's 47.9%), and
+under a random split accuracy on memorisable rows is **0.9636 — lower** than
+the 0.9948 on unseen rows, because duplicated rows are the label-ambiguous
+ones. The 0.9904 is genuine. It is simply measured against a 0.9630 baseline.
+
+**3. The paper's description cannot be satisfied by any single configuration.**
+`UNSW_NB15_training-set.csv` and `UNSW_NB15_testing-set.csv` have **45 columns
+and contain no `srcip` or `dstip`** — those fields exist only in the raw part
+files. The paper quotes the official partition's sample counts (175,341 /
+82,332) *and* states it one-hot encodes `srcip, dstip, proto, state and
+service`. **Those two statements are mutually exclusive.** This is a
+documentary finding, independent of any accuracy measurement: whichever half of
+the description is accurate, the other cannot be.
+
+**And the sharpest result is that none of it moves detection.** Macro-recall is
+**0.4890** on the official partition, **0.5306** on a random re-split of the
+same rows and **0.5171** on the raw files. **The 24pp accuracy spread across
+those three protocols is almost entirely the class balance moving; detection is
+essentially constant.** So the protocol question, which occupied several rounds
+of this investigation, barely affects how well anything detects attacks — and
+the paper's UNSW advantage cannot be a protocol artefact alone.
 
 Two details worth recording. RandomForest on the official split (0.7547) beats
 the DMNN supervised ceiling there (0.7461) and LightGBM (0.6911), and all three
 beat our A3CAD (0.7127) — the same narrow-band ordering as NSL-KDD. And a
 RandomForest on the official split still gets Analysis 0.01, Backdoors 0.09 and
-DoS 0.10 recall, confirming §6.3's finding that those classes are not separable
-in this feature space rather than merely under-sampled.
+DoS 0.10 recall.
 
-Our pipeline drops srcip/dstip regardless. We still do not recommend encoding
-them — the paper cites Arp et al., *"Dos and Don'ts of Machine Learning in
-Computer Security"* (USENIX Security 2022) as reference [15], and spurious
-host-identity features are among the pitfalls that work catalogues — but the
-recommendation now rests on principle rather than on an overstated measurement.
+**What remains genuinely unexplained.** Dong's 0.9034 against **0.8295** for a
+strong classical model on a random re-split of the same rows: roughly 7pp that
+is not the split, not the IP features (+0.05pp), not class imbalance and not
+our implementation. That residual is stated here as an open question rather
+than attributed, because four rounds of investigation have now retracted three
+attributions.
+
+On our own pipeline: the official partition simply has no address columns to
+drop, so "we drop srcip/dstip" was never a choice there. In the raw-file
+pipeline it was, and it is worth +0.05pp on accuracy while *lowering*
+macro-recall (0.5171 → 0.5030). We still would not encode them — the paper
+cites Arp et al., *"Dos and Don'ts of Machine Learning in Computer Security"*
+(USENIX Security 2022) as reference [15], and spurious host-identity features
+are among the pitfalls that work catalogues — but the recommendation now rests
+on principle, not on an overstated measurement.
 
 ---
 
@@ -910,13 +975,16 @@ configuration in `results_log.csv` and snapshotted under
    demonstrable reasons** — reward reweighting cannot reach a class the policy
    never selects; post-hoc prior correction is too small against a saturated
    softmax. Synthetic oversampling is the exception and yields our best result.
-8. **The UNSW comparison is confounded by the evaluation split, not by IP
-   features — correcting our own earlier claim.** Encoding srcip/dstip is worth
-   +0.05pp, and the "98.3% purity" we published was unadjusted for a 96.3% base
-   rate. RandomForest reaches 0.9910 on a random split of the raw part files
-   against a 0.7461 supervised ceiling on the official partition, and the
-   paper's 0.9034–0.9251 sits with the former. A3CAD's faithful configuration
-   also degenerates entirely on AWID. Of the three datasets, only NSL-KDD
+8. **The UNSW comparison is confounded, and this report withdrew two of its
+   own explanations for it.** Encoding srcip/dstip is worth +0.05pp, not the
+   "98.3%-pure oracle" first claimed; and the paper did not use the raw part
+   files, where its own published numbers would fall *below* a do-nothing
+   classifier. What stands: the official partition costs 7.5pp on identical
+   rows; the partition files contain no address columns, so the paper's feature
+   description and its quoted sample counts cannot both be true; **and
+   macro-recall is ~0.49–0.53 on every protocol, so the protocol barely affects
+   detection at all.** About 7pp remains unexplained. A3CAD's faithful
+   configuration also degenerates on AWID. Of the three datasets, only NSL-KDD
    supports a meaningful comparison.
 9. **Two of the paper's three headline numbers carry little information as
    published**: AWID's is +7.0pp over a do-nothing classifier and is reported
@@ -962,10 +1030,18 @@ configuration in `results_log.csv` and snapshotted under
 - HGSO under a leave-subtypes-out fitness function. Written and smoke-tested;
   deprioritised once §6.2 bounded what any feature-selection change can
   recover.
-- **The replacement UNSW hypothesis.** Run the full model grid on a random
-  split of the raw part files and check whether it reproduces the paper's
-  0.9034–0.9251. §7 establishes the direction with a RandomForest probe; the
-  grid would settle it.
+- **The ~7pp of UNSW that no explanation now covers.** Dong's 0.9034 against
+  0.8295 for a strong classical model on a random re-split of the same rows.
+  Not the split, not the IP features, not imbalance, not our implementation.
+  This is the project's largest open question and it should be stated as one.
+- **A raw-files configuration *with* `srcip`/`dstip`**, as a clearly labelled
+  third protocol. Not an improvement — accuracy ~0.99 against a 0.9630 trivial
+  baseline — but it is the only configuration in which the paper's stated
+  features exist, and showing that its published numbers sit below trivial
+  there is a result in itself.
+- **Prior correction on UNSW.** Train is 31.94% Normal against test's 44.94%,
+  and Normal recall alone accounts for the whole split penalty (0.76 → 0.95
+  between protocols). Logit adjustment targets exactly this and is ~20 minutes.
 - **Whether raising the entropy weight removes UNSW's bifurcation.** §6.5
   diagnoses it as premature convergence — all five seeds saturate to entropy
   ~0.004 of a possible 2.303 — which predicts that a larger β should reduce the

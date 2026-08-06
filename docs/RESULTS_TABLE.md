@@ -1,7 +1,9 @@
 # Results: reproduction vs Dong et al. 2024
 
-**Generated:** 2026-07-31 (supersedes the 2026-07-30 version, which predated
-the supervised-ceiling probe and the audit measurements in Table 5).
+**Generated:** 2026-08-06 (supersedes 2026-07-31, which carried a UNSW
+attribution since retracted). **Every accuracy is quoted with its trivial
+baseline**, because three conclusions in this project were withdrawn after
+being compared as bare accuracies across different class balances.
 All figures are weighted metrics on each dataset's test set, matching the
 paper's Tables 1–3.
 
@@ -74,15 +76,20 @@ the opposite of its effect on AWID.
 > has *no* unstated hyperparameters and still falls 9.8pp short, so the
 > discrepancy cannot be attributed to our tuning.
 >
-> **Correction (2026-07-31).** Earlier versions attributed this to the paper's
-> one-hot encoding of **srcip and dstip** acting as a "98.3%-pure label
-> oracle". Measured directly, adding those columns is worth **+0.05pp**, and
-> the 98.3% figure was never adjusted for the 96.3% majority-class base rate.
-> Host identity is a moderate confound (+26.2pp among attack rows), not an
-> oracle. The better-evidenced explanation is the **split**: RandomForest gets
-> **0.9910** on a random split of the raw part files versus a supervised
-> ceiling of **0.7461** on the official partition, and the paper's
-> 0.9034–0.9251 sits with the former. See report §7.
+> **Correction (2026-08-06), replacing an earlier correction.** Two
+> explanations offered here have been withdrawn. (1) The "98.3%-pure IP label
+> oracle": encoding srcip/dstip is worth **+0.05pp**, and 98.3% was never
+> adjusted for a 96.3% base rate. (2) "The paper used the raw part files":
+> those are 96.3% Normal, so **every published UNSW number sits below the
+> 0.9630 do-nothing baseline there** (−13.3pp to −3.8pp), against +38 to +48pp
+> on the official partition.
+>
+> What stands: the official partition costs **7.5pp** on identical rows; the
+> partition files have **45 columns and no address fields**, so the paper's
+> stated IP encoding and its quoted sample counts cannot both be true; and
+> **macro-recall is 0.489 / 0.531 / 0.517 across all three protocols**, so the
+> 24pp accuracy spread is class balance, not detection. **~7pp is unexplained.**
+> See report §7.
 
 ## Table 3 — AWID (4 classes, test 92.21% Normal, trivial 0.9221)
 
@@ -153,12 +160,19 @@ stronger optimiser for classification, so an upper bound on the architecture.
 | UNSW-official | 0.7127 | 0.7461 | 0.9034 | ~18% | **0.8244** |
 | AWID | 0.9125 | 0.9548 | 0.9743 | *invalid — see 5b* | 0.9995 |
 
-The **train** column is the informative one. NSL-KDD fits its training
-distribution essentially perfectly and loses ~20pp on test — covariate shift.
-UNSW-official cannot fit even in-distribution at 0.8244 with a stronger
-optimiser and 60 epochs — the features do not separate the classes, which is
-what the IP-oracle finding predicts. Three datasets, three unrelated mechanisms:
-a shared implementation defect would leave a shared signature.
+The **train** column is informative only once each dataset's ceiling is known,
+and they differ enormously. Grouping exactly-equal feature vectors — no model
+involved — the maximum training accuracy *any* function of the features can
+reach is **0.9999 for NSL-KDD (0.0% duplicate rows)**, **1.0000 for AWID
+(0.0%)** and **0.9075 for UNSW-official, where 47.9% of rows sit in groups that
+disagree on the label**. So NSL-KDD's 0.9981 is 99.8% of its ceiling and
+UNSW's 0.8244 is **90.8% of its own** — an earlier version of this table read
+the latter as "cannot fit in-distribution", which was wrong. UNSW is not
+overfitting either: 16× capacity buys +0.6pp test, and its train–test gap
+(7.5–9.5pp) is *smaller* than NSL-KDD's (19.8pp). Three datasets, three
+unrelated mechanisms — covariate shift, a data ceiling plus distribution
+mismatch, and metric invalidity — where a shared implementation defect would
+leave a shared signature.
 
 **5b. AWID re-anchored on macro-recall.** Accuracy ranks a degenerate model
 above a working one here (§4), so it cannot be used to rank candidates either.
@@ -248,13 +262,14 @@ per-class recall beside it.**
    implementation defect: our A3CAD (0.7905 with SMOTE) beats 1-NN (0.7524) and
    RandomForest (0.7476) on identical data, and ≈14.6pp of accuracy sits in rows
    indistinguishable from Normal traffic in the paper's own feature space.
-6. **The UNSW comparison is confounded, but by the evaluation split rather
-   than by IP features.** Our earlier label-oracle claim is retracted in part:
-   encoding srcip/dstip is worth +0.05pp, and the 98.3% purity figure was
-   unadjusted for a 96.3% base rate. RandomForest reaches 0.9910 on a random
-   split of the raw part files against a 0.7461 supervised ceiling on the
-   official partition, which fits the paper's 0.9034–0.9251 far better. Our DQL
-   control also fails on the official split, confirming a data-side cause.
+6. **The UNSW comparison is confounded, and two of our explanations for it
+   were withdrawn.** Neither the IP features (+0.05pp) nor a raw-file protocol
+   (where the paper's own numbers fall below trivial) accounts for it. The
+   official partition costs 7.5pp on identical rows; the partition files
+   contain no address columns, so the paper's feature description and sample
+   counts are mutually exclusive; and macro-recall is ~0.49–0.53 on every
+   protocol, so the protocol barely affects detection. **~7pp is unexplained.**
+   Our DQL control also fails on the official split, so the cause is data-side.
 7. **HGSO helps on NSL-KDD but is harmful on AWID** (macro-recall 0.249 vs 0.620
    for the full feature set) — the opposite sign to the paper's claim.
 8. **Grid completeness: 15 of 15 cells filled.** Every model × dataset cell

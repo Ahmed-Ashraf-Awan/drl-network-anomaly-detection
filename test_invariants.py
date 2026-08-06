@@ -217,6 +217,30 @@ def test_no_inert_worker_params():
               not inert, ", ".join(inert) or "none")
 
 
+def test_run_logger_records_baselines():
+    """Decisions 73, 76 and 82 were all withdrawn for the same reason: an
+    accuracy compared across datasets with different class balances. On AWID a
+    do-nothing classifier scores 0.9221 and on the raw UNSW files 0.9630, so
+    accuracy alone is not interpretable. The fix has to be structural -- the
+    failure recurred three times while being understood each time -- so
+    run_logger records the trivial baseline and macro-recall itself."""
+    import numpy as np
+    import run_logger
+    check("results_log.csv carries trivial + macro_recall columns",
+          "trivial" in run_logger.MASTER_LOG_FIELDS
+          and "macro_recall" in run_logger.MASTER_LOG_FIELDS)
+    y = np.array([0] * 90 + [1] * 10)
+    t, m = run_logger._baseline_and_macro(
+        {"y_true": y, "y_pred": np.zeros_like(y)})
+    check("degenerate model scores trivial 0.90 / macro-recall 0.50",
+          abs(t - 0.9) < 1e-9 and abs(m - 0.5) < 1e-9, f"{t}/{m}")
+    _, m2 = run_logger._baseline_and_macro({"y_true": y, "y_pred": y})
+    check("a working model is distinguished from it by macro-recall",
+          abs(m2 - 1.0) < 1e-9 and m2 > m)
+    check("missing predictions leave the fields blank, never guessed",
+          run_logger._baseline_and_macro({"accuracy": 0.9}) == ("", ""))
+
+
 def main():
     print("Invariant regression tests\n")
     groups = [
@@ -227,6 +251,8 @@ def main():
          [test_single_training_loop, test_sampling_equivalence,
           test_worker_hook, test_logit_adjust_runs,
           test_no_inert_worker_params]),
+        ("Reporting discipline (Decisions 73, 76, 82)",
+         [test_run_logger_records_baselines]),
         ("Data pipeline (Decisions 43, 48)",
          [test_label_conventions, test_preprocessing_matches_paper,
           test_scaler_fit_on_train_only]),
