@@ -236,8 +236,11 @@ On AWID the weighted metrics actively reward collapse:
 | A3CAD + HGSO (collapsed) | **0.9221** | **0.8847** | 0.250 | **1 of 4** |
 | A3CAD w/o FS + balanced (working) | 0.9125 | 0.9203 | **0.620** | **4 of 4** |
 
-The degenerate model **wins on accuracy** over a detector that finds Injection
-at 0.846 recall and Flooding at 0.536. All four metrics the paper reports are
+The degenerate model **wins on accuracy** over a detector that finds
+Impersonation at 0.846 recall and Flooding at 0.536. (Corrected 2026-08-06: the
+0.846 class was previously named as Injection. Per-class recall on the saved
+predictions is Normal 0.949 / Impersonation 0.846 / Injection 0.149 / Flooding
+0.536.) All four metrics the paper reports are
 dominated by the majority class, and it publishes a confusion matrix for
 NSL-KDD only. **No AWID figure — ours or the paper's — is interpretable without
 per-class recall beside it.**

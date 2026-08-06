@@ -307,8 +307,11 @@ Training either learns or partially collapses. Class-balanced sampling made it
 working detector.
 
 **HGSO is harmful on AWID.** Holding sampling constant, its 14 features give
-macro-recall 0.249 versus 0.620 for the full 49 — Injection recall goes
-0.000 → 0.846 and Flooding 0.000 → 0.536 purely by removing feature selection.
+macro-recall 0.249 versus 0.620 for the full 49 — **Impersonation** recall
+goes 0.000 → 0.846 and Flooding 0.000 → 0.536 purely by removing feature
+selection. (Earlier drafts named the 0.846 class as Injection; checked against
+the saved predictions it is Impersonation. Injection reaches only 0.149, and
+§6.6 explains why.)
 The paper reports HGSO *improving* AWID from 0.9743 to 0.9921; we measure the
 opposite sign on every minority class.
 
