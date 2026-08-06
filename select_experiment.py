@@ -122,7 +122,8 @@ def main():
         pickle.dump({"config": cfg, "results": res, "notes": args.notes}, f)
     run_logger.log_run(dataset="nslkdd", model="a3cad", config=cfg,
                        results=res, variant=f"phaseG_{tag}", notes=args.notes,
-                       model_src_path=os.path.join(out_dir, "model.pt"))
+                       model_src_path=os.path.join(out_dir, "model.pt"),
+                       history=getattr(model, "history", None))
     print(f"  Saved -> {out_dir}")
 
 

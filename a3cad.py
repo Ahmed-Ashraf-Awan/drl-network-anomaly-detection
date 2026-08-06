@@ -517,7 +517,10 @@ class A3CAD:
                 "n_epochs":   self.n_epochs,
                 "n_workers":  self.n_workers,
                 "seed":       self.seed,
-            }
+            },
+            # Without this, load() silently returns a model whose trajectory is
+            # gone -- which is exactly how the UNSW saturation stayed hidden.
+            "history": self.history,
         }, path)
         print(f"  Saved model -> {path}")
 
@@ -528,8 +531,23 @@ class A3CAD:
         # Checkpoints written before Phase D.0.2 have no "seed" key; those
         # written after do. Tolerate both.
         cfg.setdefault("seed", None)
+        # The saved config is a RECORD of the run, so it carries descriptive
+        # keys that are not constructor arguments -- `effective_batch` was
+        # added by the audit B-1 fix and silently made every checkpoint written
+        # afterwards unloadable, because nothing loaded one until now. Filter
+        # to the constructor's own signature so adding a field to the record
+        # can never break loading again.
+        import inspect
+        accepted = set(inspect.signature(cls.__init__).parameters) - {"self"}
+        dropped  = sorted(set(cfg) - accepted)
+        cfg = {k: v for k, v in cfg.items() if k in accepted}
+        if dropped:
+            print(f"  (config keys not constructor args, ignored: "
+                  f"{', '.join(dropped)})")
         obj  = cls(**cfg)
         obj.model.load_state_dict(ckpt["model_state"])
+        # Checkpoints written before the telemetry existed have no history.
+        obj.history = ckpt.get("history", []) or []
         print(f"  Loaded model <- {path}")
         return obj
 

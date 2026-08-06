@@ -153,6 +153,7 @@ def main():
         notes=(args.notes or "") + " [metrics are on the 10% validation slice, "
               "not KDDTest+; model trained on the 90% slice only]",
         model_src_path=model_path,
+        history=getattr(model, "history", None),
     )
 
 

@@ -239,7 +239,8 @@ def main():
                              (" [SELECTION split — not a KDDTest+ number]"
                               if args.split == "shiftval" else ""),
                        model_src_path=os.path.join(out_dir, "model.pt")
-                       if not args.load else None)
+                       if not args.load else None,
+                       history=getattr(model, "history", None))
     print(f"\n  Saved -> {out_dir}")
 
 

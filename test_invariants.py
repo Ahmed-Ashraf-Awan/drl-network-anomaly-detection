@@ -279,6 +279,62 @@ def test_epoch_telemetry():
           0.0 <= h["entropy_frac"] <= 1.0 + 1e-9, f"{h['entropy_frac']:.3f}")
 
 
+def test_every_rl_runner_persists_history():
+    """Telemetry that is printed but not stored is worth very little, and the
+    gap is easy to reintroduce: when this was first wired only a3cad.py and
+    ia3c.py passed `history` to run_logger, so d_experiment.py,
+    select_experiment.py and holdout_train.py -- including the runner the
+    planned entropy sweep uses -- would have printed the entropy and thrown it
+    away. Checked by AST rather than by grep so a reformat cannot fool it."""
+    import ast
+    runners = ["a3cad.py", "ia3c.py", "d_experiment.py",
+               "select_experiment.py", "holdout_train.py"]
+    missing = []
+    for fname in runners:
+        path = os.path.join(BASE, fname)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        ok = False
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            fn = node.func
+            name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", "")
+            if name == "log_run" and any(k.arg == "history" for k in node.keywords):
+                ok = True
+        if not ok:
+            missing.append(fname)
+    check("every model runner persists its per-epoch history",
+          not missing, ", ".join(missing) or "none")
+
+    import run_logger
+    check("run_logger exposes a reader for stored trajectories",
+          hasattr(run_logger, "read_history"))
+    check("reading a run with no telemetry returns [] rather than raising",
+          run_logger.read_history(os.path.join(BASE, "does_not_exist")) == [])
+
+
+def test_checkpoint_round_trip():
+    """A3CAD.save() writes the run's CONFIG as a record, which carries keys
+    that are not constructor arguments. `effective_batch` was added by the
+    audit B-1 fix and made every checkpoint written afterwards unloadable --
+    undetected for days because nothing loaded one. load() now filters to the
+    constructor signature, and this test would have caught it immediately."""
+    import tempfile
+    from a3cad import A3CAD
+    m = A3CAD(input_dim=5, n_classes=3, n_epochs=1, n_workers=1, seed=1)
+    m.history = [{"epoch": 1, "entropy": 1.0}]
+    path = os.path.join(tempfile.gettempdir(), "invariant_ckpt.pt")
+    m.save(path)
+    back = A3CAD.load(path)
+    check("a freshly saved checkpoint can be loaded back",
+          back.input_dim == 5 and back.n_classes == 3)
+    check("the per-epoch history survives the round trip",
+          len(back.history) == 1)
+
+
 def main():
     print("Invariant regression tests\n")
     groups = [
@@ -290,7 +346,9 @@ def main():
           test_worker_hook, test_logit_adjust_runs,
           test_no_inert_worker_params]),
         ("Reporting discipline (Decisions 73, 76, 82)",
-         [test_run_logger_records_baselines, test_epoch_telemetry]),
+         [test_run_logger_records_baselines, test_epoch_telemetry,
+          test_every_rl_runner_persists_history,
+          test_checkpoint_round_trip]),
         ("Data pipeline (Decisions 43, 48)",
          [test_label_conventions, test_preprocessing_matches_paper,
           test_scaler_fit_on_train_only]),

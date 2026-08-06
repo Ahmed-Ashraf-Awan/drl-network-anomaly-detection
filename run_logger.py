@@ -207,6 +207,32 @@ def log_run(dataset: str, model: str, config: dict, results: dict,
     return run_dir
 
 
+def read_history(run_dir: str):
+    """Per-epoch telemetry for one run, as a list of dicts.
+
+    Accepts either a run_dir from results_log.csv or an absolute path. Returns
+    [] when the run predates the telemetry, so callers can treat "no history"
+    and "empty history" the same way.
+    """
+    import csv as _csv
+    d = run_dir if os.path.isabs(run_dir) else os.path.join(BASE, run_dir)
+    path = os.path.join(d, "epoch_metrics.csv")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        rows = list(_csv.DictReader(f))
+    out = []
+    for r in rows:
+        rec = {}
+        for k, v in r.items():
+            try:
+                rec[k] = float(v) if v not in ("", None) else None
+            except ValueError:
+                rec[k] = v
+        out.append(rec)
+    return out
+
+
 def list_runs(dataset: str = None, model: str = None):
     """Read the master log and return matching rows as a list of dicts.
     Handy for a quick `python -c "import run_logger as rl; ..."` comparison
