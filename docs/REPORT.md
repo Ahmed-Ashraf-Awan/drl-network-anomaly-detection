@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-06 (rev. 3). 112 logged training runs across three
-datasets, 82 recorded decisions.
+**Draft:** 2026-08-06 (rev. 4). 112 logged training runs across three
+datasets, 84 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -71,15 +71,20 @@ or re-read, they measure **−1.34pp (p=0.018)**, **+0.02pp (p=0.979)**,
 **−2.05pp (p=0.028)** and **−2.90pp**. **Not one was costing accuracy, and
 three of the four are actively worse** (§6.4).
 
-**5. The degenerate runs have two unrelated causes, and class imbalance is
-not one of them.** Varying NSL-KDD's training majority fraction from 0.53 to
+**5. The degenerate runs have unrelated causes, and class imbalance is not
+one of them.** Varying NSL-KDD's training majority fraction from 0.53 to
 **0.95** — above AWID's 0.9096 — never produces a collapse, and the degenerate
 policy is never reward-optimal. UNSW's failed seeds are not majority-class
 capture at all: every seed saturates equally (entropy 0.004 of a possible
 2.303), and the two failures differ by sending **99.3% of Generic rows to
 Exploits**. AWID needs imbalance *and* distribution shift together — the same
 network fits AWID's training set to **0.9995** and still loses the minority
-classes at test time (§6.5).
+classes at test time. On AWID the shift is per-class and extreme — Injection's
+centroid moves **45 standard deviations** on one feature between the two
+captures — but Impersonation, which the faithful configurations score at
+**0.000**, is recovered at **0.846** by models that do not degenerate. Those are
+a data limit and a model failure respectively, and they should not be reported
+together (§6.5, §6.6).
 
 **6. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
@@ -739,6 +744,57 @@ survives.
 majority-class capture on AWID, a class-pair bifurcation on UNSW, and IA3C's
 genuine all-Normal degeneracy. They have different causes and different
 remedies, and the single word obscured that.
+
+
+### 6.6 AWID: a per-class feature shift between two separate captures
+
+AWID's training and test files are distinct captures, and the three attack
+classes fail there for three different reasons.
+
+**It is not label shift.** Total variation distance between the two halves'
+class distributions is **0.0204**, against UNSW-official's 0.1311 — Normal moves
+only 90.96% → 92.21%. The UNSW mechanism does not apply.
+
+**It is a feature shift, and a wildly class-specific one.** Centroid movement
+between captures, in units of the training feature's own standard deviation:
+
+| class | mean shift | max shift |
+|---|---|---|
+| Normal | 0.345 sd | 6.4 sd |
+| Impersonation | 0.303 sd | 5.8 sd |
+| Flooding | 0.593 sd | 5.9 sd |
+| **Injection** | **1.586 sd** | **45.3 sd** on a single feature |
+
+Two features move ~6 sd in *every* class, which is a capture-level offset rather
+than anything about the attacks.
+
+**The three classes are in completely different situations.** Asking whether a
+test row's nearest *training* row carries the same label:
+
+| class | nearest training row is same class | best model recovers | verdict |
+|---|---|---|---|
+| Normal | 100.0% | 0.949 | — |
+| **Impersonation** | 1.6% | **0.846** | recoverable — an optimisation failure |
+| **Injection** | 0.0% | 0.149 | a genuine data limit |
+| Flooding | 31.4% | 0.536 | intermediate |
+
+**Local indistinguishability is not global inseparability**, and it is worth
+stating because the obvious reading of that table is wrong: LightGBM recovers
+Impersonation at 0.843 and our class-balanced A3CAD at 0.846, despite a
+memoriser managing 1.6%. So Impersonation scoring **0.000** in the faithful
+configurations is a *model* failure that we know how to fix, while Injection's
+0.149 is the data. The two should not be reported under one heading.
+
+**The captures disagree symmetrically.** RandomForest train→test scores 0.9566
+(+3.5pp over trivial, macro-recall 0.6193); test→train scores 0.9540 (+4.5pp,
+macro-recall 0.5772). Neither half is the unrepresentative one.
+
+**On the size of what is being compared.** The paper's entire AWID result spans
+**7.0pp** over the trivial baseline (0.9221 → 0.9921); NSL-KDD spans 41.1pp. Our
+class-balanced A3CAD sits 1.0pp *below* trivial on accuracy while reaching
+**macro-recall 0.6201 — the highest of any model measured on this dataset**,
+ahead of RandomForest (0.6193) and LightGBM (0.6009). On AWID we are not behind
+the field; the metric the paper reports cannot express the difference.
 
 ---
 
