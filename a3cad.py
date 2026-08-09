@@ -61,6 +61,18 @@ import train_metrics
 GAMMA      = 0.0    # discount factor (not stated; Decision 33)
 LR         = 1e-3   # Adam learning rate
 BETA       = 0.01   # entropy coefficient (Mnih 2016 A3C default)
+
+# Learning-rate schedule. The paper states no schedule, and until now A3CAD
+# used a CONSTANT rate for all 10 epochs -- worth stating plainly, because
+# "which decay are we using" has the answer "none". DRL-IDS is the only model
+# here with a schedule (linear anneal, PPO convention); DQL's `decay_rate`
+# decays EPSILON, not the learning rate, which is easy to misread.
+#   none    constant (the faithful default -- do not change without labelling)
+#   linear  lr_t = lr * (1 - t/T), the PPO-style anneal
+#   exp     lr_t = lr * decay**t, t in epochs
+LR_SCHEDULE = "none"
+LR_DECAY    = 0.9    # per-epoch multiplier when LR_SCHEDULE == "exp"
+NORMAL_FRAC = 1.0    # keep this fraction of the majority class (1.0 = faithful)
 BATCH_SIZE = 32     # mini-batch size per worker step
 T_MAX      = 5      # steps before async gradient push
 N_EPOCHS   = 10     # training epochs over full dataset
@@ -72,7 +84,7 @@ N_WORKERS  = min(12, os.cpu_count() or 4)
 # Random seed for weight initialisation and sampling (Phase D.0.2). None
 # reproduces the historical unseeded behaviour.
 #
-# IMPORTANT — seeding does NOT make A3CAD bit-reproducible. Two sources of
+# IMPORTANT -- seeding does NOT make A3CAD bit-reproducible. Two sources of
 # randomness exist: (a) DMNN weight init and the epoch samplers, both seeded
 # here, and (b) the interleaving of 12 asynchronous worker threads pushing
 # gradients under a lock, which the OS scheduler decides and which no seed can
@@ -166,9 +178,9 @@ def _worker(worker_id: int,
 
     Reward: a3cad_reward (+1/0) from env.reward_fn (paper-stated).
     Actor loss (Eq.1): -log pi(a*_t) * A_t + beta * neg_entropy, where a*_t
-        is the agent's SELECTED (greedy) action — the paper's own variable
+        is the agent's SELECTED (greedy) action -- the paper's own variable
         definition. True labels enter only through the reward.
-    Critic loss (Eq.2): A_t^2 * log(step_num + 1) — squared TD error with
+    Critic loss (Eq.2): A_t^2 * log(step_num + 1) -- squared TD error with
         log-step weighting, gradient flowing through V(s_t).
     """
     device = next(global_model.parameters()).device
@@ -215,7 +227,7 @@ def _worker(worker_id: int,
             # Greedy action = paper's a*_t, the "best label value": the action
             # SELECTED by the agent (argmax of policy). The paper defines
             # p(a*_t,i) as "the probability of the action selected by the
-            # i-th agent" — NOT the ground-truth label. True labels enter
+            # i-th agent" -- NOT the ground-truth label. True labels enter
             # only through the reward (consistency check inside env.step).
             with torch.no_grad():
                 policy_t, _ = local_model(s_t)
@@ -247,7 +259,7 @@ def _worker(worker_id: int,
 
         # ---- Returns and Advantage (1-step TD target) ----
         R_t = reward_t + gamma * value_next.detach().squeeze(1)
-        # Terminal state has no successor — do not bootstrap V(zeros)
+        # Terminal state has no successor -- do not bootstrap V(zeros)
         if terminated:
             R_t[-1] = reward_t[-1]
         td  = R_t - value.squeeze(1)   # gradient flows to critic through V(s_t)
@@ -336,9 +348,12 @@ class A3CAD:
                  n_epochs: int   = N_EPOCHS,
                  n_workers: int  = N_WORKERS,
                  balanced_sampling: bool = False,
-                 seed: int = None):
+                 seed: int = None,
+                 lr_schedule: str = "none",
+                 lr_decay: float = LR_DECAY,
+                 normal_frac: float = 1.0):
 
-        # Seed BEFORE the DMNN is constructed — weight init is the part of the
+        # Seed BEFORE the DMNN is constructed -- weight init is the part of the
         # randomness this actually controls (see the SEED note above).
         self.seed = seed
         if seed is not None:
@@ -354,12 +369,22 @@ class A3CAD:
         self.t_max      = t_max
         self.n_epochs   = n_epochs
         self.n_workers  = n_workers
+        self.lr_schedule = lr_schedule
+        self.lr_decay    = lr_decay
+        # REPRODUCTION+: keep only this fraction of the MAJORITY class each
+        # epoch, every other class untouched. 1.0 is the faithful default.
+        # Distinct from balanced_sampling, which equalises all classes at once:
+        # this varies the majority share continuously so the response CURVE can
+        # be measured rather than one point of it sampled. The same setting
+        # means very different things per dataset (AWID trains at 90.96%
+        # majority, UNSW-official at 31.94%), so the achieved share is printed.
+        self.normal_frac = normal_frac
         # Per-epoch telemetry. Only avg_loss used to be recorded, and that is
         # the one number that reveals neither saturation nor collapse.
         self.history    = []
         # REPRODUCTION+ (beyond the paper's text): per-epoch class-balanced
         # resampling. Hypothesis test for Dong's unstated "small-batch
-        # sampling" mechanism — the literature-standard remedy for the
+        # sampling" mechanism -- the literature-standard remedy for the
         # majority-class reward capture that caps minority recall
         # (Lopez-Martin 2020). Faithful runs keep this False.
         self.balanced_sampling = balanced_sampling
@@ -376,15 +401,42 @@ class A3CAD:
     # These two methods exist so reproduction+ subclasses can change WHAT the
     # agent sees (sampling) and HOW a worker steps (action selection, critic
     # weight) without duplicating fit(). Before this refactor, fit() was copied
-    # verbatim into a3cad_ext.py and a3cad_select.py — three near-identical
+    # verbatim into a3cad_ext.py and a3cad_select.py -- three near-identical
     # training loops that could silently drift apart. Overriding a hook is now
     # the only supported way to extend training.
+
+    def _undersample_majority(self, env, idx, rng):
+        """Drop a fraction of the majority class from one epoch's indices."""
+        if self.normal_frac >= 1.0:
+            return idx
+        y = env.y[idx]
+        maj = int(np.bincount(y).argmax())
+        is_maj = y == maj
+        maj_pos = np.flatnonzero(is_maj)
+        keep_n = max(1, int(round(len(maj_pos) * self.normal_frac)))
+        keep = rng.choice(maj_pos, keep_n, replace=False)
+        out = np.concatenate([idx[keep], idx[~is_maj]])
+        rng.shuffle(out)
+        return out
+
+    def _lr_at(self, epoch: int) -> float:
+        """Learning rate for `epoch` (0-indexed) under the chosen schedule.
+
+        Kept as a pure function of the epoch so a schedule can be plotted or
+        asserted without running training."""
+        if self.lr_schedule == "linear":
+            # Anneal to zero over the run, as PPO does. Never returns exactly
+            # 0 on the final epoch, which would waste it.
+            return self.lr * max(1e-8, 1.0 - epoch / max(1, self.n_epochs))
+        if self.lr_schedule == "exp":
+            return self.lr * (self.lr_decay ** epoch)
+        return self.lr
 
     def _epoch_indices(self, env, rng):
         """Row indices this epoch's workers will be given, in order.
 
-        Faithful behaviour: a uniform shuffle of the full dataset, or — when
-        balanced_sampling is on (reproduction+) — equal mass per class drawn
+        Faithful behaviour: a uniform shuffle of the full dataset, or -- when
+        balanced_sampling is on (reproduction+) -- equal mass per class drawn
         with replacement, so minority classes are oversampled and the majority
         undersampled within each epoch.
         """
@@ -437,7 +489,17 @@ class A3CAD:
             rng = np.random.default_rng(
                 seed=epoch if self.seed is None else epoch + 1000 * self.seed)
             idx = self._epoch_indices(env, rng)
+            idx = self._undersample_majority(env, idx, rng)
+            if epoch == 0 and self.normal_frac < 1.0:
+                ye = env.y[idx]
+                print(f"  majority undersampling: keeping {self.normal_frac:.0%}"
+                      f" -> {len(idx):,} rows/epoch, majority share "
+                      f"{np.bincount(ye).max()/len(ye):.4f}")
             chunks = np.array_split(idx, self.n_workers)
+
+            lr_now = self._lr_at(epoch)
+            for grp in self.optimizer.param_groups:
+                grp["lr"] = lr_now
 
             worker_losses = [0.0] * self.n_workers
             metrics = train_metrics.EpochMetrics()
@@ -463,7 +525,7 @@ class A3CAD:
 
             avg_loss = float(np.mean(worker_losses))
             m = metrics.summary()
-            m["epoch"], m["avg_loss"] = epoch + 1, avg_loss
+            m["epoch"], m["avg_loss"], m["lr"] = epoch + 1, avg_loss, lr_now
             self.history.append(m)
             print(train_metrics.format_line(epoch + 1, self.n_epochs,
                                             avg_loss, m))
@@ -479,7 +541,7 @@ class A3CAD:
             for i in range(0, len(x_t), 1024):
                 policy, _ = self.model(x_t[i:i+1024])
                 preds.append(policy.argmax(dim=1).cpu().numpy())
-        # Labels are raw class indices — argmax IS the predicted label.
+        # Labels are raw class indices -- argmax IS the predicted label.
         return np.concatenate(preds)
 
     def score(self, X: np.ndarray, y: np.ndarray) -> dict:
@@ -567,8 +629,8 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
     load_existing : bool
         If True, load a previously saved model instead of retraining.
     use_hgso : bool
-        True  (default): use HGSO-selected features — main A3CAD result.
-        False:           use full preprocessed features — ablation comparison.
+        True  (default): use HGSO-selected features -- main A3CAD result.
+        False:           use full preprocessed features -- ablation comparison.
     hgso_variant : str or None
         If set (e.g. "seed123"), trains on data/processed/{name}_hgso_{variant}/
         instead of the default seed-42 HGSO features. Lets the alternate HGSO
@@ -593,7 +655,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
         suffix += "_balanced"
     # Seeded runs get their own directory (Phase D.0.3). Two runs of the same
     # config used to share one path, so the later silently overwrote the
-    # earlier — that is what destroyed a Phase C.2 ensemble input (C.8).
+    # earlier -- that is what destroyed a Phase C.2 ensemble input (C.8).
     # Unseeded runs keep the historical path so existing tooling is unaffected.
     if SEED is not None:
         suffix += f"_seed{SEED}"
@@ -628,7 +690,9 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
                       gamma=GAMMA, lr=LR, beta=BETA,
                       batch_size=BATCH_SIZE, t_max=T_MAX,
                       n_epochs=N_EPOCHS, n_workers=N_WORKERS,
-                      balanced_sampling=balanced_sampling, seed=SEED)
+                      balanced_sampling=balanced_sampling, seed=SEED,
+                      lr_schedule=LR_SCHEDULE, lr_decay=LR_DECAY,
+                      normal_frac=NORMAL_FRAC)
         model.fit(train_env)
         model.save(model_path)
 
@@ -655,7 +719,9 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
         "use_hgso": use_hgso, "hgso_variant": hgso_variant,
         "balanced_sampling": balanced_sampling,
         "gamma": GAMMA, "lr": LR, "beta": BETA, "batch_size": BATCH_SIZE,
-        "effective_batch": T_MAX,   # batch_size is inert � audit finding B-1
+        "effective_batch": T_MAX,   # batch_size is inert - audit finding B-1
+        "lr_schedule": LR_SCHEDULE, "lr_decay": LR_DECAY,
+        "normal_frac": NORMAL_FRAC,
         "t_max": T_MAX, "n_epochs": N_EPOCHS, "n_workers": N_WORKERS,
         "seed": SEED,
     }
@@ -673,6 +739,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
 
 def main():
     global GAMMA, LR, BETA, BATCH_SIZE, T_MAX, N_EPOCHS, N_WORKERS, SEED
+    global LR_SCHEDULE, LR_DECAY, NORMAL_FRAC
     parser = argparse.ArgumentParser(
         description="A3CAD: A3C with DMNN for network intrusion detection (Dong 2024)")
     parser.add_argument("--dataset", default="nslkdd",
@@ -681,7 +748,7 @@ def main():
                         help="Load existing trained model instead of retraining")
     parser.add_argument("--no_hgso", action="store_true",
                         help="Use full preprocessed features instead of HGSO-selected "
-                             "(ablation run — compares A3CAD without HGSO contribution)")
+                             "(ablation run -- compares A3CAD without HGSO contribution)")
     parser.add_argument("--balanced_sampling", action="store_true",
                         help="REPRODUCTION+: class-balanced per-epoch resampling "
                              "(hypothesis test for the paper's unstated sampling "
@@ -697,12 +764,27 @@ def main():
     parser.add_argument("--lr",         type=float, default=LR)
     parser.add_argument("--beta",       type=float, default=BETA)
     parser.add_argument("--batch_size", type=int,   default=BATCH_SIZE,
-                        help="INERT (audit finding B-1) � kept for backward "
+                        help="INERT (audit finding B-1) - kept for backward "
                              "compatibility with logged run configs. The real "
                              "gradient batch is t_max transitions; use --t_max.")
     parser.add_argument("--t_max",      type=int,   default=T_MAX)
     parser.add_argument("--n_epochs",   type=int,   default=N_EPOCHS)
     parser.add_argument("--n_workers",  type=int,   default=N_WORKERS)
+    parser.add_argument("--lr_schedule", choices=["none", "linear", "exp"],
+                        default=LR_SCHEDULE,
+                        help="REPRODUCTION+. The paper states no schedule and "
+                             "the faithful default is a CONSTANT rate. "
+                             "'linear' anneals toward 0 over the run (the PPO "
+                             "convention DRL-IDS already uses); 'exp' "
+                             "multiplies by --lr_decay each epoch.")
+    parser.add_argument("--lr_decay",    type=float, default=LR_DECAY,
+                        help="Per-epoch multiplier for --lr_schedule exp. "
+                             "Larger decays more SLOWLY (0.97 is far gentler "
+                             "than 0.9).")
+    parser.add_argument("--normal_frac", type=float, default=1.0,
+                        help="REPRODUCTION+. Keep only this fraction of the "
+                             "MAJORITY class each epoch (0.1 = 10 percent), "
+                             "other classes untouched. 1.0 is faithful.")
     parser.add_argument("--seed",       type=int,   default=None,
                         help="Seed for weight init and epoch sampling. Does NOT "
                              "make runs bit-identical (12 async worker threads "
@@ -714,6 +796,8 @@ def main():
     GAMMA, LR, BETA      = args.gamma, args.lr, args.beta
     BATCH_SIZE, T_MAX    = args.batch_size, args.t_max
     N_EPOCHS, N_WORKERS  = args.n_epochs, args.n_workers
+    LR_SCHEDULE, LR_DECAY = args.lr_schedule, args.lr_decay
+    NORMAL_FRAC          = args.normal_frac
     SEED                 = args.seed
 
     use_hgso = not args.no_hgso

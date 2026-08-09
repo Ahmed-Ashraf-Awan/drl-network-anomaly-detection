@@ -119,7 +119,10 @@ def write_history(path, history):
     import csv
     if not history:
         return None
-    cols = ["epoch"] + list(FIELDS) + ["n_steps", "avg_loss"]
+    # `lr` is set by the training loop, not by the worker accumulator, so it
+    # is not in FIELDS -- but it must still be written, or the learning-rate
+    # schedule becomes the one thing the telemetry cannot show.
+    cols = ["epoch"] + list(FIELDS) + ["lr", "n_steps", "avg_loss"]
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
