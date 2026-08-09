@@ -1,0 +1,7 @@
+# Phase K3 -- full-epoch runs at the paper's 100, where affordable (est. ~12 h)
+# Every model in this project has run at 10-30 epochs, not the paper's 100.
+# These are the three cells where 100 epochs costs hours rather than days.
+
+PY a3cad.py --dataset nslkdd --n_epochs 100 --seed 1 --n_workers 12 --notes "K3: NSL-KDD A3CAD at the paper's 100 epochs (we have run 10 and 30). NOTE 30 epochs was WORSE than 10 (0.7624 vs 0.7783, 3 seeds), so this tests whether that trend continues or reverses"
+PY a3cad.py --dataset unsw_official --n_epochs 100 --seed 1 --n_workers 12 --notes "K3: UNSW-official A3CAD at 100 epochs (we have run 10). Watch for the Generic-vs-Exploits bifurcation in the telemetry"
+PY ia3c.py --dataset unsw_official --n_epochs 100 --n_workers 12 --notes "K3: UNSW-official IA3C at 100 epochs with the CORRECTED beta=0.1/momentum=0. The existing 100-epoch run used the known-collapsing config; the corrected one has only been run at 30 epochs (0.6328)"

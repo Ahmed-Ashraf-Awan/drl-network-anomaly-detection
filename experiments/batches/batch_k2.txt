@@ -1,0 +1,12 @@
+# Phase K2 -- the deferred C items (est. ~2 h)
+
+# ---- C1: entropy weight on UNSW, testing the Decision 79 diagnosis --------
+# 2 of 5 seeds lose the Generic class entirely (99.3% of it goes to Exploits)
+# under a policy that has saturated to entropy ~0.004 of a possible 2.303.
+# beta=0.01 contributes at most 0.023 to a loss of order 1, so it never had the
+# weight to prevent that. Stage 1: does beta move the entropy at all? The
+# primary read-out is end-of-training entropy in epoch_metrics.csv, NOT
+# accuracy -- one seed cannot resolve a bimodal failure.
+PY a3cad.py --dataset unsw_official --beta 0.05 --seed 1 --n_workers 12 --notes "K2/C1: entropy weight 0.05 vs the 0.01 default. Testing Decision 79 -- read end-of-training entropy, not accuracy. Baseline seeds: 0.6942 0.7189 0.4828 0.7221 0.4475"
+PY a3cad.py --dataset unsw_official --beta 0.1 --seed 1 --n_workers 12 --notes "K2/C1: entropy weight 0.1 (the value IA3C needs, Decision 38)"
+PY a3cad.py --dataset unsw_official --beta 0.25 --seed 1 --n_workers 12 --notes "K2/C1: entropy weight 0.25 -- if even this leaves entropy at 0.004 the lever does not work and the sweep stops here"

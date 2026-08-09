@@ -1,0 +1,27 @@
+# Phase K1 -- supervisor items 1, 2, 5 (est. ~7 h)
+# Sequential. Telemetry (reward / entropy / lr / advantage) is recorded per
+# epoch for every run and lands in epoch_metrics.csv inside each snapshot.
+
+# ---- items 1-2: learning-rate schedule, NSL-KDD ---------------------------
+# There is currently NO decay in A3CAD -- the faithful default is a constant
+# rate. Stage 1 is one seed per schedule; escalate to n=3 only for a schedule
+# that beats the 0.7782 +/- 0.0044 baseline by more than one sd, since a single
+# seed cannot resolve less than that.
+PY a3cad.py --dataset nslkdd --lr_schedule linear --seed 1 --n_workers 12 --notes "K1 supervisor#1: linear LR anneal (PPO convention). Faithful default is CONSTANT -- there was no decay at all. vs 0.7782 +/- 0.0044"
+PY a3cad.py --dataset nslkdd --lr_schedule exp --lr_decay 0.9 --seed 1 --n_workers 12 --notes "K1 supervisor#1: exponential LR decay 0.9/epoch"
+PY a3cad.py --dataset nslkdd --lr_schedule exp --lr_decay 0.97 --seed 1 --n_workers 12 --notes "K1 supervisor#2: SLOWER exponential decay 0.97/epoch, to separate 'decay helps' from 'decay rate matters'"
+
+# ---- item 5: majority-class undersampling ---------------------------------
+# AWID first: it trains at 90.96% Normal, so this is where the lever is live.
+# Runtime falls with the data kept, so the small fractions are cheap.
+# Reported with macro-recall, since AWID accuracy rewards degeneracy.
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.1 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 10% of Normal (AWID trains at 90.96% majority). no-FS because HGSO is harmful on AWID (Decision 47)"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 20% of Normal"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.4 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 40% of Normal"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.7 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 70% of Normal"
+
+# Two points on NSL-KDD as the control: it trains at 53.5% majority and does
+# NOT collapse, so undersampling there should do little. If it helps equally
+# on both, the mechanism is not the imbalance.
+PY a3cad.py --dataset nslkdd --normal_frac 0.2 --seed 1 --n_workers 12 --notes "K1 supervisor#5 control: NSL-KDD keeps 20% of Normal; this dataset does not collapse, so a large effect here would falsify the imbalance explanation"
+PY a3cad.py --dataset nslkdd --normal_frac 0.5 --seed 1 --n_workers 12 --notes "K1 supervisor#5 control: NSL-KDD keeps 50% of Normal"

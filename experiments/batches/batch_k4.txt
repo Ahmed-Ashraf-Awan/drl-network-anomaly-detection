@@ -1,0 +1,11 @@
+# Phase K4 -- the expensive tail: AWID at the paper's 100 epochs (est. ~62 h)
+#
+# AWID is 1.8M training rows. At 10 epochs A3CAD takes 168 min and IA3C 205,
+# so 100 epochs is roughly 28 h and 34 h respectively. Queued LAST, and
+# deliberately separated, so the cheaper phases finish first and this can be
+# stopped without losing them.
+#
+# Both are the only remaining cells where our epoch count differs from the
+# paper's by 10x, so they close the last "is it just epochs?" question.
+PY a3cad.py --dataset awid --no_hgso --n_epochs 100 --seed 1 --n_workers 12 --notes "K4: AWID A3CAD at the paper's 100 epochs, no-FS (HGSO is harmful on AWID, Decision 47). ~28 h. Report macro-recall, not accuracy -- trivial is 0.9221"
+PY ia3c.py --dataset awid --n_epochs 100 --n_workers 12 --notes "K4: AWID IA3C at the paper's 100 epochs with the corrected config. ~34 h. The 10-epoch corrected run gave exactly trivial 0.9221 / 1 of 4 classes; this is the last epoch-confound left in the grid"
