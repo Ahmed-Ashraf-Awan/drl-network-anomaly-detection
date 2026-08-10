@@ -1,0 +1,35 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset nslkdd --normal_frac 0.5 --seed 1 --n_workers 12 --notes "K1 supervisor#5 control: NSL-KDD keeps 50% of Normal"
+
+
+============================================================
+  A3CAD -- NSLKDD  [HGSO features]
+============================================================
+  Loaded: train=(125973, 51), test=(22544, 51)
+  Input dim: 51 (HGSO features)
+  Training A3CAD | input_dim=51 | n_classes=5 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  majority undersampling: keeping 50% -> 92,302 rows/epoch, majority share 0.4976
+  Epoch  1/10 | loss=0.0310 | R=0.902 | H=1.086 (67.5% of max) | maxp=0.607 | |adv|=0.090 | V=0.90+/-0.09
+  Epoch  2/10 | loss=0.0062 | R=0.978 | H=1.307 (81.2% of max) | maxp=0.507 | |adv|=0.048 | V=0.98+/-0.05
+  Epoch  3/10 | loss=0.0042 | R=0.980 | H=1.088 (67.6% of max) | maxp=0.603 | |adv|=0.048 | V=0.98+/-0.04
+  Epoch  4/10 | loss=-0.0010 | R=0.982 | H=0.667 (41.4% of max) | maxp=0.760 | |adv|=0.047 | V=0.98+/-0.05
+  Epoch  5/10 | loss=-0.0082 | R=0.981 | H=0.523 (32.5% of max) | maxp=0.812 | |adv|=0.050 | V=0.98+/-0.05
+  Epoch  6/10 | loss=-0.0100 | R=0.982 | H=0.248 (15.4% of max) | maxp=0.923 | |adv|=0.050 | V=0.98+/-0.05
+  Epoch  7/10 | loss=-0.0056 | R=0.984 | H=0.188 (11.7% of max) | maxp=0.943 | |adv|=0.047 | V=0.99+/-0.05
+  Epoch  8/10 | loss=-0.0154 | R=0.983 | H=0.048 ( 3.0% of max) | maxp=0.985 | |adv|=0.051 | V=0.99+/-0.05
+  Epoch  9/10 | loss=-0.0310 | R=0.983 | H=0.043 ( 2.6% of max) | maxp=0.986 | |adv|=0.053 | V=0.98+/-0.05
+  Epoch 10/10 | loss=-0.0260 | R=0.984 | H=0.044 ( 2.8% of max) | maxp=0.984 | |adv|=0.050 | V=0.98+/-0.05
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_model.pt
+  Evaluating on test set...
+
+  Results on NSLKDD test set:
+    Accuracy  : 0.7849
+    Precision : 0.8329
+    Recall    : 0.7849
+    F1-Score  : 0.7538
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_result.pkl
+  [run_logger] no y_true/y_pred supplied -- trivial baseline and macro-recall left blank
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260810_085058__nslkdd_a3cad_a3cad_seed1
+  [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+
+--- stderr ---

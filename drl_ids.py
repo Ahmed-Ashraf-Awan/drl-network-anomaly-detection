@@ -338,6 +338,7 @@ class DRLIDS:
                                   zero_division=0),
             "confusion": confusion_matrix(y, y_pred),
             "y_pred":    y_pred,
+            "y_true":    y,
         }
 
     # ----------------------------------------------------------

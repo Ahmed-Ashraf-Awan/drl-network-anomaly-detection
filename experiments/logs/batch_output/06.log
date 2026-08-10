@@ -1,34 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" ia3c.py --dataset nslkdd --actor_arch perfeature --n_workers 12 --notes "I.4 audit B-3, REPRODUCTION+: per-feature scale/offset instead of one shared Linear(1,64), attention-weighted pooling instead of mean over 122 feature tokens. vs faithful IA3C 0.7411/0.6923"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.4 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 40% of Normal"
 
 
 ============================================================
-  IA3C -- NSLKDD
+  A3CAD -- AWID  [preprocessed features (no HGSO)]
 ============================================================
-  Loaded: train=(125973, 122), test=(22544, 122)
-  Input dim (preprocessed): 122
-  Training IA3C | input_dim=122 | n_classes=5 | workers=12
-  gamma=0.95 lr=0.002 beta=0.1 eps=0.85 t_max=5 epochs=100
-  Epoch   1/100 | avg_loss=0.121969 | train_acc=0.9141 | classes_predicted=3/5
-  Epoch  10/100 | avg_loss=0.078006 | train_acc=0.9726 | classes_predicted=3/5
-  Epoch  20/100 | avg_loss=0.079904 | train_acc=0.9781 | classes_predicted=3/5
-  Epoch  30/100 | avg_loss=0.083188 | train_acc=0.9796 | classes_predicted=3/5
-  Epoch  40/100 | avg_loss=0.080032 | train_acc=0.9709 | classes_predicted=3/5
-  Epoch  50/100 | avg_loss=0.079853 | train_acc=0.9736 | classes_predicted=3/5
-  Epoch  60/100 | avg_loss=0.081322 | train_acc=0.9775 | classes_predicted=3/5
-  Epoch  70/100 | avg_loss=0.079458 | train_acc=0.9778 | classes_predicted=3/5
-  Epoch  80/100 | avg_loss=0.079395 | train_acc=0.9788 | classes_predicted=3/5
-  Epoch  90/100 | avg_loss=0.082253 | train_acc=0.9737 | classes_predicted=3/5
-  Epoch 100/100 | avg_loss=0.081449 | train_acc=0.9752 | classes_predicted=3/5
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_ia3c_perfeature\ia3c_model.pt
+  Loaded: train=(1795575, 49), test=(575643, 49)
+  Input dim: 49 (preprocessed features (no HGSO))
+  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  majority undersampling: keeping 40% -> 815,661 rows/epoch, majority share 0.8009
+  Epoch  1/10 | loss=0.0043 | R=0.977 | H=1.009 (72.8% of max) | maxp=0.583 | |adv|=0.046 | V=0.98+/-0.04
+  Epoch  2/10 | loss=-0.0095 | R=0.987 | H=0.639 (46.1% of max) | maxp=0.756 | |adv|=0.038 | V=0.99+/-0.02
+  Epoch  3/10 | loss=-0.0382 | R=0.991 | H=0.108 ( 7.8% of max) | maxp=0.959 | |adv|=0.035 | V=0.99+/-0.02
+  Epoch  4/10 | loss=-0.0447 | R=0.985 | H=0.124 ( 8.9% of max) | maxp=0.951 | |adv|=0.039 | V=0.99+/-0.02
+  Epoch  5/10 | loss=-0.0476 | R=0.990 | H=0.144 (10.4% of max) | maxp=0.940 | |adv|=0.030 | V=0.99+/-0.02
+  Epoch  6/10 | loss=-0.0438 | R=0.990 | H=0.171 (12.3% of max) | maxp=0.923 | |adv|=0.028 | V=0.99+/-0.02
+  Epoch  7/10 | loss=-0.0440 | R=0.989 | H=0.181 (13.0% of max) | maxp=0.916 | |adv|=0.029 | V=0.99+/-0.02
+  Epoch  8/10 | loss=-0.0530 | R=0.971 | H=0.129 ( 9.3% of max) | maxp=0.941 | |adv|=0.049 | V=0.97+/-0.05
+  Epoch  9/10 | loss=-0.0269 | R=0.986 | H=0.012 ( 0.9% of max) | maxp=0.996 | |adv|=0.035 | V=0.99+/-0.03
+  Epoch 10/10 | loss=-0.0359 | R=0.982 | H=0.036 ( 2.6% of max) | maxp=0.988 | |adv|=0.036 | V=0.98+/-0.04
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_model.pt
   Evaluating on test set...
 
-  Results on NSLKDD test set:
-    Accuracy  : 0.7121
-    Precision : 0.6498
-    Recall    : 0.7121
-    F1-Score  : 0.6653
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_ia3c_perfeature\ia3c_result.pkl
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_ia3c\20260731_053928__nslkdd_ia3c_perfeature
+  Results on AWID test set:
+    Accuracy  : 0.9111
+    Precision : 0.9431
+    Recall    : 0.9111
+    F1-Score  : 0.9094
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_result.pkl
+  [run_logger] no y_true/y_pred supplied -- trivial baseline and macro-recall left blank
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260810_044357__awid_a3cad_a3cad_nohgso_seed1
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

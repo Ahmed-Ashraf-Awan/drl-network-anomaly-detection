@@ -1,33 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset nslkdd --t_max 32 --seed 1 --n_workers 12 --notes "I.3 audit B-1: t_max 32, the value --batch_size claimed all along"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 20% of Normal"
 
 
 ============================================================
-  A3CAD -- NSLKDD  [HGSO features]
+  A3CAD -- AWID  [preprocessed features (no HGSO)]
 ============================================================
-  Loaded: train=(125973, 51), test=(22544, 51)
-  Input dim: 51 (HGSO features)
-  Training A3CAD | input_dim=51 | n_classes=5 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=32 epochs=10
-  Epoch  1/10 | avg_loss=0.228169
-  Epoch  2/10 | avg_loss=0.061753
-  Epoch  3/10 | avg_loss=0.082423
-  Epoch  4/10 | avg_loss=0.184033
-  Epoch  5/10 | avg_loss=0.052619
-  Epoch  6/10 | avg_loss=0.076349
-  Epoch  7/10 | avg_loss=0.064634
-  Epoch  8/10 | avg_loss=0.027884
-  Epoch  9/10 | avg_loss=0.016663
-  Epoch 10/10 | avg_loss=0.016562
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_model.pt
+  Loaded: train=(1795575, 49), test=(575643, 49)
+  Input dim: 49 (preprocessed features (no HGSO))
+  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
+  Epoch  1/10 | loss=0.0111 | R=0.968 | H=0.872 (62.9% of max) | maxp=0.661 | |adv|=0.056 | V=0.97+/-0.05
+  Epoch  2/10 | loss=-0.0112 | R=0.989 | H=0.194 (14.0% of max) | maxp=0.932 | |adv|=0.038 | V=0.99+/-0.03
+  Epoch  3/10 | loss=-0.0119 | R=0.987 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.036 | V=0.99+/-0.04
+  Epoch  4/10 | loss=-0.0148 | R=0.991 | H=0.013 ( 0.9% of max) | maxp=0.996 | |adv|=0.031 | V=0.99+/-0.03
+  Epoch  5/10 | loss=-0.0235 | R=0.992 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.028 | V=0.99+/-0.02
+  Epoch  6/10 | loss=-0.0215 | R=0.989 | H=0.012 ( 0.9% of max) | maxp=0.996 | |adv|=0.032 | V=0.99+/-0.02
+  Epoch  7/10 | loss=-0.0363 | R=0.992 | H=0.013 ( 1.0% of max) | maxp=0.995 | |adv|=0.027 | V=0.99+/-0.02
+  Epoch  8/10 | loss=-0.0354 | R=0.992 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.026 | V=0.99+/-0.02
+  Epoch  9/10 | loss=-0.0114 | R=0.961 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.074 | V=0.96+/-0.03
+  Epoch 10/10 | loss=-0.0322 | R=0.989 | H=0.012 ( 0.9% of max) | maxp=0.995 | |adv|=0.030 | V=0.99+/-0.02
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_model.pt
   Evaluating on test set...
 
-  Results on NSLKDD test set:
-    Accuracy  : 0.7689
-    Precision : 0.8167
-    Recall    : 0.7689
-    F1-Score  : 0.7348
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_a3cad_seed1\a3cad_result.pkl
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_012840__nslkdd_a3cad_a3cad_seed1
+  Results on AWID test set:
+    Accuracy  : 0.9189
+    Precision : 0.9749
+    Recall    : 0.9189
+    F1-Score  : 0.9293
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_result.pkl
+  [run_logger] no y_true/y_pred supplied -- trivial baseline and macro-recall left blank
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260810_022606__awid_a3cad_a3cad_nohgso_seed1
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

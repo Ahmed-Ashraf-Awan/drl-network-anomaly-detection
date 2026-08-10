@@ -231,6 +231,7 @@ class DQL:
             "f1":        f1_score(y, y_pred, average="weighted", zero_division=0),
             "confusion": confusion_matrix(y, y_pred),
             "y_pred":    y_pred,
+            "y_true":    y,
         }
 
     def save(self, path):

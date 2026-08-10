@@ -97,6 +97,48 @@ def make_run_id(dataset: str, model: str, variant: str = None) -> str:
     return f"{ts}__{tag}"
 
 
+def _migrate_header_if_needed():
+    """Widen the log's header in place when new fields are added.
+
+    Rows already written keep their values; the new columns are inserted as
+    blanks at the right position, which is honest -- those runs genuinely have
+    no value for them. Idempotent, and a no-op once the header matches.
+    """
+    if not os.path.exists(MASTER_LOG):
+        return
+    with open(MASTER_LOG, newline="", encoding="utf-8") as f:
+        raw = list(csv.reader(f))
+    if not raw:
+        return
+    hdr = raw[0]
+    if hdr == list(MASTER_LOG_FIELDS):
+        return
+    missing = [c for c in MASTER_LOG_FIELDS if c not in hdr]
+    if not missing or any(c not in MASTER_LOG_FIELDS for c in hdr):
+        # Reordered or removed columns are not something to guess at.
+        print(f"  [run_logger] WARNING: header does not match "
+              f"MASTER_LOG_FIELDS and cannot be migrated automatically")
+        return
+    idx = {c: i for i, c in enumerate(hdr)}
+    out = []
+    for row in raw[1:]:
+        if len(row) == len(MASTER_LOG_FIELDS):
+            out.append(row)                      # already the new layout
+        elif len(row) == len(hdr):
+            out.append([row[idx[c]] if c in idx else "" for c in MASTER_LOG_FIELDS])
+        else:
+            print(f"  [run_logger] WARNING: row of unexpected width "
+                  f"{len(row)}, left as-is")
+            out.append(row + [""] * (len(MASTER_LOG_FIELDS) - len(row)))
+    tmp = MASTER_LOG + ".tmp"
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(MASTER_LOG_FIELDS)
+        w.writerows(out)
+    os.replace(tmp, MASTER_LOG)
+    print(f"  [run_logger] log header migrated, added: {', '.join(missing)}")
+
+
 def log_run(dataset: str, model: str, config: dict, results: dict,
            variant: str = None, notes: str = "", model_src_path: str = None,
            history: list = None):
@@ -173,6 +215,13 @@ def log_run(dataset: str, model: str, config: dict, results: dict,
             print(f"  [run_logger] could not write epoch metrics: {exc}")
 
     trivial, macro = _baseline_and_macro(results)
+    # The header is written only when the file is created, so ADDING a field
+    # to MASTER_LOG_FIELDS silently changes the row layout while leaving a
+    # stale header behind -- every row written afterwards then parses shifted.
+    # That happened when `trivial` and `macro_recall` were introduced and cost
+    # 20 rows' notes and run_dir until it was noticed. Reconcile instead.
+    _migrate_header_if_needed()
+
     file_exists = os.path.exists(MASTER_LOG)
     with open(MASTER_LOG, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=MASTER_LOG_FIELDS)

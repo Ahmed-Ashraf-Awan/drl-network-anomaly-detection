@@ -1,30 +1,34 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" select_experiment.py --step_weight global --seed 2 --n_workers 12 --notes "J.1 audit B-2, seed 2"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --beta 0.1 --seed 1 --n_workers 12 --notes "K2/C1: entropy weight 0.1 (the value IA3C needs, Decision 38)"
 
 
-======================================================================
-  Phase G select experiment [sel_greedy_cc1.0_globalstep_none_seed2]
-======================================================================
-  train (125973, 51)  test (22544, 51)
-  action_select=greedy  critic_coef=1.0
-  Training A3CAD | input_dim=51 | n_classes=5 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  Epoch  1/10 | avg_loss=0.238770
-  Epoch  2/10 | avg_loss=0.127776
-  Epoch  3/10 | avg_loss=0.104019
-  Epoch  4/10 | avg_loss=0.096013
-  Epoch  5/10 | avg_loss=0.085869
-  Epoch  6/10 | avg_loss=0.075441
-  Epoch  7/10 | avg_loss=0.069658
-  Epoch  8/10 | avg_loss=0.075336
-  Epoch  9/10 | avg_loss=0.066351
-  Epoch 10/10 | avg_loss=0.061693
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_globalstep_none_seed2\model.pt
+============================================================
+  A3CAD -- UNSW_OFFICIAL  [HGSO features]
+============================================================
+  Loaded: train=(175341, 77), test=(82332, 77)
+  Input dim: 77 (HGSO features)
+  Training A3CAD | input_dim=77 | n_classes=10 | workers=12
+  gamma=0.0 lr=0.001 beta=0.1 t_max=5 epochs=10
+  Epoch  1/10 | loss=-0.0670 | R=0.691 | H=2.254 (97.9% of max) | maxp=0.178 | |adv|=0.251 | V=0.69+/-0.27
+  Epoch  2/10 | loss=-0.0759 | R=0.751 | H=2.235 (97.1% of max) | maxp=0.197 | |adv|=0.251 | V=0.75+/-0.25
+  Epoch  3/10 | loss=-0.0798 | R=0.759 | H=2.221 (96.5% of max) | maxp=0.205 | |adv|=0.246 | V=0.76+/-0.25
+  Epoch  4/10 | loss=-0.0802 | R=0.761 | H=2.204 (95.7% of max) | maxp=0.216 | |adv|=0.246 | V=0.76+/-0.24
+  Epoch  5/10 | loss=-0.0829 | R=0.761 | H=2.180 (94.7% of max) | maxp=0.231 | |adv|=0.246 | V=0.76+/-0.24
+  Epoch  6/10 | loss=-0.0829 | R=0.764 | H=2.179 (94.6% of max) | maxp=0.231 | |adv|=0.245 | V=0.77+/-0.24
+  Epoch  7/10 | loss=-0.0835 | R=0.763 | H=2.162 (93.9% of max) | maxp=0.240 | |adv|=0.246 | V=0.76+/-0.24
+  Epoch  8/10 | loss=-0.0849 | R=0.762 | H=2.126 (92.3% of max) | maxp=0.258 | |adv|=0.246 | V=0.76+/-0.24
+  Epoch  9/10 | loss=-0.0936 | R=0.757 | H=2.094 (90.9% of max) | maxp=0.270 | |adv|=0.244 | V=0.76+/-0.25
+  Epoch 10/10 | loss=-0.0956 | R=0.749 | H=2.007 (87.2% of max) | maxp=0.304 | |adv|=0.247 | V=0.75+/-0.25
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_model.pt
+  Evaluating on test set...
 
-  Accuracy 0.7528  F1 0.7108
-  recall 0.968/0.775/0.684/0.045/0.000
-  classes predicted: 4 of 5
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_a3cad\20260731_142134__nslkdd_a3cad_phaseG_sel_greedy_cc1.0_globalstep_none_seed2
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.7100
+    Precision : 0.7947
+    Recall    : 0.7100
+    F1-Score  : 0.7198
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_result.pkl
+  [run_logger] no y_true/y_pred supplied -- trivial baseline and macro-recall left blank
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260810_095114__unsw_official_a3cad_a3cad_seed1
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
-  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_phaseG\sel_greedy_cc1.0_globalstep_none_seed2
 
 --- stderr ---
