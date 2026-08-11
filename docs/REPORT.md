@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-11 (rev. 5). 135 logged training runs across three
-datasets, 88 recorded decisions.
+**Draft:** 2026-08-11 (rev. 6). 145 logged training runs across three
+datasets, 91 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -164,14 +164,20 @@ captures — but Impersonation, which the faithful configurations score at
 a data limit and a model failure respectively, and they should not be reported
 together (§6.5, §6.6).
 
-**6. One intervention clearly helps, and one diagnosis was confirmed by
-prediction.** Keeping only 20% of the majority class on AWID gives
-**macro-recall 0.7070** against a previous best of 0.6201, with Impersonation
-fully recovered — though the response curve is non-monotone and seeds are still
-running, so it is a lead rather than a result. And raising the entropy weight on
-UNSW took final policy entropy from ~0.002 to 0.8715 of maximum and recovered
-the Generic class at 0.937, exactly as §6.5 predicted it would. Against that,
-learning-rate decay and longer training both make results *worse*, monotonically
+**6. One diagnosis produced a prediction and the prediction held.** §6.5
+attributed UNSW's bimodality to premature convergence, having measured every
+seed saturating to ~0.002 of maximum policy entropy. Raising the entropy weight
+takes that to **0.8715** and **eliminates the failure: 0 of 5 seeds lose the
+Generic class, against 2 of 5**, with the spread tightening **4.9×** (0.1361 →
+0.0277) and accuracy reaching **0.7212**, our best on UNSW-official. The
+mechanism is confirmed by direct measurement; the outcome is not statistically
+significant at n=5 and is not claimed as such (§6.8).
+
+By contrast, an AWID undersampling result that looked like the project's best
+(macro-recall 0.7070) **did not survive replication** — five seeds average
+0.6047 ± 0.1362 against a previous 0.6201, with one seed collapsing outright. It
+reliably recovers Impersonation and reliably loses Injection, and the two cancel.
+Learning-rate decay and longer training both make results *worse*, monotonically
 (§6.7, §6.8).
 
 **7. The residual NSL-KDD gap is a representation ceiling, not an
@@ -931,53 +937,75 @@ per-epoch instrumentation this run would have reported "0.0736" and nothing
 else. With it, the failure mode is unambiguous — and it is the same
 premature-convergence mechanism as §6.5, reached from a different direction.
 
-### 6.8 The one intervention that clearly helps: undersample the majority
+### 6.8 Two interventions, replicated: one failed, one worked
 
-If saturation and majority capture are the mechanisms, the direct remedy is to
-stop feeding the model so much of the majority class. Keeping only a fraction
-of Normal each epoch, everything else untouched:
+Both were derived from the diagnoses above rather than tried at random, and both
+were run to five seeds before being reported. One did not survive that; the
+other did.
 
-| AWID, keep | accuracy | **macro-recall** | Normal | Impersonation | Injection | Flooding |
-|---|---|---|---|---|---|---|
-| 10% | 0.8660 | 0.3073 | 0.928 | 0.010 | 0.292 | 0.000 |
-| **20%** | 0.9189 | **0.7070** | 0.950 | **1.000** | 0.063 | 0.814 |
-| 40% | 0.9111 | 0.2562 | 0.987 | 0.002 | 0.007 | 0.029 |
-| 70% | 0.9248 | 0.3243 | 0.998 | 0.000 | 0.000 | 0.299 |
-| *previous best* | *0.9125* | *0.6201* | 0.949 | 0.846 | 0.149 | 0.536 |
+#### Majority undersampling on AWID — a trade, not a gain
 
-At 20% this is **the best AWID result in the project** — macro-recall 0.7070
-against 0.6201, with Impersonation fully recovered. Injection stays at 0.063,
-exactly as §6.6 predicts for the class whose centroid moves 45 standard
-deviations between captures: sampling cannot fix a feature shift.
+If majority capture is the mechanism, feeding the model less of the majority
+class should help. A single run at 20% of Normal gave macro-recall **0.7070**
+against a previous best of 0.6201, which would have been the best AWID result in
+the project. Five seeds say otherwise:
 
-**This is reported with an explicit caveat.** The curve is not monotone —
-0.3073, 0.7070, 0.2562, 0.3243 — and every point is a single run. A swing that
-large between neighbouring settings is the instability documented in §6.5, not
-a smooth response, so **20% may be a favourable draw**. Five seeds at 0.2 plus
-its two neighbours are running; until they land, this is a promising lead
-rather than a result.
+| seed | macro-recall | Normal | Impersonation | Injection | Flooding |
+|---|---|---|---|---|---|
+| 1 | 0.7070 | 0.950 | 1.000 | 0.063 | 0.814 |
+| 2 | 0.6346 | 1.000 | 0.999 | 0.008 | 0.532 |
+| 3 | **0.3661** | 0.999 | **0.000** | 0.000 | 0.465 |
+| 4 | 0.6463 | 0.946 | 1.000 | 0.000 | 0.639 |
+| 5 | 0.6694 | 0.996 | 1.000 | 0.000 | 0.682 |
+| **mean** | **0.6047 ± 0.1362** | | | | |
+| *class-balanced (previous best, n=1)* | *0.6201* | 0.949 | 0.846 | 0.149 | 0.536 |
 
-The NSL-KDD control behaves as the diagnosis predicts: keeping 20% and 50% of
-Normal gives 0.7891 and 0.7849 against 0.7782 — small gains, no dramatic
-effect, on the dataset that does not degenerate in the first place.
+**The mean is marginally below what we already had, and one seed in five
+collapses outright.** The neighbouring settings confirm a noisy region rather
+than an optimum: 15% gives 0.3634 and 25% gives 0.5259.
 
-**Raising the entropy weight confirms §6.5's diagnosis outright.** That section
-attributed UNSW's bimodality to premature convergence, on the evidence that
-every seed saturated to ~0.002 of maximum entropy. If that is the mechanism, a
-larger entropy bonus should prevent it:
+A real effect does sit inside the null result, and it is worth stating because
+it is consistent: **undersampling recovers Impersonation at ~1.000 in four of
+five seeds**, against 0.846 for class-balanced sampling. It simultaneously
+*loses* Injection (0.000–0.008 against 0.149), and the two cancel in the macro
+average. That is exactly what §6.6 predicts — Injection's centroid moves 45
+standard deviations between the two captures, and no sampling scheme reaches a
+class that has moved out from under the training data.
 
-| entropy weight β | final entropy (fraction of max) | Generic recall |
+#### Raising the entropy weight on UNSW — the diagnosis confirmed
+
+§6.5 attributed UNSW's bimodality to premature convergence, on the evidence that
+every seed saturated to ~0.002 of maximum policy entropy. That diagnosis makes a
+falsifiable prediction: a larger entropy bonus should prevent it. It does.
+
+| | β = 0.01 (faithful) | β = 0.1 |
 |---|---|---|
-| 0.01 (faithful) | ~0.002 | 0.000 collapsed / 0.802 healthy |
-| 0.05 | 0.0352 | 0.753 |
-| **0.1** | **0.8715** | **0.937** |
-| 0.25 | 0.9924 | 0.931 |
+| final policy entropy (fraction of max) | **~0.002** | **0.8715** |
+| Generic recall, per seed | 0.802 / 0.000 / … | 0.937, 0.960, 0.960, 0.963, 0.905 |
+| **seeds losing the Generic class** | **2 of 5** | **0 of 5** |
+| accuracy | 0.6131 ± 0.1361 | **0.7212 ± 0.0277** |
 
-Generic — the class the failed seeds lost entirely, and 22.9% of the test set —
-is recovered at 0.937, and none of the three runs collapsed. **This is the
-first prediction in this project derived from a diagnosis and then confirmed by
-the experiment it predicted**, which is worth more than the accuracy change
-that accompanies it.
+This is the **best A3CAD result on UNSW-official**, ahead of the no-feature-selection
+0.7127 and approaching both the supervised ceiling (0.7461) and RandomForest
+(0.7547).
+
+**What is and is not established, precisely.** The mean difference is +10.81pp
+at **p = 0.15** (Welch), and the collapse-count difference is **p = 0.44**
+(Fisher exact) — five seeds per arm cannot reach significance on a binary
+outcome, and the baseline's variance is large enough to swallow a 10.8pp shift.
+So the claim here is *not* that the mean improved significantly. It is that
+**the bimodality is gone**: the standard deviation falls from 0.1361 to 0.0277,
+4.9× tighter.
+
+The mechanism, unlike the outcome, is established directly rather than
+statistically: policy entropy is a measured quantity, and it moved from 0.002 to
+0.8715 exactly as predicted. **This is the one place in this project where a
+diagnosis produced a prediction and the prediction held** — which is worth more
+than the accuracy that came with it.
+
+β is not stated in Dong 2024, so this is latitude within the specification
+rather than a departure from it; it is nonetheless labelled reproduction+.
+
 
 ---
 

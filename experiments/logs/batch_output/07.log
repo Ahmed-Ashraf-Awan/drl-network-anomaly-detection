@@ -1,35 +1,34 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.7 --seed 1 --n_workers 12 --notes "K1 supervisor#5: keep 70% of Normal"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --beta 0.1 --seed 2 --n_workers 12 --notes "K5b: seed 2 of 5 at beta=0.1. Criterion is how many seeds lose the Generic class (baseline lost 2 of 5), not the mean"
 
 
 ============================================================
-  A3CAD -- AWID  [preprocessed features (no HGSO)]
+  A3CAD -- UNSW_OFFICIAL  [HGSO features]
 ============================================================
-  Loaded: train=(1795575, 49), test=(575643, 49)
-  Input dim: 49 (preprocessed features (no HGSO))
-  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  majority undersampling: keeping 70% -> 1,305,618 rows/epoch, majority share 0.8756
-  Epoch  1/10 | loss=0.0023 | R=0.979 | H=0.945 (68.2% of max) | maxp=0.617 | |adv|=0.046 | V=0.98+/-0.04
-  Epoch  2/10 | loss=-0.0233 | R=0.985 | H=0.048 ( 3.4% of max) | maxp=0.981 | |adv|=0.040 | V=0.99+/-0.03
-  Epoch  3/10 | loss=-0.0340 | R=0.983 | H=0.037 ( 2.7% of max) | maxp=0.984 | |adv|=0.040 | V=0.98+/-0.04
-  Epoch  4/10 | loss=-0.0526 | R=0.963 | H=0.037 ( 2.7% of max) | maxp=0.983 | |adv|=0.043 | V=0.96+/-0.07
-  Epoch  5/10 | loss=-0.0447 | R=0.986 | H=0.043 ( 3.1% of max) | maxp=0.981 | |adv|=0.036 | V=0.99+/-0.03
-  Epoch  6/10 | loss=-0.0562 | R=0.985 | H=0.045 ( 3.2% of max) | maxp=0.980 | |adv|=0.037 | V=0.99+/-0.03
-  Epoch  7/10 | loss=-0.0549 | R=0.986 | H=0.044 ( 3.2% of max) | maxp=0.981 | |adv|=0.036 | V=0.99+/-0.03
-  Epoch  8/10 | loss=-0.0702 | R=0.971 | H=0.042 ( 3.0% of max) | maxp=0.982 | |adv|=0.039 | V=0.97+/-0.06
-  Epoch  9/10 | loss=-0.1075 | R=0.934 | H=0.030 ( 2.2% of max) | maxp=0.988 | |adv|=0.047 | V=0.93+/-0.12
-  Epoch 10/10 | loss=-0.1124 | R=0.934 | H=0.029 ( 2.1% of max) | maxp=0.988 | |adv|=0.046 | V=0.93+/-0.12
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_model.pt
+  Loaded: train=(175341, 77), test=(82332, 77)
+  Input dim: 77 (HGSO features)
+  Training A3CAD | input_dim=77 | n_classes=10 | workers=12
+  gamma=0.0 lr=0.001 beta=0.1 t_max=5 epochs=10
+  Epoch  1/10 | loss=-0.0676 | R=0.696 | H=2.243 (97.4% of max) | maxp=0.188 | |adv|=0.253 | V=0.69+/-0.29
+  Epoch  2/10 | loss=-0.0754 | R=0.747 | H=2.224 (96.6% of max) | maxp=0.204 | |adv|=0.253 | V=0.75+/-0.25
+  Epoch  3/10 | loss=-0.0811 | R=0.757 | H=2.174 (94.4% of max) | maxp=0.227 | |adv|=0.248 | V=0.76+/-0.24
+  Epoch  4/10 | loss=-0.0834 | R=0.751 | H=2.033 (88.3% of max) | maxp=0.284 | |adv|=0.251 | V=0.75+/-0.25
+  Epoch  5/10 | loss=-0.1229 | R=0.744 | H=1.826 (79.3% of max) | maxp=0.359 | |adv|=0.251 | V=0.74+/-0.26
+  Epoch  6/10 | loss=-0.1752 | R=0.739 | H=1.666 (72.4% of max) | maxp=0.416 | |adv|=0.251 | V=0.74+/-0.26
+  Epoch  7/10 | loss=-0.1742 | R=0.738 | H=1.620 (70.3% of max) | maxp=0.427 | |adv|=0.249 | V=0.74+/-0.27
+  Epoch  8/10 | loss=-0.1641 | R=0.746 | H=1.616 (70.2% of max) | maxp=0.428 | |adv|=0.248 | V=0.74+/-0.26
+  Epoch  9/10 | loss=-0.1967 | R=0.738 | H=1.573 (68.3% of max) | maxp=0.448 | |adv|=0.248 | V=0.74+/-0.27
+  Epoch 10/10 | loss=-0.2231 | R=0.728 | H=1.537 (66.7% of max) | maxp=0.462 | |adv|=0.247 | V=0.72+/-0.28
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed2\a3cad_model.pt
   Evaluating on test set...
 
-  Results on AWID test set:
-    Accuracy  : 0.9248
-    Precision : 0.8865
-    Recall    : 0.9248
-    F1-Score  : 0.9048
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed1\a3cad_result.pkl
-  [run_logger] no y_true/y_pred supplied -- trivial baseline and macro-recall left blank
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260810_082242__awid_a3cad_a3cad_nohgso_seed1
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.7055
+    Precision : 0.7665
+    Recall    : 0.7055
+    F1-Score  : 0.7105
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed2\a3cad_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3733  margin +25.6pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260811_215813__unsw_official_a3cad_a3cad_seed2
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

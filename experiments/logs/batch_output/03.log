@@ -1,135 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" ia3c.py --dataset unsw_official --n_epochs 100 --n_workers 12 --notes "K3: UNSW-official IA3C at 100 epochs with the CORRECTED beta=0.1/momentum=0. The existing 100-epoch run used the known-collapsing config; the corrected one has only been run at 30 epochs (0.6328)"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 4 --n_workers 12 --notes "K5a: seed 4 of 5 at normal_frac 0.2"
 
 
 ============================================================
-  IA3C -- UNSW_OFFICIAL
+  A3CAD -- AWID  [preprocessed features (no HGSO)]
 ============================================================
-  Loaded: train=(175341, 196), test=(82332, 196)
-  Input dim (preprocessed): 196
-  Training IA3C | input_dim=196 | n_classes=10 | workers=12
-  gamma=0.95 lr=0.002 beta=0.1 eps=0.85 t_max=5 epochs=100
-  Epoch  1/100 | loss=-0.0930 | R=0.227 | H=1.640 (71.2% of max) | maxp=0.476 | |adv|=0.337 | V=4.51+/-0.13
-  Epoch   1/100 | avg_loss=-0.093045 | train_acc=0.3184 | classes_predicted=1/10
-  Epoch  2/100 | loss=-0.0308 | R=0.281 | H=1.405 (61.0% of max) | maxp=0.550 | |adv|=0.356 | V=5.56+/-0.18
-  Epoch  3/100 | loss=0.1524 | R=0.527 | H=0.424 (18.4% of max) | maxp=0.875 | |adv|=0.429 | V=10.53+/-0.40
-  Epoch  4/100 | loss=0.1868 | R=0.517 | H=0.360 (15.6% of max) | maxp=0.890 | |adv|=0.437 | V=10.32+/-0.42
-  Epoch  5/100 | loss=0.2000 | R=0.552 | H=0.265 (11.5% of max) | maxp=0.917 | |adv|=0.429 | V=11.03+/-0.41
-  Epoch  6/100 | loss=0.1856 | R=0.510 | H=0.357 (15.5% of max) | maxp=0.887 | |adv|=0.439 | V=10.19+/-0.42
-  Epoch  7/100 | loss=0.1891 | R=0.552 | H=0.319 (13.9% of max) | maxp=0.902 | |adv|=0.428 | V=11.03+/-0.41
-  Epoch  8/100 | loss=0.1880 | R=0.548 | H=0.336 (14.6% of max) | maxp=0.895 | |adv|=0.434 | V=10.95+/-0.42
-  Epoch  9/100 | loss=0.1769 | R=0.515 | H=0.385 (16.7% of max) | maxp=0.882 | |adv|=0.436 | V=10.28+/-0.42
-  Epoch 10/100 | loss=0.2502 | R=0.568 | H=0.019 ( 0.8% of max) | maxp=0.994 | |adv|=0.437 | V=11.34+/-0.43
-  Epoch  10/100 | avg_loss=0.250246 | train_acc=0.5673 | classes_predicted=3/10
-  Epoch 11/100 | loss=0.2315 | R=0.563 | H=0.058 ( 2.5% of max) | maxp=0.984 | |adv|=0.438 | V=11.25+/-0.42
-  Epoch 12/100 | loss=0.2200 | R=0.513 | H=0.076 ( 3.3% of max) | maxp=0.980 | |adv|=0.436 | V=10.27+/-0.42
-  Epoch 13/100 | loss=0.2533 | R=0.563 | H=0.038 ( 1.6% of max) | maxp=0.990 | |adv|=0.435 | V=11.22+/-0.43
-  Epoch 14/100 | loss=0.2549 | R=0.569 | H=0.009 ( 0.4% of max) | maxp=0.998 | |adv|=0.435 | V=11.36+/-0.43
-  Epoch 15/100 | loss=0.2431 | R=0.555 | H=0.061 ( 2.7% of max) | maxp=0.983 | |adv|=0.434 | V=11.10+/-0.41
-  Epoch 16/100 | loss=0.1290 | R=0.535 | H=0.517 (22.5% of max) | maxp=0.851 | |adv|=0.427 | V=10.69+/-0.39
-  Epoch 17/100 | loss=0.1855 | R=0.550 | H=0.276 (12.0% of max) | maxp=0.914 | |adv|=0.431 | V=11.01+/-0.42
-  Epoch 18/100 | loss=0.1946 | R=0.505 | H=0.225 ( 9.8% of max) | maxp=0.933 | |adv|=0.442 | V=10.07+/-0.42
-  Epoch 19/100 | loss=0.1783 | R=0.569 | H=0.357 (15.5% of max) | maxp=0.889 | |adv|=0.427 | V=11.37+/-0.41
-  Epoch 20/100 | loss=0.1542 | R=0.540 | H=0.440 (19.1% of max) | maxp=0.864 | |adv|=0.430 | V=10.79+/-0.40
-  Epoch  20/100 | avg_loss=0.154211 | train_acc=0.5614 | classes_predicted=3/10
-  Epoch 21/100 | loss=0.1488 | R=0.500 | H=0.508 (22.1% of max) | maxp=0.840 | |adv|=0.433 | V=9.99+/-0.39
-  Epoch 22/100 | loss=0.1417 | R=0.500 | H=0.538 (23.4% of max) | maxp=0.832 | |adv|=0.433 | V=9.99+/-0.38
-  Epoch 23/100 | loss=0.1345 | R=0.408 | H=0.450 (19.6% of max) | maxp=0.853 | |adv|=0.410 | V=8.14+/-0.32
-  Epoch 24/100 | loss=0.0915 | R=0.170 | H=0.129 ( 5.6% of max) | maxp=0.957 | |adv|=0.251 | V=3.46+/-0.15
-  Epoch 25/100 | loss=0.0927 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.215 | V=2.06+/-0.12
-  Epoch 26/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.13
-  Epoch 27/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.06+/-0.14
-  Epoch 28/100 | loss=0.0914 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.14
-  Epoch 29/100 | loss=0.0912 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 30/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch  30/100 | avg_loss=0.091815 | train_acc=0.1046 | classes_predicted=1/10
-  Epoch 31/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.07+/-0.15
-  Epoch 32/100 | loss=0.0914 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.14
-  Epoch 33/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 34/100 | loss=0.0920 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 35/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.06+/-0.14
-  Epoch 36/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.06+/-0.14
-  Epoch 37/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.14
-  Epoch 38/100 | loss=0.0920 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 39/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 40/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch  40/100 | avg_loss=0.091629 | train_acc=0.1022 | classes_predicted=1/10
-  Epoch 41/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 42/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 43/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 44/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 45/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 46/100 | loss=0.0922 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 47/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 48/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.07+/-0.15
-  Epoch 49/100 | loss=0.0921 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 50/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch  50/100 | avg_loss=0.091783 | train_acc=0.1018 | classes_predicted=1/10
-  Epoch 51/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 52/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 53/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 54/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 55/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 56/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 57/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 58/100 | loss=0.0911 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 59/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.07+/-0.15
-  Epoch 60/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch  60/100 | avg_loss=0.091844 | train_acc=0.0997 | classes_predicted=1/10
-  Epoch 61/100 | loss=0.0914 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.06+/-0.15
-  Epoch 62/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 63/100 | loss=0.0920 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 64/100 | loss=0.0913 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 65/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 66/100 | loss=0.0920 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 67/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 68/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 69/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.14
-  Epoch 70/100 | loss=0.0913 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.222 | V=2.06+/-0.15
-  Epoch  70/100 | avg_loss=0.091344 | train_acc=0.1008 | classes_predicted=1/10
-  Epoch 71/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.14
-  Epoch 72/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.221 | V=2.06+/-0.15
-  Epoch 73/100 | loss=0.0920 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.07+/-0.15
-  Epoch 74/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 75/100 | loss=0.0923 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 76/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.07+/-0.15
-  Epoch 77/100 | loss=0.0914 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 78/100 | loss=0.0917 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 79/100 | loss=0.0910 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 80/100 | loss=0.0922 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch  80/100 | avg_loss=0.092195 | train_acc=0.1039 | classes_predicted=1/10
-  Epoch 81/100 | loss=0.0912 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 82/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 83/100 | loss=0.0918 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.220 | V=2.06+/-0.15
-  Epoch 84/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 85/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 86/100 | loss=0.0913 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 87/100 | loss=0.0910 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 88/100 | loss=0.0912 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 89/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 90/100 | loss=0.0910 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch  90/100 | avg_loss=0.090986 | train_acc=0.1033 | classes_predicted=1/10
-  Epoch 91/100 | loss=0.0912 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 92/100 | loss=0.0921 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 93/100 | loss=0.0913 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.07+/-0.15
-  Epoch 94/100 | loss=0.0913 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 95/100 | loss=0.0909 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 96/100 | loss=0.0911 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.218 | V=2.06+/-0.15
-  Epoch 97/100 | loss=0.0914 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 98/100 | loss=0.0915 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 99/100 | loss=0.0916 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 100/100 | loss=0.0919 | R=0.104 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.219 | V=2.06+/-0.15
-  Epoch 100/100 | avg_loss=0.091879 | train_acc=0.1014 | classes_predicted=1/10
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_ia3c\ia3c_model.pt
+  Loaded: train=(1795575, 49), test=(575643, 49)
+  Input dim: 49 (preprocessed features (no HGSO))
+  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
+  Epoch  1/10 | loss=0.0150 | R=0.971 | H=0.968 (69.8% of max) | maxp=0.608 | |adv|=0.059 | V=0.97+/-0.05
+  Epoch  2/10 | loss=-0.0075 | R=0.987 | H=0.614 (44.3% of max) | maxp=0.771 | |adv|=0.036 | V=0.99+/-0.03
+  Epoch  3/10 | loss=-0.0169 | R=0.989 | H=0.076 ( 5.5% of max) | maxp=0.975 | |adv|=0.037 | V=0.99+/-0.03
+  Epoch  4/10 | loss=-0.0245 | R=0.991 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.032 | V=0.99+/-0.03
+  Epoch  5/10 | loss=-0.0284 | R=0.939 | H=0.008 ( 0.6% of max) | maxp=0.997 | |adv|=0.048 | V=0.94+/-0.11
+  Epoch  6/10 | loss=0.0211 | R=0.944 | H=0.005 ( 0.4% of max) | maxp=0.998 | |adv|=0.081 | V=0.95+/-0.09
+  Epoch  7/10 | loss=0.0740 | R=0.864 | H=0.004 ( 0.3% of max) | maxp=0.998 | |adv|=0.158 | V=0.87+/-0.19
+  Epoch  8/10 | loss=0.0777 | R=0.866 | H=0.003 ( 0.2% of max) | maxp=0.999 | |adv|=0.155 | V=0.87+/-0.19
+  Epoch  9/10 | loss=0.0765 | R=0.875 | H=0.003 ( 0.2% of max) | maxp=0.999 | |adv|=0.152 | V=0.88+/-0.18
+  Epoch 10/10 | loss=0.0764 | R=0.880 | H=0.002 ( 0.2% of max) | maxp=0.999 | |adv|=0.149 | V=0.88+/-0.18
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed4\a3cad_model.pt
   Evaluating on test set...
 
-  Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.0736
-    Precision : 0.0054
-    Recall    : 0.0736
-    F1-Score  : 0.0101
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_ia3c\ia3c_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.1000  margin -37.6pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_ia3c\20260811_121317__unsw_official_ia3c
+  Results on AWID test set:
+    Accuracy  : 0.9099
+    Precision : 0.9524
+    Recall    : 0.9099
+    F1-Score  : 0.9167
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed4\a3cad_result.pkl
+  [run_logger] trivial baseline 0.9221  macro-recall 0.6463  margin -1.2pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260811_172000__awid_a3cad_a3cad_nohgso_seed4
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---
