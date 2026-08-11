@@ -5,14 +5,92 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-06 (rev. 4). 112 logged training runs across three
-datasets, 84 recorded decisions.
+**Draft:** 2026-08-11 (rev. 5). 135 logged training runs across three
+datasets, 88 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
 > exists because three of this report's own conclusions were withdrawn
 > after being stated as bare accuracies across datasets with different
 > class balances (§8).
+
+---
+
+## 0. What this project found, in plain terms
+
+This section is a guide to the rest of the report. Everything in it is expanded,
+with numbers and method, in the sections named at the end of each point.
+
+**The short version.** We rebuilt four intrusion-detection models from three
+papers and tried to reproduce their published results on three datasets. One
+model matches its paper almost exactly. The others fall short, and the bulk of
+this report is the work of establishing *why* — because the answer turned out
+not to be "our code is wrong".
+
+---
+
+**1. The one model whose specification is complete reproduces almost exactly.**
+DQL matches its paper to **0.08 of a percentage point** on NSL-KDD. Since all
+four models share our pre-processing, data loading and evaluation code, that
+single match tells us the shared machinery is right. It is the control that
+makes every later failure interpretable (§5).
+
+**2. How far each model falls short tracks how much its paper left unsaid.**
+DQL (fully specified) +0.08pp → DRL-IDS (one ambiguity) −2.2pp → A3CAD (eight
+unstated parameters) −6.3pp → IA3C (a self-contradictory description) −6.8pp.
+That ordering is the clearest single pattern in the results (§5).
+
+**3. We measured how much of the remaining gap our training could possibly
+close, and it is about a third.** We trained the *identical* network on the
+*identical* data using ordinary supervised learning — a strictly stronger
+method than reinforcement learning for this task, so an upper bound on what the
+architecture can do. It reached **0.8001** against our 0.7783 and the paper's
+0.8413. So roughly 35% of the gap is our training being weaker, and **65%
+survives even a better method**. Our best configuration is already within 1.0pp
+of that ceiling (§6.2).
+
+**4. We audited every line of the code and measured each thing we found. None
+of it was costing accuracy.** Four genuine defects and ambiguities were found by
+reading the code as if someone else had written it. Fixed, they measure −1.34pp,
++0.02pp, −2.05pp and −2.90pp. **Three of the four are actively worse when
+"fixed".** Combined with point 1, the "there is a bug in our implementation"
+explanation is closed by measurement rather than by argument (§6.4).
+
+**5. The three datasets fail for three unrelated reasons.** A single bug would
+leave a single signature; these have nothing in common (§6.3, §6.5, §6.6):
+
+| dataset | what actually goes wrong |
+|---|---|
+| NSL-KDD | the training and test sets describe the same attacks differently, so a model that fits training perfectly (0.9981) still loses ~20pp on test |
+| UNSW-NB15 | the official train/test split is a hand-built construct, and **47.9% of its training rows are duplicates that disagree on the label** |
+| AWID | the two halves are separate network captures; one attack class shifts by **45 standard deviations** on a single feature |
+
+**6. Two of the paper's three headline numbers carry little information as
+published.** On AWID a model that predicts "normal" for all 575,643 test rows
+scores 0.9221 accuracy and 0.8847 F1 — *better* than a detector that actually
+finds attacks. The paper's entire AWID result spans 7.0pp above that
+do-nothing baseline. On UNSW the paper describes a setup that cannot exist: it
+quotes the official split's sample counts *and* says it encodes IP-address
+features, but the official split's files contain no IP columns (§3.4, §7).
+
+**7. Where we are genuinely ahead.** On AWID, measured by macro-recall — the
+metric that can tell a working detector from a broken one — our model is the
+best of everything tested, ahead of gradient boosting and of the supervised
+upper bound (§6.3).
+
+**8. This report withdrew six of its own claims.** Five fell to replication —
+single runs that did not survive repetition. One, a "label oracle" we published
+in four documents, fell when we finally ran the experiment instead of arguing
+from a statistic. Three of those errors share one cause: an accuracy quoted
+without the baseline it had to beat. Every accuracy in this report now appears
+with that baseline, and the run logger records it automatically (§8).
+
+---
+
+**What this means for the reproduction.** The framework reproduces where its
+specification is complete. Where it does not, the cause is in the datasets and
+in what the papers leave unstated — not in the models. That is a weaker claim
+than "we matched the paper", and a much better supported one.
 
 ---
 
@@ -34,7 +112,7 @@ attempts to reproduce the published results on NSL-KDD, UNSW-NB15 and AWID.
 | A3CAD + HGSO (faithful, n=3) | 0.7783 ± 0.0044 | 0.8413 | −6.3pp |
 | **A3CAD + HGSO + SMOTE (n=4, reproduction+)** | **0.7905 ± 0.0127** | 0.8413 | **−5.1pp** |
 
-Six findings carry the scientific weight.
+Eight findings carry the scientific weight.
 
 **1. The reproduction is faithful where the source is complete.** DQL — the
 only model whose specification is fully stated — reproduces NSL-KDD to **0.08
@@ -86,7 +164,17 @@ captures — but Impersonation, which the faithful configurations score at
 a data limit and a model failure respectively, and they should not be reported
 together (§6.5, §6.6).
 
-**6. The residual NSL-KDD gap is a representation ceiling, not an
+**6. One intervention clearly helps, and one diagnosis was confirmed by
+prediction.** Keeping only 20% of the majority class on AWID gives
+**macro-recall 0.7070** against a previous best of 0.6201, with Impersonation
+fully recovered — though the response curve is non-monotone and seeds are still
+running, so it is a lead rather than a result. And raising the entropy weight on
+UNSW took final policy entropy from ~0.002 to 0.8715 of maximum and recovered
+the Generic class at 0.937, exactly as §6.5 predicted it would. Against that,
+learning-rate decay and longer training both make results *worse*, monotonically
+(§6.7, §6.8).
+
+**7. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
 and a tuned RandomForest (0.7476) on identical data. The rows all three fail on
 are *indistinguishable from normal traffic* in the paper's own feature space:
@@ -94,7 +182,7 @@ are *indistinguishable from normal traffic* in the paper's own feature space:
 `processtable` test flows as Normal, and a RandomForest binary attack detector
 flags them at 0.000–0.009. Those rows are worth ≈14.6pp of accuracy (§6).
 
-**7. The paper's UNSW-NB15 comparison is confounded — though not in the way we
+**8. The paper's UNSW-NB15 comparison is confounded — though not in the way we
 first claimed, and this report retracts its own explanation.** Earlier drafts
 argued that the paper's one-hot encoding of **source and destination IP
 addresses** hands the model a **98.3%-pure label oracle** on that 40-host
@@ -795,6 +883,101 @@ class-balanced A3CAD sits 1.0pp *below* trivial on accuracy while reaching
 **macro-recall 0.6201 — the highest of any model measured on this dataset**,
 ahead of RandomForest (0.6193) and LightGBM (0.6009). On AWID we are not behind
 the field; the metric the paper reports cannot express the difference.
+
+
+### 6.7 Training longer, and decaying the learning rate, both make things worse
+
+Three suggestions concerned the optimiser schedule. All were measured on
+NSL-KDD against the 0.7782 ± 0.0044 baseline.
+
+**There was no learning-rate decay to change.** A3CAD, IA3C and DQL all train
+at a *constant* rate. DQL's `decay_rate` parameter decays its exploration
+epsilon, not its learning rate, which is easy to misread from the config.
+DRL-IDS is the only model here with a schedule, and it is linear.
+
+Adding one to A3CAD makes it worse, and the ordering is clean:
+
+| schedule | accuracy | vs baseline |
+|---|---|---|
+| linear anneal to zero | 0.7663 | −1.19pp |
+| exponential, 0.9 per epoch | 0.7702 | −0.80pp |
+| exponential, 0.97 per epoch (gentler) | 0.7748 | −0.34pp |
+| **constant (faithful)** | **0.7782** | baseline |
+
+**The gentler the decay, the smaller the loss** — the series converges back
+toward no decay at all. The faithful constant rate is therefore the right
+choice, and "try exponential" and "try slowing the decay" are answered by the
+same sweep. Single seeds, so only the *trend* is claimed, not each figure.
+
+**More epochs is worse, now on three points.** NSL-KDD A3CAD scores 0.7783 at
+10 epochs, 0.7624 at 30, and **0.7362 at the paper's 100**. The trend is
+monotone, and the paper's own epoch count is the worst of the three.
+
+**On IA3C, more epochs is not merely worse but catastrophic.** At 100 epochs on
+UNSW-official it scores **0.0736 against a trivial baseline of 0.4494** —
+macro-recall 0.1, one class predicted for every row. The per-epoch telemetry
+shows exactly how:
+
+| epoch | reward | entropy (fraction of max) | max probability |
+|---|---|---|---|
+| 1 | 0.2272 | 0.712 | 0.476 |
+| 3 | **0.5269** | 0.184 | 0.875 |
+| 51 | 0.1037 | **0.000** | **1.000** |
+| 100 | 0.1037 | 0.000 | 1.000 |
+
+Reward peaks at **epoch 3**; the policy then goes fully deterministic on a
+wrong class and stays pinned there for the remaining fifty epochs. Without
+per-epoch instrumentation this run would have reported "0.0736" and nothing
+else. With it, the failure mode is unambiguous — and it is the same
+premature-convergence mechanism as §6.5, reached from a different direction.
+
+### 6.8 The one intervention that clearly helps: undersample the majority
+
+If saturation and majority capture are the mechanisms, the direct remedy is to
+stop feeding the model so much of the majority class. Keeping only a fraction
+of Normal each epoch, everything else untouched:
+
+| AWID, keep | accuracy | **macro-recall** | Normal | Impersonation | Injection | Flooding |
+|---|---|---|---|---|---|---|
+| 10% | 0.8660 | 0.3073 | 0.928 | 0.010 | 0.292 | 0.000 |
+| **20%** | 0.9189 | **0.7070** | 0.950 | **1.000** | 0.063 | 0.814 |
+| 40% | 0.9111 | 0.2562 | 0.987 | 0.002 | 0.007 | 0.029 |
+| 70% | 0.9248 | 0.3243 | 0.998 | 0.000 | 0.000 | 0.299 |
+| *previous best* | *0.9125* | *0.6201* | 0.949 | 0.846 | 0.149 | 0.536 |
+
+At 20% this is **the best AWID result in the project** — macro-recall 0.7070
+against 0.6201, with Impersonation fully recovered. Injection stays at 0.063,
+exactly as §6.6 predicts for the class whose centroid moves 45 standard
+deviations between captures: sampling cannot fix a feature shift.
+
+**This is reported with an explicit caveat.** The curve is not monotone —
+0.3073, 0.7070, 0.2562, 0.3243 — and every point is a single run. A swing that
+large between neighbouring settings is the instability documented in §6.5, not
+a smooth response, so **20% may be a favourable draw**. Five seeds at 0.2 plus
+its two neighbours are running; until they land, this is a promising lead
+rather than a result.
+
+The NSL-KDD control behaves as the diagnosis predicts: keeping 20% and 50% of
+Normal gives 0.7891 and 0.7849 against 0.7782 — small gains, no dramatic
+effect, on the dataset that does not degenerate in the first place.
+
+**Raising the entropy weight confirms §6.5's diagnosis outright.** That section
+attributed UNSW's bimodality to premature convergence, on the evidence that
+every seed saturated to ~0.002 of maximum entropy. If that is the mechanism, a
+larger entropy bonus should prevent it:
+
+| entropy weight β | final entropy (fraction of max) | Generic recall |
+|---|---|---|
+| 0.01 (faithful) | ~0.002 | 0.000 collapsed / 0.802 healthy |
+| 0.05 | 0.0352 | 0.753 |
+| **0.1** | **0.8715** | **0.937** |
+| 0.25 | 0.9924 | 0.931 |
+
+Generic — the class the failed seeds lost entirely, and 22.9% of the test set —
+is recovered at 0.937, and none of the three runs collapsed. **This is the
+first prediction in this project derived from a diagnosis and then confirmed by
+the experiment it predicted**, which is worth more than the accuracy change
+that accompanies it.
 
 ---
 

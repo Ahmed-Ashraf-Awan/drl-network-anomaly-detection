@@ -1,0 +1,31 @@
+# Phase K5 -- turn two promising n=1 results into reportable ones (est. ~8 h)
+# Replaces batch_k4 (AWID at 100 epochs, ~62-100 h), stopped after K3 showed
+# IA3C DIVERGES at 100 epochs on UNSW: 0.0736 against a 0.4494 trivial
+# baseline, entropy pinned at 0.000 from epoch ~50. Spending 34 h to watch the
+# same model do the same thing on AWID is not a good use of the machine, and
+# "more epochs is worse" now has three NSL-KDD points (0.7783 / 0.7624 / 0.7362).
+
+# ---- K5a: seeds for the best AWID result in the project -------------------
+# normal_frac 0.2 gave macro-recall 0.7070 (previous best 0.6201) with
+# Impersonation 1.000 and Flooding 0.814. But the curve is non-monotonic --
+# 0.3073 / 0.7070 / 0.2562 / 0.3243 at 10/20/40/70% -- so 20% may be a lucky
+# draw. Five seeds decide that. Judge on MACRO-RECALL: AWID accuracy is
+# invalid (trivial 0.9221 beats a working detector).
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 2 --n_workers 12 --notes "K5a: seed 2 of 5 at normal_frac 0.2, the best AWID macro-recall so far (0.7070 at n=1, vs 0.6201 previous best). Non-monotonic curve means this needs seeds before it is reportable"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 3 --n_workers 12 --notes "K5a: seed 3 of 5 at normal_frac 0.2"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 4 --n_workers 12 --notes "K5a: seed 4 of 5 at normal_frac 0.2"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 5 --n_workers 12 --notes "K5a: seed 5 of 5 at normal_frac 0.2"
+
+# Two neighbours, to tell a genuine optimum from a spike in a noisy curve.
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.15 --seed 1 --n_workers 12 --notes "K5a: normal_frac 0.15 -- is 0.2 a real optimum or a spike? 0.1 gave macro 0.3073 and 0.4 gave 0.2562"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.25 --seed 1 --n_workers 12 --notes "K5a: normal_frac 0.25, the other neighbour of 0.2"
+
+# ---- K5b: seeds for the confirmed entropy finding on UNSW -----------------
+# beta=0.1 took final policy entropy from ~0.002 to 0.8715 of maximum and
+# Generic recall to 0.937, with no collapse in three runs. The baseline
+# collapsed on 2 of 5 seeds, so the success criterion is FEWER THAN 2 OF 5
+# seeds losing Generic -- which needs 5 seeds, not a better mean.
+PY a3cad.py --dataset unsw_official --beta 0.1 --seed 2 --n_workers 12 --notes "K5b: seed 2 of 5 at beta=0.1. Criterion is how many seeds lose the Generic class (baseline lost 2 of 5), not the mean"
+PY a3cad.py --dataset unsw_official --beta 0.1 --seed 3 --n_workers 12 --notes "K5b: seed 3 of 5 at beta=0.1"
+PY a3cad.py --dataset unsw_official --beta 0.1 --seed 4 --n_workers 12 --notes "K5b: seed 4 of 5 at beta=0.1"
+PY a3cad.py --dataset unsw_official --beta 0.1 --seed 5 --n_workers 12 --notes "K5b: seed 5 of 5 at beta=0.1"
