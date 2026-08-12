@@ -1,35 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 2 --n_workers 12 --notes "K5a: seed 2 of 5 at normal_frac 0.2, the best AWID macro-recall so far (0.7070 at n=1, vs 0.6201 previous best). Non-monotonic curve means this needs seeds before it is reportable"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset nslkdd --notes "L: DQL NSL-KDD, faithful, first run with per-episode telemetry (reward, epsilon, Q scale/spread, TD error)"
 
 
 ============================================================
-  A3CAD -- AWID  [preprocessed features (no HGSO)]
+  DQL -- NSLKDD
 ============================================================
-  Loaded: train=(1795575, 49), test=(575643, 49)
-  Input dim: 49 (preprocessed features (no HGSO))
-  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
-  Epoch  1/10 | loss=0.0114 | R=0.969 | H=0.904 (65.2% of max) | maxp=0.644 | |adv|=0.063 | V=0.97+/-0.05
-  Epoch  2/10 | loss=-0.0050 | R=0.982 | H=0.615 (44.4% of max) | maxp=0.770 | |adv|=0.043 | V=0.98+/-0.04
-  Epoch  3/10 | loss=-0.0275 | R=0.987 | H=0.087 ( 6.3% of max) | maxp=0.970 | |adv|=0.040 | V=0.99+/-0.03
-  Epoch  4/10 | loss=-0.0273 | R=0.980 | H=0.092 ( 6.6% of max) | maxp=0.967 | |adv|=0.044 | V=0.98+/-0.04
-  Epoch  5/10 | loss=-0.0362 | R=0.988 | H=0.075 ( 5.4% of max) | maxp=0.973 | |adv|=0.033 | V=0.99+/-0.03
-  Epoch  6/10 | loss=-0.0361 | R=0.987 | H=0.055 ( 4.0% of max) | maxp=0.981 | |adv|=0.033 | V=0.99+/-0.03
-  Epoch  7/10 | loss=-0.0297 | R=0.989 | H=0.026 ( 1.9% of max) | maxp=0.991 | |adv|=0.031 | V=0.99+/-0.03
-  Epoch  8/10 | loss=-0.0279 | R=0.992 | H=0.015 ( 1.1% of max) | maxp=0.995 | |adv|=0.029 | V=0.99+/-0.02
-  Epoch  9/10 | loss=-0.0265 | R=0.991 | H=0.010 ( 0.7% of max) | maxp=0.997 | |adv|=0.029 | V=0.99+/-0.03
-  Epoch 10/10 | loss=-0.0225 | R=0.989 | H=0.006 ( 0.4% of max) | maxp=0.998 | |adv|=0.031 | V=0.99+/-0.03
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed2\a3cad_model.pt
+  Loaded: train=(125973, 122), test=(22544, 122)
+  Input dim (preprocessed): 122
+  Training DQL | input_dim=122 | n_classes=5
+  episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
+  Epoch  1/200 | loss=0.0141 | R=0.451 | maxp=0.341 | eps=0.635 | Q=0.191
+  Epoch 20/200 | loss=0.0009 | R=0.920 | maxp=0.400 | eps=0.052 | Q=0.201
+  Epoch 40/200 | loss=0.0007 | R=0.958 | maxp=0.400 | eps=0.029 | Q=0.200
+  Epoch 60/200 | loss=0.0006 | R=0.983 | maxp=0.400 | eps=0.020 | Q=0.199
+  Epoch 80/200 | loss=0.0005 | R=0.983 | maxp=0.400 | eps=0.013 | Q=0.199
+  Epoch 100/200 | loss=0.0005 | R=0.983 | maxp=0.401 | eps=0.010 | Q=0.199
+  Epoch 120/200 | loss=0.0005 | R=0.975 | maxp=0.400 | eps=0.009 | Q=0.199
+  Epoch 140/200 | loss=0.0004 | R=0.975 | maxp=0.400 | eps=0.007 | Q=0.199
+  Epoch 160/200 | loss=0.0003 | R=0.990 | maxp=0.398 | eps=0.007 | Q=0.211
+  Epoch 180/200 | loss=0.0004 | R=0.991 | maxp=0.402 | eps=0.006 | Q=0.201
+  Epoch 200/200 | loss=0.0003 | R=0.983 | maxp=0.402 | eps=0.005 | Q=0.202
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_dql\dql_model.pt
   Evaluating on test set...
 
-  Results on AWID test set:
-    Accuracy  : 0.9586
-    Precision : 0.9341
-    Recall    : 0.9586
-    F1-Score  : 0.9416
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed2\a3cad_result.pkl
-  [run_logger] trivial baseline 0.9221  macro-recall 0.6346  margin +3.7pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260811_143506__awid_a3cad_a3cad_nohgso_seed2
+  Results on NSLKDD test set:
+    Accuracy  : 0.7796
+    Precision : 0.7051
+    Recall    : 0.7796
+    F1-Score  : 0.7293
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_dql\dql_result.pkl
+  [run_logger] trivial baseline 0.4308  macro-recall 0.5144  margin +34.9pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_dql\20260812_134442__nslkdd_dql
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

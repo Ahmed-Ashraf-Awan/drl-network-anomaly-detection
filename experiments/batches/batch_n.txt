@@ -1,0 +1,27 @@
+# Phase N -- characterise the DQL control's variance (est. ~2.5 h)
+#
+# Phase L re-ran DQL on UNSW-official at the identical faithful configuration
+# and got 0.5322 against the 0.7313 recorded on 2026-07-29 -- a 19.9pp swing.
+# DQL had NO seeding of any kind until today, so every DQL figure in this
+# project is a single unseeded draw.
+#
+# This matters more than a typical variance check, because DQL is the CONTROL.
+# The report's UNSW argument runs "our fully-specified control also falls
+# 9.8pp short, so the cause is data-side" -- and that -9.8pp is an n=1 number
+# on a quantity that apparently moves by 20pp.
+#
+# Five seeds on UNSW-official, plus three on NSL-KDD to check whether the
+# instability is dataset-specific (as it is for A3CAD, Decision 79) or general.
+
+PY dql.py --dataset unsw_official --seed 1 --notes "N: DQL UNSW-official seed 1 of 5. DQL was unseeded until today; two runs of this config gave 0.7313 and 0.5322. The control's -9.8pp vs the paper is an n=1 number and needs this"
+PY dql.py --dataset unsw_official --seed 2 --notes "N: DQL UNSW-official seed 2 of 5"
+PY dql.py --dataset unsw_official --seed 3 --notes "N: DQL UNSW-official seed 3 of 5"
+PY dql.py --dataset unsw_official --seed 4 --notes "N: DQL UNSW-official seed 4 of 5"
+PY dql.py --dataset unsw_official --seed 5 --notes "N: DQL UNSW-official seed 5 of 5"
+
+# NSL-KDD control: this is where DQL reproduces to +0.08pp, the single most
+# load-bearing number in the report. If it also swings, that claim needs the
+# same treatment.
+PY dql.py --dataset nslkdd --seed 1 --notes "N: DQL NSL-KDD seed 1 of 3. The +0.08pp reproduction is THE control result; it has never been replicated either"
+PY dql.py --dataset nslkdd --seed 2 --notes "N: DQL NSL-KDD seed 2 of 3"
+PY dql.py --dataset nslkdd --seed 3 --notes "N: DQL NSL-KDD seed 3 of 3"

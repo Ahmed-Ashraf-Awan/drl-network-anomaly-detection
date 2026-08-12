@@ -43,6 +43,7 @@ N_ITERATIONS = 100
 BATCH_SIZE   = 500
 EPSILON      = 0.9
 DECAY_RATE   = 0.99
+SEED         = None   # unseeded reproduces the historical behaviour
 GAMMA        = 0.001
 LR           = 1e-3        # not stated; Adam default
 
@@ -82,7 +83,16 @@ class DQL:
     def __init__(self, input_dim, n_classes,
                  n_episodes=N_EPISODES, n_iterations=N_ITERATIONS,
                  batch_size=BATCH_SIZE, epsilon=EPSILON,
-                 decay_rate=DECAY_RATE, gamma=GAMMA, lr=LR):
+                 decay_rate=DECAY_RATE, gamma=GAMMA, lr=LR, seed=None):
+        # DQL was UNSEEDED for this project's entire history, which is how a
+        # 19.9pp swing on UNSW-official (0.7313 -> 0.5322) on the identical
+        # configuration went unnoticed -- on the model used as the reproduction
+        # CONTROL. Two unseeded sources: network initialisation and the
+        # epsilon-greedy action draw. Seed BEFORE QNetwork is constructed.
+        self.seed = seed
+        if seed is not None:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
         self.input_dim    = input_dim
         self.n_classes    = n_classes
         self.n_episodes   = n_episodes
@@ -311,7 +321,7 @@ def run_dataset(name, load_existing=False, notes=""):
         model = DQL(input_dim=input_dim, n_classes=n_classes,
                     n_episodes=N_EPISODES, n_iterations=N_ITERATIONS,
                     batch_size=BATCH_SIZE, epsilon=EPSILON,
-                    decay_rate=DECAY_RATE, gamma=GAMMA, lr=LR)
+                    decay_rate=DECAY_RATE, gamma=GAMMA, lr=LR, seed=SEED)
         model.fit(train_env)
         model.save(model_path)
 
@@ -332,7 +342,7 @@ def run_dataset(name, load_existing=False, notes=""):
         "input_dim": input_dim, "n_classes": n_classes,
         "n_episodes": N_EPISODES, "n_iterations": N_ITERATIONS,
         "batch_size": BATCH_SIZE, "epsilon": EPSILON,
-        "decay_rate": DECAY_RATE, "gamma": GAMMA, "lr": LR,
+        "decay_rate": DECAY_RATE, "gamma": GAMMA, "lr": LR, "seed": SEED,
     }
     run_logger.log_run(dataset=name, model="dql", config=run_config,
                        results=results, notes=notes, model_src_path=model_path,
@@ -343,6 +353,7 @@ def run_dataset(name, load_existing=False, notes=""):
 
 def main():
     global N_EPISODES, N_ITERATIONS, BATCH_SIZE, EPSILON, DECAY_RATE, GAMMA, LR
+    global SEED
     parser = argparse.ArgumentParser(
         description="DQL baseline for network intrusion detection (Alavizadeh 2022)")
     parser.add_argument("--dataset",      default="nslkdd", help="nslkdd, unsw, awid, unsw_official, unsw_raw_ip, unsw_raw_ip_noip, or all")
@@ -354,10 +365,16 @@ def main():
     parser.add_argument("--decay_rate",   type=float, default=DECAY_RATE)
     parser.add_argument("--gamma",        type=float, default=GAMMA)
     parser.add_argument("--lr",           type=float, default=LR)
+    parser.add_argument("--seed",         type=int,   default=SEED,
+                        help="Seeds network init and the epsilon-greedy draw. "
+                             "DQL was UNSEEDED until 2026-08-12; on "
+                             "UNSW-official the identical configuration varied "
+                             "by 19.9pp between two runs.")
     parser.add_argument("--notes",        type=str,   default="",
                         help="Free-text note on what's different about this run, "
                              "saved with the run in results_log.csv")
     args = parser.parse_args()
+    SEED = args.seed
 
     N_EPISODES, N_ITERATIONS = args.n_episodes, args.n_iterations
     BATCH_SIZE               = args.batch_size

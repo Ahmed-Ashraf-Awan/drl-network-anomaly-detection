@@ -1,35 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 4 --n_workers 12 --notes "K5a: seed 4 of 5 at normal_frac 0.2"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset awid --notes "L: DQL AWID, faithful, telemetry coverage. Expect collapse -- watch reward pin at the 0.9096 majority share"
 
 
 ============================================================
-  A3CAD -- AWID  [preprocessed features (no HGSO)]
+  DQL -- AWID
 ============================================================
   Loaded: train=(1795575, 49), test=(575643, 49)
-  Input dim: 49 (preprocessed features (no HGSO))
-  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
-  Epoch  1/10 | loss=0.0150 | R=0.971 | H=0.968 (69.8% of max) | maxp=0.608 | |adv|=0.059 | V=0.97+/-0.05
-  Epoch  2/10 | loss=-0.0075 | R=0.987 | H=0.614 (44.3% of max) | maxp=0.771 | |adv|=0.036 | V=0.99+/-0.03
-  Epoch  3/10 | loss=-0.0169 | R=0.989 | H=0.076 ( 5.5% of max) | maxp=0.975 | |adv|=0.037 | V=0.99+/-0.03
-  Epoch  4/10 | loss=-0.0245 | R=0.991 | H=0.014 ( 1.0% of max) | maxp=0.995 | |adv|=0.032 | V=0.99+/-0.03
-  Epoch  5/10 | loss=-0.0284 | R=0.939 | H=0.008 ( 0.6% of max) | maxp=0.997 | |adv|=0.048 | V=0.94+/-0.11
-  Epoch  6/10 | loss=0.0211 | R=0.944 | H=0.005 ( 0.4% of max) | maxp=0.998 | |adv|=0.081 | V=0.95+/-0.09
-  Epoch  7/10 | loss=0.0740 | R=0.864 | H=0.004 ( 0.3% of max) | maxp=0.998 | |adv|=0.158 | V=0.87+/-0.19
-  Epoch  8/10 | loss=0.0777 | R=0.866 | H=0.003 ( 0.2% of max) | maxp=0.999 | |adv|=0.155 | V=0.87+/-0.19
-  Epoch  9/10 | loss=0.0765 | R=0.875 | H=0.003 ( 0.2% of max) | maxp=0.999 | |adv|=0.152 | V=0.88+/-0.18
-  Epoch 10/10 | loss=0.0764 | R=0.880 | H=0.002 ( 0.2% of max) | maxp=0.999 | |adv|=0.149 | V=0.88+/-0.18
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed4\a3cad_model.pt
+  Input dim (preprocessed): 49
+  Training DQL | input_dim=49 | n_classes=4
+  episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
+  Epoch  1/200 | loss=0.0211 | R=0.453 | maxp=0.419 | eps=0.641 | Q=0.209
+  Epoch 20/200 | loss=0.0013 | R=0.956 | maxp=0.469 | eps=0.053 | Q=0.261
+  Epoch 40/200 | loss=0.0007 | R=0.973 | maxp=0.470 | eps=0.025 | Q=0.260
+  Epoch 60/200 | loss=0.0005 | R=0.981 | maxp=0.471 | eps=0.016 | Q=0.259
+  Epoch 80/200 | loss=0.0005 | R=0.988 | maxp=0.471 | eps=0.011 | Q=0.258
+  Epoch 100/200 | loss=0.0004 | R=0.989 | maxp=0.471 | eps=0.010 | Q=0.258
+  Epoch 120/200 | loss=0.0004 | R=0.981 | maxp=0.472 | eps=0.008 | Q=0.257
+  Epoch 140/200 | loss=0.0004 | R=0.998 | maxp=0.472 | eps=0.007 | Q=0.259
+  Epoch 160/200 | loss=0.0004 | R=0.990 | maxp=0.470 | eps=0.006 | Q=0.263
+  Epoch 180/200 | loss=0.0003 | R=0.983 | maxp=0.471 | eps=0.006 | Q=0.261
+  Epoch 200/200 | loss=0.0003 | R=0.998 | maxp=0.472 | eps=0.005 | Q=0.257
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_dql\dql_model.pt
   Evaluating on test set...
 
   Results on AWID test set:
-    Accuracy  : 0.9099
-    Precision : 0.9524
-    Recall    : 0.9099
-    F1-Score  : 0.9167
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed4\a3cad_result.pkl
-  [run_logger] trivial baseline 0.9221  macro-recall 0.6463  margin -1.2pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260811_172000__awid_a3cad_a3cad_nohgso_seed4
+    Accuracy  : 0.9211
+    Precision : 0.8894
+    Recall    : 0.9211
+    F1-Score  : 0.8900
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_dql\dql_result.pkl
+  [run_logger] trivial baseline 0.9221  macro-recall 0.3231  margin -0.1pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_dql\20260812_141414__awid_dql
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

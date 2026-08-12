@@ -1,35 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --seed 3 --n_workers 12 --notes "K5a: seed 3 of 5 at normal_frac 0.2"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset unsw_official --notes "L: DQL UNSW-official, faithful, telemetry coverage"
 
 
 ============================================================
-  A3CAD -- AWID  [preprocessed features (no HGSO)]
+  DQL -- UNSW_OFFICIAL
 ============================================================
-  Loaded: train=(1795575, 49), test=(575643, 49)
-  Input dim: 49 (preprocessed features (no HGSO))
-  Training A3CAD | input_dim=49 | n_classes=4 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
-  majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
-  Epoch  1/10 | loss=0.0118 | R=0.969 | H=0.952 (68.7% of max) | maxp=0.622 | |adv|=0.058 | V=0.97+/-0.05
-  Epoch  2/10 | loss=-0.0133 | R=0.987 | H=0.332 (24.0% of max) | maxp=0.877 | |adv|=0.039 | V=0.99+/-0.03
-  Epoch  3/10 | loss=-0.0152 | R=0.986 | H=0.028 ( 2.0% of max) | maxp=0.991 | |adv|=0.038 | V=0.99+/-0.04
-  Epoch  4/10 | loss=-0.0172 | R=0.984 | H=0.010 ( 0.7% of max) | maxp=0.997 | |adv|=0.041 | V=0.99+/-0.04
-  Epoch  5/10 | loss=-0.0277 | R=0.867 | H=0.010 ( 0.7% of max) | maxp=0.996 | |adv|=0.060 | V=0.87+/-0.23
-  Epoch  6/10 | loss=-0.0303 | R=0.853 | H=0.013 ( 0.9% of max) | maxp=0.995 | |adv|=0.054 | V=0.85+/-0.26
-  Epoch  7/10 | loss=-0.0404 | R=0.858 | H=0.013 ( 1.0% of max) | maxp=0.995 | |adv|=0.048 | V=0.86+/-0.25
-  Epoch  8/10 | loss=-0.0660 | R=0.855 | H=0.015 ( 1.1% of max) | maxp=0.994 | |adv|=0.050 | V=0.86+/-0.25
-  Epoch  9/10 | loss=-0.0690 | R=0.856 | H=0.015 ( 1.1% of max) | maxp=0.994 | |adv|=0.050 | V=0.86+/-0.25
-  Epoch 10/10 | loss=-0.0976 | R=0.854 | H=0.017 ( 1.3% of max) | maxp=0.993 | |adv|=0.054 | V=0.86+/-0.25
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed3\a3cad_model.pt
+  Loaded: train=(175341, 196), test=(82332, 196)
+  Input dim (preprocessed): 196
+  Training DQL | input_dim=196 | n_classes=10
+  episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
+  Epoch  1/200 | loss=0.0107 | R=0.230 | maxp=0.135 | eps=0.651 | Q=0.078
+  Epoch 20/200 | loss=0.0107 | R=0.535 | maxp=0.165 | eps=0.048 | Q=0.079
+  Epoch 40/200 | loss=0.0104 | R=0.560 | maxp=0.168 | eps=0.025 | Q=0.073
+  Epoch 60/200 | loss=0.0101 | R=0.566 | maxp=0.169 | eps=0.015 | Q=0.074
+  Epoch 80/200 | loss=0.0099 | R=0.574 | maxp=0.170 | eps=0.011 | Q=0.072
+  Epoch 100/200 | loss=0.0098 | R=0.574 | maxp=0.169 | eps=0.009 | Q=0.073
+  Epoch 120/200 | loss=0.0098 | R=0.577 | maxp=0.169 | eps=0.008 | Q=0.077
+  Epoch 140/200 | loss=0.0096 | R=0.578 | maxp=0.169 | eps=0.007 | Q=0.077
+  Epoch 160/200 | loss=0.0097 | R=0.584 | maxp=0.170 | eps=0.006 | Q=0.076
+  Epoch 180/200 | loss=0.0096 | R=0.579 | maxp=0.169 | eps=0.005 | Q=0.076
+  Epoch 200/200 | loss=0.0096 | R=0.582 | maxp=0.169 | eps=0.005 | Q=0.075
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_model.pt
   Evaluating on test set...
 
-  Results on AWID test set:
-    Accuracy  : 0.9279
-    Precision : 0.8685
-    Recall    : 0.9279
-    F1-Score  : 0.8960
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed3\a3cad_result.pkl
-  [run_logger] trivial baseline 0.9221  macro-recall 0.3661  margin +0.6pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260811_155746__awid_a3cad_a3cad_nohgso_seed3
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.5322
+    Precision : 0.4054
+    Recall    : 0.5322
+    F1-Score  : 0.4494
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.2954  margin +8.3pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_dql\20260812_135734__unsw_official_dql
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---
