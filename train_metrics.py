@@ -42,8 +42,19 @@ the memory cost is constant and the lock is held for a few float adds.
 """
 import threading
 
+# Shared across models. Not every model reports every field -- DQL has no
+# policy entropy and PPO has no TD advantage in the A3C sense -- so absent
+# fields must come out as NaN rather than 0.0, which is why the accumulator
+# counts per field instead of using one global denominator. A zero would be
+# indistinguishable from "the entropy really was zero", which is exactly the
+# collapse signature we are trying to detect.
 FIELDS = ("reward", "entropy", "entropy_frac", "max_prob", "actor_loss",
-          "critic_loss", "adv_abs", "value_mean", "value_sd", "grad_norm")
+          "critic_loss", "adv_abs", "value_mean", "value_sd", "grad_norm",
+          # DQL (value-based): exploration rate and Q-value scale
+          "epsilon", "q_mean", "q_sd", "td_error",
+          # PPO / DRL-IDS: how often the ratio is clipped, and KL from the
+          # pre-update policy -- the two standard health checks for PPO
+          "clip_frac", "approx_kl")
 
 
 class EpochMetrics:
@@ -56,6 +67,7 @@ class EpochMetrics:
     def reset(self):
         with self._lock:
             self._sums = {k: 0.0 for k in FIELDS}
+            self._counts = {k: 0 for k in FIELDS}
             self._n = 0
 
     def add(self, n_steps=1, **values):
@@ -65,13 +77,16 @@ class EpochMetrics:
             for k, v in values.items():
                 if k in self._sums and v is not None:
                     self._sums[k] += float(v) * n_steps
+                    self._counts[k] += n_steps
             self._n += n_steps
 
     def summary(self):
         with self._lock:
             if self._n == 0:
                 return {k: float("nan") for k in FIELDS} | {"n_steps": 0}
-            out = {k: self._sums[k] / self._n for k in FIELDS}
+            out = {k: (self._sums[k] / self._counts[k]
+                       if self._counts[k] else float("nan"))
+                   for k in FIELDS}
             out["n_steps"] = self._n
             return out
 
@@ -103,15 +118,30 @@ def worker_metrics(policy, adv, value, reward_t, actor_loss, critic_loss,
         )
 
 
+def _fmt(v, spec=".3f"):
+    return "  n/a" if v != v else format(v, spec)      # v != v is NaN
+
+
 def format_line(epoch, n_epochs, avg_loss, m):
     """One compact console line. Entropy is shown as a fraction of its maximum
     because that is the number that reveals saturation at a glance."""
-    return (f"  Epoch {epoch:2d}/{n_epochs} | loss={avg_loss:.4f} "
-            f"| R={m['reward']:.3f} "
-            f"| H={m['entropy']:.3f} ({m['entropy_frac']*100:4.1f}% of max) "
-            f"| maxp={m['max_prob']:.3f} "
-            f"| |adv|={m['adv_abs']:.3f} "
-            f"| V={m['value_mean']:.2f}+/-{m['value_sd']:.2f}")
+    ef = m.get("entropy_frac", float("nan"))
+    parts = [f"  Epoch {epoch:2d}/{n_epochs} | loss={avg_loss:.4f}",
+             f"R={_fmt(m.get('reward', float('nan')))}"]
+    if ef == ef:
+        parts.append(f"H={_fmt(m['entropy'])} ({ef*100:4.1f}% of max)")
+    if m.get("max_prob", float("nan")) == m.get("max_prob", float("nan")):
+        parts.append(f"maxp={_fmt(m['max_prob'])}")
+    for key, lbl in (("adv_abs", "|adv|"), ("epsilon", "eps"),
+                     ("q_mean", "Q"), ("clip_frac", "clip"),
+                     ("approx_kl", "KL")):
+        v = m.get(key, float("nan"))
+        if v == v:
+            parts.append(f"{lbl}={_fmt(v)}")
+    vm = m.get("value_mean", float("nan"))
+    if vm == vm:
+        parts.append(f"V={_fmt(vm, '.2f')}+/-{_fmt(m.get('value_sd', float('nan')), '.2f')}")
+    return " | ".join(parts)
 
 
 def write_history(path, history):

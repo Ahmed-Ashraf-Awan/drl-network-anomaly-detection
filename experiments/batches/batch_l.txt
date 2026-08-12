@@ -1,0 +1,19 @@
+# Phase L -- one telemetry-bearing run per (model x dataset) cell (est. ~5 h)
+#
+# A3CAD already has 32 runs with epoch_metrics.csv. DQL and DRL-IDS had none
+# until now (they are not A3C-shaped and needed separate instrumentation), and
+# IA3C has one, on UNSW only. These fill the grid so every cell can be graphed.
+#
+# Cheap models first, so the figures can be built before the long IA3C runs.
+# These are FAITHFUL configurations at the established settings -- the point is
+# telemetry coverage, not new hyperparameters, so they double as clean
+# reference runs.
+
+PY dql.py --dataset nslkdd --notes "L: DQL NSL-KDD, faithful, first run with per-episode telemetry (reward, epsilon, Q scale/spread, TD error)"
+PY dql.py --dataset unsw_official --notes "L: DQL UNSW-official, faithful, telemetry coverage"
+PY dql.py --dataset awid --notes "L: DQL AWID, faithful, telemetry coverage. Expect collapse -- watch reward pin at the 0.9096 majority share"
+PY drl_ids.py --dataset nslkdd --notes "L: DRL-IDS NSL-KDD, faithful, first run with per-update PPO telemetry (entropy, clip fraction, approx KL, lr)"
+PY drl_ids.py --dataset unsw_official --notes "L: DRL-IDS UNSW-official, faithful, telemetry coverage"
+PY drl_ids.py --dataset awid --notes "L: DRL-IDS AWID, faithful. This is the ONLY faithful config that works on AWID (4/4 classes); the telemetry should show why"
+PY ia3c.py --dataset nslkdd --n_epochs 10 --n_workers 12 --notes "L: IA3C NSL-KDD at 10 epochs for telemetry coverage. NOT comparable to the 100-epoch headline number; labelled as a telemetry run"
+PY ia3c.py --dataset awid --n_epochs 10 --n_workers 12 --notes "L: IA3C AWID at 10 epochs, telemetry coverage. Known to sit at exactly trivial 0.9221; the entropy/reward trace should show whether it saturates early"

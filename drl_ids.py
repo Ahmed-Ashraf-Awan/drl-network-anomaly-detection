@@ -42,6 +42,7 @@ from sklearn.metrics import (accuracy_score, precision_score,
 
 from ids_env import make_env, IDSEnvironment
 import run_logger
+import train_metrics
 
 # Set from --reward. "ppo" = faithful asymmetric 4-case; "unified" = +1/0.
 REWARD_MODE = "ppo"
@@ -166,6 +167,7 @@ class DRLIDS:
         self.ent_coef        = ent_coef
         self.vf_coef         = vf_coef
         self.lr_start        = lr_start
+        self.history         = []   # per-update telemetry (train_metrics)
         self.lr_end          = lr_end
         self.max_grad_norm   = max_grad_norm
         self.n_minibatches   = n_minibatches
@@ -226,6 +228,7 @@ class DRLIDS:
 
         for update in range(1, n_updates + 1):
             # Linear learning rate decay (Tharewal Table 2: 0.0021 -> 0.0)
+            metrics = train_metrics.EpochMetrics()
             frac = 1.0 - (update - 1) / n_updates
             lr   = self.lr_end + frac * (self.lr_start - self.lr_end)
             for g in self.optimizer.param_groups:
@@ -296,14 +299,40 @@ class DRLIDS:
                     total_ent_loss += ent_loss.item()
                     n_mb           += 1
 
+                    # PPO telemetry. Entropy and reward mean the same thing
+                    # here as in the A3C models; clip_frac and approx_kl are
+                    # PPO's own health checks -- a clip fraction near 1 or a
+                    # large KL means the updates are being truncated rather
+                    # than followed, which no loss curve reveals.
+                    with torch.no_grad():
+                        n_act = self.n_classes
+                        metrics.add(
+                            n_steps=len(mb),
+                            reward=float(returns_t[mb].mean()),
+                            entropy=float(ent_loss),
+                            entropy_frac=float(ent_loss) / float(np.log(n_act)),
+                            actor_loss=float(pg_loss),
+                            critic_loss=float(vf_loss),
+                            adv_abs=float(adv_mb.abs().mean()),
+                            value_mean=float(new_values.mean()),
+                            value_sd=float(new_values.std())
+                            if new_values.numel() > 1 else 0.0,
+                            clip_frac=float(((ratio - 1.0).abs()
+                                             > self.clip_eps).float().mean()),
+                            approx_kl=float((old_logp_t[mb] - new_logp).mean()),
+                            lr=lr,
+                        )
+
+            m = metrics.summary()
+            m["epoch"] = update
+            m["avg_loss"] = total_pg_loss / max(n_mb, 1)
+            m["lr"] = lr
+            self.history.append(m)
             if update % log_interval == 0 or update == 1:
-                pg  = total_pg_loss  / n_mb
-                vf  = total_vf_loss  / n_mb
-                ent = total_ent_loss / n_mb
-                ts  = update * batch_size
-                print(f"  Update {update:4d}/{n_updates} | "
-                      f"ts={ts:>9,} | lr={lr:.6f} | "
-                      f"pg={pg:.4f} vf={vf:.4f} ent={ent:.4f}")
+                ts = update * batch_size
+                print(train_metrics.format_line(update, n_updates,
+                                                m["avg_loss"], m)
+                      + f" | ts={ts:,} lr={lr:.6f}")
 
         print("  DRL-IDS training complete.")
         return self
@@ -447,7 +476,8 @@ def run_dataset(dataset_name, lgbm_k=None, load_existing=False,
     variant = f"lgbm_k{lgbm_k}" if lgbm_k else "no_lgbm"
     run_logger.log_run(dataset=dataset_name, model="drlids", config=run_config,
                        results=results, variant=variant, notes=notes,
-                       model_src_path=model_path)
+                       model_src_path=model_path,
+                       history=getattr(model, "history", None))
 
     return results
 

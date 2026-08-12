@@ -35,6 +35,7 @@ from sklearn.metrics import (accuracy_score, precision_score,
 
 from ids_env import make_env, IDSEnvironment
 import run_logger
+import train_metrics
 
 # ---- Hyperparameters (all stated in paper Table 3) -------------------------
 N_EPISODES   = 200
@@ -88,6 +89,7 @@ class DQL:
         self.batch_size   = batch_size
         self.epsilon      = epsilon
         self.decay_rate   = decay_rate
+        self.history      = []      # per-episode telemetry (train_metrics)
         self.gamma        = gamma
         self.lr           = lr
         self.device       = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -124,6 +126,7 @@ class DQL:
         eps = self.epsilon
 
         for ep in range(self.n_episodes):
+            metrics = train_metrics.EpochMetrics()
             # Reset env to reshuffle data for this episode
             env.reset()
             X_ep = env.X[env._order]
@@ -202,11 +205,31 @@ class DQL:
                 n_upd   += 1
                 pos     += self.batch_size
 
+                # Per-episode telemetry. DQL has no policy entropy -- it is
+                # value-based -- so the health signals are different: epsilon
+                # (is it still exploring), the Q-value scale and spread (a
+                # collapsed Q function is flat across actions), and the TD
+                # error actually being minimised.
+                with torch.no_grad():
+                    metrics.add(
+                        n_steps=bs_actual,
+                        reward=float(rv.mean()),
+                        epsilon=float(eps),
+                        q_mean=float(qv.mean()),
+                        q_sd=float(qv.std()) if qv.numel() > 1 else 0.0,
+                        max_prob=float(
+                            torch.softmax(qv, dim=1).max(dim=1).values.mean()),
+                        td_error=float((qt - qv).abs().mean()),
+                        critic_loss=float(loss.detach()),
+                    )
+
             avg_loss = ep_loss / max(n_upd, 1)
-            avg_rew  = ep_rew  / max(n_upd * self.batch_size, 1)
+            m = metrics.summary()
+            m["epoch"], m["avg_loss"] = ep + 1, float(avg_loss)
+            self.history.append(m)
             if (ep + 1) % 20 == 0 or ep == 0:
-                print(f"  Episode {ep+1:3d}/{self.n_episodes} | "
-                      f"loss={avg_loss:.6f} | avg_reward={avg_rew:.4f} | eps={eps:.4f}")
+                print(train_metrics.format_line(ep + 1, self.n_episodes,
+                                                avg_loss, m))
 
         return self
 
@@ -311,7 +334,8 @@ def run_dataset(name, load_existing=False, notes=""):
         "decay_rate": DECAY_RATE, "gamma": GAMMA, "lr": LR,
     }
     run_logger.log_run(dataset=name, model="dql", config=run_config,
-                       results=results, notes=notes, model_src_path=model_path)
+                       results=results, notes=notes, model_src_path=model_path,
+                       history=getattr(model, "history", None))
 
     return results
 
