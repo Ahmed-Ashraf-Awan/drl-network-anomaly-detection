@@ -7,8 +7,15 @@ needed the Word file rebuilt from memory and the two disagreed within a day.
 This makes the markdown the single source and the .docx a build artefact.
 
 Handles the subset of markdown the report actually uses: ATX headings, GFM
-tables, fenced code blocks, bullet lists, ordered lists, horizontal rules, and
-inline **bold** / *italic* / `code`. Anything else passes through as body text.
+tables, fenced code blocks, bullet lists, ordered lists, horizontal rules,
+images `![alt](path)`, and inline **bold** / *italic* / `code`. Anything else
+passes through as body text.
+
+Images are sized to the text width rather than their pixel dimensions, because
+the telemetry figures are written at 140 dpi and would otherwise overflow the
+page. A missing image file becomes a visible placeholder paragraph rather than
+a crash -- a report that silently drops a figure is worse than one that says
+the figure is missing.
 
 Run:  python make_docx.py [--src docs/REPORT.md] [--out docs/Internship_Report_Ahmed_Awan_v3.docx]
 """
@@ -17,7 +24,7 @@ import re
 import argparse
 
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
+from docx.shared import Pt, Inches, RGBColor, Emu
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 
@@ -121,6 +128,31 @@ def convert(src, out):
                 if pending:
                     emit_table(doc, pending)
                 pending = []
+            continue
+
+        # --- images -------------------------------------------------------
+        m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", stripped)
+        if m:
+            # NOT `src` -- that is convert()'s own parameter, the markdown
+            # path, and rebinding it here would quietly corrupt it.
+            alt, img = m.group(1), m.group(2)
+            path = img if os.path.isabs(img) else os.path.join(BASE, img)
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if os.path.exists(path):
+                # 6.9in is the text width at the 0.8in margins set below.
+                p.add_run().add_picture(path, width=Inches(6.9))
+                if alt:
+                    cap = doc.add_paragraph()
+                    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    r = cap.add_run(alt)
+                    r.italic = True
+                    r.font.size = Pt(8.5)
+            else:
+                r = p.add_run(f"[missing figure: {img}]")
+                r.italic = True
+                r.font.color.rgb = RGBColor(0xC0, 0x30, 0x30)
+            i += 1
             continue
 
         # --- headings ----------------------------------------------------
