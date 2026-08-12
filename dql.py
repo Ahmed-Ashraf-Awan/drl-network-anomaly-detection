@@ -46,7 +46,8 @@ DECAY_RATE   = 0.99
 GAMMA        = 0.001
 LR           = 1e-3        # not stated; Adam default
 
-N_CLASSES = {"nslkdd": 5, "unsw": 10, "awid": 4, "unsw_official": 10}
+N_CLASSES = {"nslkdd": 5, "unsw": 10, "awid": 4, "unsw_official": 10,
+             "unsw_raw_ip": 10, "unsw_raw_ip_noip": 10}
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data", "processed")
 
@@ -344,7 +345,7 @@ def main():
     global N_EPISODES, N_ITERATIONS, BATCH_SIZE, EPSILON, DECAY_RATE, GAMMA, LR
     parser = argparse.ArgumentParser(
         description="DQL baseline for network intrusion detection (Alavizadeh 2022)")
-    parser.add_argument("--dataset",      default="nslkdd", help="nslkdd, unsw, awid, unsw_official, or all")
+    parser.add_argument("--dataset",      default="nslkdd", help="nslkdd, unsw, awid, unsw_official, unsw_raw_ip, unsw_raw_ip_noip, or all")
     parser.add_argument("--load",         action="store_true")
     parser.add_argument("--n_episodes",   type=int,   default=N_EPISODES)
     parser.add_argument("--n_iterations", type=int,   default=N_ITERATIONS)

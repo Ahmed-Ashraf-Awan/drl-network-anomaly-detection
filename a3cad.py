@@ -93,7 +93,10 @@ N_WORKERS  = min(12, os.cpu_count() or 4)
 # is smaller and attributable. Measured empirically in Phase D.1.
 SEED = None
 
-N_CLASSES = {"nslkdd": 5, "unsw": 10, "awid": 4, "unsw_official": 10}
+N_CLASSES = {"nslkdd": 5, "unsw": 10, "awid": 4, "unsw_official": 10,
+             # Third protocol: raw part files with the paper's stated
+             # srcip/dstip encoding, and its no-IP control (Decision 81).
+             "unsw_raw_ip": 10, "unsw_raw_ip_noip": 10}
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data", "processed")
 
@@ -744,7 +747,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="A3CAD: A3C with DMNN for network intrusion detection (Dong 2024)")
     parser.add_argument("--dataset", default="nslkdd",
-                        help="nslkdd, unsw, awid, unsw_official, or all")
+                        help="nslkdd, unsw, awid, unsw_official, unsw_raw_ip, unsw_raw_ip_noip, or all")
     parser.add_argument("--load", action="store_true",
                         help="Load existing trained model instead of retraining")
     parser.add_argument("--no_hgso", action="store_true",

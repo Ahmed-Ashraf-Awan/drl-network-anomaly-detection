@@ -1,0 +1,18 @@
+# Phase M -- the third UNSW protocol (task #23), est. ~2 h
+#
+# The only configuration in which the paper's stated feature list is possible:
+# the official partition files have 45 columns and NO srcip/dstip, so encoding
+# them requires the raw part files and a split of our own (Decision 81).
+#
+# NOT an improvement and must not be read as one. The raw files are ~94.6%
+# Normal, so the trivial always-Normal classifier scores 0.9455 here against
+# 0.4494 on the official partition. Judge on MACRO-RECALL and on margin over
+# trivial; Decision 82 retracted a conclusion drawn from raw accuracies
+# compared across exactly this difference.
+#
+# The _noip control isolates what the address columns are actually worth.
+
+PY a3cad.py --dataset unsw_raw_ip --no_hgso --seed 1 --n_workers 12 --notes "M: A3CAD on the raw-file protocol WITH srcip/dstip -- the paper's stated features, only possible here. Trivial baseline 0.9455; judge on macro-recall"
+PY a3cad.py --dataset unsw_raw_ip_noip --no_hgso --seed 1 --n_workers 12 --notes "M: A3CAD on the raw-file protocol WITHOUT srcip/dstip -- the control isolating what the address columns contribute"
+PY dql.py --dataset unsw_raw_ip --notes "M: DQL on the raw-file protocol with srcip/dstip. DQL is the control that reproduces its paper to +0.08pp on NSL-KDD, so its behaviour here is the most interpretable"
+PY dql.py --dataset unsw_raw_ip_noip --notes "M: DQL on the raw-file protocol without srcip/dstip"
