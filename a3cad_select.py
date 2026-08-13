@@ -169,7 +169,7 @@ def _worker_select(worker_id, global_model, optimizer, lock,
                     else:
                         gp.grad += lp.grad
             torch.nn.utils.clip_grad_norm_(global_model.parameters(),
-                                           max_norm=5.0)
+                                           max_norm=grad_clip)
             optimizer.step()
             optimizer.zero_grad()
 
