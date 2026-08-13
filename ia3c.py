@@ -184,6 +184,7 @@ class AttentionActorV2(nn.Module):
 
 ACTOR_ARCHS = {"shared": AttentionActor, "perfeature": AttentionActorV2}
 ACTOR_ARCH  = "shared"      # faithful by default; --actor_arch overrides
+SEED        = None          # unseeded reproduces the historical behaviour
 
 
 # ---- Critic: 3-layer feedforward with ReLU (Conclusions, page 19) ----------
@@ -378,7 +379,8 @@ class IA3C:
                  gamma=GAMMA, lr=LR, beta=BETA,
                  epsilon=EPSILON, t_max=T_MAX,
                  n_epochs=N_EPOCHS, n_workers=N_WORKERS,
-                 attn_dim=ATTN_DIM, momentum=0.9, actor_arch="shared"):
+                 attn_dim=ATTN_DIM, momentum=0.9, actor_arch="shared",
+                 seed=None):
         self.input_dim  = input_dim
         self.n_classes  = n_classes
         self.gamma      = gamma
@@ -391,6 +393,14 @@ class IA3C:
         self.attn_dim   = attn_dim
         self.actor_arch = actor_arch
         self.history    = []      # per-epoch telemetry (train_metrics)
+        # Unseeded until 2026-08-13, like DQL and DRL-IDS (Decision 95). As
+        # with A3CAD, seeding removes the initialisation component of the
+        # variance but NOT the async worker interleaving, so seeded IA3C runs
+        # still differ -- the point is to shrink and attribute the spread.
+        self.seed       = seed
+        if seed is not None:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
         # Async A3C with Python threading requires CPU.
         # Multiple threads sharing a CUDA default stream cause silent tensor
         # corruption. The paper (Zhou 2021) explicitly uses 12 CPU threads.
@@ -560,7 +570,7 @@ def run_dataset(name, load_existing=False, notes=""):
                      gamma=GAMMA, lr=LR, beta=BETA, epsilon=EPSILON,
                      t_max=T_MAX, n_epochs=N_EPOCHS, n_workers=N_WORKERS,
                      attn_dim=ATTN_DIM, momentum=MOMENTUM,
-                     actor_arch=ACTOR_ARCH)
+                     actor_arch=ACTOR_ARCH, seed=SEED)
         model.fit(train_env)
         model.save(model_path)
 
@@ -581,7 +591,7 @@ def run_dataset(name, load_existing=False, notes=""):
         "input_dim": input_dim, "n_classes": n_classes,
         "gamma": GAMMA, "lr": LR, "beta": BETA, "epsilon": EPSILON,
         "t_max": T_MAX, "n_epochs": N_EPOCHS, "n_workers": N_WORKERS,
-        "attn_dim": ATTN_DIM, "momentum": MOMENTUM,
+        "attn_dim": ATTN_DIM, "momentum": MOMENTUM, "seed": SEED,
         "actor_arch": ACTOR_ARCH,
     }
     run_logger.log_run(dataset=name, model="ia3c", config=run_config,
@@ -595,6 +605,7 @@ def run_dataset(name, load_existing=False, notes=""):
 def main():
     global GAMMA, LR, BETA, EPSILON, T_MAX, N_EPOCHS, N_WORKERS, ATTN_DIM
     global ACTOR_ARCH
+    global SEED
     parser = argparse.ArgumentParser(
         description="IA3C baseline for network intrusion detection (Zhou 2021)")
     parser.add_argument("--dataset",   default="nslkdd", help="nslkdd, unsw, awid, unsw_official, or all")
@@ -619,6 +630,11 @@ def main():
     parser.add_argument("--momentum",  type=float, default=0.9,
                         help="RMSProp momentum (paper says 'with momentum', "
                              "value unstated; Mnih 2016 uses 0)")
+    parser.add_argument("--seed",      type=int,   default=None,
+                        help="Seeds weight init and sampling. Does NOT make "
+                             "IA3C bit-reproducible -- 12 async workers "
+                             "interleave under the OS scheduler -- but removes "
+                             "the init component of the spread.")
     parser.add_argument("--notes",     type=str,   default="",
                         help="Free-text note on what's different about this run, "
                              "saved with the run in results_log.csv")
@@ -629,6 +645,7 @@ def main():
     N_EPOCHS, N_WORKERS = args.n_epochs, args.n_workers
     ATTN_DIM           = args.attn_dim
     ACTOR_ARCH         = args.actor_arch
+    SEED               = args.seed
     global MOMENTUM
     MOMENTUM           = args.momentum
 

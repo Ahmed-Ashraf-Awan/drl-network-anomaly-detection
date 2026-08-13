@@ -149,6 +149,7 @@ class DRLIDS:
                  n_steps       = 512,
                  ent_coef      = 1e-6,
                  vf_coef       = 0.5,
+                 seed          = None,
                  lr_start      = 0.0021,
                  lr_end        = 0.0,
                  max_grad_norm = 0.8,
@@ -168,6 +169,13 @@ class DRLIDS:
         self.vf_coef         = vf_coef
         self.lr_start        = lr_start
         self.history         = []   # per-update telemetry (train_metrics)
+        # Unseeded until 2026-08-13, like DQL. Decision 95 found the DQL
+        # control swinging 19.9pp between unseeded runs of one configuration;
+        # PPO has the same exposure through network init and the action draw.
+        self.seed            = seed
+        if seed is not None:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
         self.lr_end          = lr_end
         self.max_grad_norm   = max_grad_norm
         self.n_minibatches   = n_minibatches
@@ -414,6 +422,9 @@ class DRLIDS:
 # Run helpers
 # ============================================================
 
+SEED = None   # unseeded reproduces the historical behaviour
+
+
 def run_dataset(dataset_name, lgbm_k=None, load_existing=False,
                 total_timesteps=5_000_000, notes=""):
     n_classes   = N_CLASSES[dataset_name]
@@ -446,7 +457,8 @@ def run_dataset(dataset_name, lgbm_k=None, load_existing=False,
         model = DRLIDS.load(model_path)
     else:
         model = DRLIDS(input_dim=input_dim, n_classes=n_classes,
-                       lgbm_k=lgbm_k, total_timesteps=total_timesteps)
+                       lgbm_k=lgbm_k, total_timesteps=total_timesteps,
+                       seed=SEED)
         model.fit(train_env)
         model.save(model_path)
 
@@ -467,7 +479,7 @@ def run_dataset(dataset_name, lgbm_k=None, load_existing=False,
         "input_dim": model.input_dim, "n_classes": model.n_classes,
         "n_env": model.n_env, "n_steps": model.n_steps,
         "ent_coef": model.ent_coef, "vf_coef": model.vf_coef,
-        "lr_start": model.lr_start, "lr_end": model.lr_end,
+        "lr_start": model.lr_start, "lr_end": model.lr_end, "seed": SEED,
         "max_grad_norm": model.max_grad_norm, "n_minibatches": model.n_minibatches,
         "gamma": model.gamma, "clip_eps": model.clip_eps,
         "noptepochs": model.noptepochs, "total_timesteps": model.total_timesteps,
@@ -497,10 +509,17 @@ def main():
                         help="'unified' uses the +1/0 reward shared by DQL, "
                              "IA3C and A3CAD instead of DRL-IDS's asymmetric "
                              "4-case reward (supervisor item 4)")
+    parser.add_argument("--seed", type=int, default=None,
+
+                        help="Seeds network init and the action draw. "
+
+                             "DRL-IDS was unseeded until 2026-08-13.")
     parser.add_argument("--notes",      type=str, default="",
                         help="Free-text note on what's different about this run, "
                              "saved with the run in results_log.csv")
     args = parser.parse_args()
+    global SEED
+    SEED = args.seed
     global REWARD_MODE
     REWARD_MODE = args.reward
 

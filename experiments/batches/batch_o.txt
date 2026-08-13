@@ -1,0 +1,20 @@
+# Phase O -- replicate DRL-IDS, the last cheap unseeded model (est. ~1 h)
+#
+# Decision 95 found the DQL control swinging 19.9pp between unseeded runs and
+# being BIMODAL on UNSW-official, in the same 2-of-5 proportion as A3CAD. That
+# was invisible while DQL was run once. DRL-IDS and IA3C were unseeded too, and
+# every figure for both is n<=4 unseeded.
+#
+# DRL-IDS is ~5 min/run, so three seeds on each dataset costs under an hour and
+# closes the gap for a third model. IA3C is now seeded in code but a seed set
+# costs ~15 h and is deferred, which is stated rather than glossed.
+
+PY drl_ids.py --dataset nslkdd --seed 1 --notes "O: DRL-IDS NSL-KDD seed 1 of 3. First replication -- DRL-IDS was unseeded until today, like DQL (Decision 95)"
+PY drl_ids.py --dataset nslkdd --seed 2 --notes "O: DRL-IDS NSL-KDD seed 2 of 3"
+PY drl_ids.py --dataset nslkdd --seed 3 --notes "O: DRL-IDS NSL-KDD seed 3 of 3"
+PY drl_ids.py --dataset unsw_official --seed 1 --notes "O: DRL-IDS UNSW-official seed 1 of 3. Watch for the 2-of-5 bimodality that DQL and A3CAD both show on this dataset"
+PY drl_ids.py --dataset unsw_official --seed 2 --notes "O: DRL-IDS UNSW-official seed 2 of 3"
+PY drl_ids.py --dataset unsw_official --seed 3 --notes "O: DRL-IDS UNSW-official seed 3 of 3"
+PY drl_ids.py --dataset awid --seed 1 --notes "O: DRL-IDS AWID seed 1 of 3. The only faithful config that works on AWID; is that reproducible or was it one lucky draw?"
+PY drl_ids.py --dataset awid --seed 2 --notes "O: DRL-IDS AWID seed 2 of 3"
+PY drl_ids.py --dataset awid --seed 3 --notes "O: DRL-IDS AWID seed 3 of 3"
