@@ -1287,6 +1287,7 @@ configuration in `results_log.csv` and snapshotted under
 | `ip_feature_test.py` / `ip_purity_check.py` | The IP-encoding A/B and its base-rate correction (§7) |
 | `make_docx.py` | Renders this report to Word, so the two cannot drift |
 
+
 ## Appendix B — Open items
 
 - IA3C and DRL-IDS on AWID at their full 100-epoch configurations. IA3C's
@@ -1317,3 +1318,66 @@ configuration in `results_log.csv` and snapshotted under
   ~0.004 of a possible 2.303 — which predicts that a larger β should reduce the
   spread. Three seeds at β=0.05 would test it directly, and it is the cheapest
   open experiment.
+
+## Appendix C — Training telemetry
+
+For most of this project the only quantity recorded during training was the
+average loss, which is the one number that reveals neither of the two failure
+modes that actually occur here. Both were eventually found by probing saved
+checkpoints after the fact — which only works when a checkpoint survives, and
+can never show *when* a run went wrong.
+
+Every run now records, per epoch: reward, policy entropy (in nats and as a
+fraction of ln *n_classes*), mean maximum probability, the actor and critic
+losses separately, mean |advantage|, critic mean and spread, gradient norm and
+learning rate — plus the signals specific to each model family. DQL is
+value-based and has no policy entropy, so it records epsilon, Q-value scale and
+spread, and TD error; DRL-IDS is PPO and records clip fraction and approximate
+KL, which show updates being truncated rather than followed. A metric a model
+does not measure is recorded as *absent*, never as zero, because zero entropy is
+precisely the collapse signature and must not be confused with "not measured".
+
+Two conventions make the panels readable. **Entropy is drawn as a fraction of
+its maximum**, so a 4-class and a 10-class dataset are comparable. **Reward is
+drawn against the majority-class frequency**, because under a class-blind +1/0
+reward a policy that predicts the majority class forever earns exactly that — so
+a reward curve flat on that line *is* the collapse, visible at a glance.
+
+### C.1 AWID — the class-blind reward, shown rather than argued
+
+![AWID: DQL, IA3C and A3CAD all sit on the majority-class reward line with entropy at or near zero. DRL-IDS, whose reward is the asymmetric four-case one rather than +1/0, sits far below it — and is the only faithful configuration that detects all four classes.](docs/figures/compare_awid.png)
+
+This is §6.5 and §6.6 as a picture. AWID trains at 90.96% Normal, so the
+class-blind reward pays 0.91 for predicting Normal forever. DQL, IA3C and A3CAD
+all converge to exactly that, with policy entropy collapsing to near zero early
+and staying there. **DRL-IDS is the visible exception**, and the reason is its
+reward function: the asymmetric four-case reward never pays for the majority
+class, so its reward curve sits near 0.17 — and it is the only faithful
+configuration on AWID that predicts all four classes.
+
+### C.2 UNSW-NB15 — divergence, caught as it happened
+
+![UNSW-official: IA3C's reward peaks early then crashes to 0.10 with entropy at 0.000 and max-probability at 1.000 for the remaining three quarters of training. A3CAD, on the same axes, stays high.](docs/figures/compare_unsw_official.png)
+
+IA3C at the paper's 100 epochs scores 0.0736 against a trivial baseline of
+0.4494. The trace shows why: reward climbs to 0.57, collapses at roughly a
+quarter of the way through training, and the policy then goes fully
+deterministic on a wrong class and stays there. Without per-epoch recording this
+run would have reported "0.0736" and nothing more.
+
+### C.3 NSL-KDD
+
+![NSL-KDD: the dataset where all four models behave, and the reference against which the other two should be read.](docs/figures/compare_nslkdd.png)
+
+NSL-KDD is the control case — no model degenerates, and it is the only dataset
+where the paper's comparison is sound. Its panels are the reference for what
+healthy training looks like in this project.
+
+### C.4 Per-model figures
+
+One figure per model × dataset cell is written to `docs/figures/` by
+`plot_grid.py`, overlaying the most recent runs of that cell so configurations
+can be compared directly:
+
+`train_{dataset}_{model}.png` for each of the twelve cells, and
+`compare_{dataset}.png` for the three cross-model views above.
