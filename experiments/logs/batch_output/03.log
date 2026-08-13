@@ -1,35 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset unsw_raw_ip --notes "M: DQL on the raw-file protocol with srcip/dstip. DQL is the control that reproduces its paper to +0.08pp on NSL-KDD, so its behaviour here is the most interpretable"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset unsw_official --seed 3 --notes "N: DQL UNSW-official seed 3 of 5"
 
 
 ============================================================
-  DQL -- UNSW_RAW_IP
+  DQL -- UNSW_OFFICIAL
 ============================================================
-  Loaded: train=(320000, 285), test=(80000, 285)
-  Input dim (preprocessed): 285
-  Training DQL | input_dim=285 | n_classes=10
+  Loaded: train=(175341, 196), test=(82332, 196)
+  Input dim (preprocessed): 196
+  Training DQL | input_dim=196 | n_classes=10
   episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
-  Epoch  1/200 | loss=0.0037 | R=0.428 | maxp=0.203 | eps=0.652 | Q=0.079
-  Epoch 20/200 | loss=0.0004 | R=0.910 | maxp=0.224 | eps=0.050 | Q=0.094
-  Epoch 40/200 | loss=0.0004 | R=0.903 | maxp=0.225 | eps=0.024 | Q=0.095
-  Epoch 60/200 | loss=0.0003 | R=0.935 | maxp=0.224 | eps=0.016 | Q=0.094
-  Epoch 80/200 | loss=0.0003 | R=0.928 | maxp=0.225 | eps=0.011 | Q=0.094
-  Epoch 100/200 | loss=0.0003 | R=0.911 | maxp=0.225 | eps=0.009 | Q=0.094
-  Epoch 120/200 | loss=0.0003 | R=0.928 | maxp=0.225 | eps=0.008 | Q=0.094
-  Epoch 140/200 | loss=0.0003 | R=0.934 | maxp=0.224 | eps=0.007 | Q=0.094
-  Epoch 160/200 | loss=0.0003 | R=0.937 | maxp=0.225 | eps=0.006 | Q=0.095
-  Epoch 180/200 | loss=0.0003 | R=0.942 | maxp=0.224 | eps=0.005 | Q=0.094
-  Epoch 200/200 | loss=0.0003 | R=0.946 | maxp=0.225 | eps=0.005 | Q=0.095
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_raw_ip_dql\dql_model.pt
+  Epoch  1/200 | loss=0.0090 | R=0.256 | maxp=0.155 | eps=0.638 | Q=0.061
+  Epoch 20/200 | loss=0.0095 | R=0.696 | maxp=0.189 | eps=0.048 | Q=0.081
+  Epoch 40/200 | loss=0.0095 | R=0.705 | maxp=0.189 | eps=0.024 | Q=0.079
+  Epoch 60/200 | loss=0.0095 | R=0.721 | maxp=0.190 | eps=0.015 | Q=0.079
+  Epoch 80/200 | loss=0.0092 | R=0.712 | maxp=0.190 | eps=0.012 | Q=0.082
+  Epoch 100/200 | loss=0.0092 | R=0.716 | maxp=0.190 | eps=0.009 | Q=0.081
+  Epoch 120/200 | loss=0.0092 | R=0.722 | maxp=0.189 | eps=0.008 | Q=0.082
+  Epoch 140/200 | loss=0.0091 | R=0.718 | maxp=0.189 | eps=0.007 | Q=0.084
+  Epoch 160/200 | loss=0.0091 | R=0.718 | maxp=0.190 | eps=0.006 | Q=0.084
+  Epoch 180/200 | loss=0.0092 | R=0.728 | maxp=0.190 | eps=0.005 | Q=0.082
+  Epoch 200/200 | loss=0.0091 | R=0.725 | maxp=0.190 | eps=0.005 | Q=0.082
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_model.pt
   Evaluating on test set...
 
-  Results on UNSW_RAW_IP test set:
-    Accuracy  : 0.9455
-    Precision : 0.8939
-    Recall    : 0.9455
-    F1-Score  : 0.9189
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_raw_ip_dql\dql_result.pkl
-  [run_logger] trivial baseline 0.9455  macro-recall 0.1000  margin +0.0pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_raw_ip_dql\20260813_041914__unsw_raw_ip_dql
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.7740
+    Precision : 0.6911
+    Recall    : 0.7740
+    F1-Score  : 0.7203
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.2918  margin +32.5pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_dql\20260813_051121__unsw_official_dql
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

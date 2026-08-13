@@ -26,7 +26,7 @@ redundant.
 
 | Model | Acc (ours) | Prec | F1 (ours) | Paper Acc | Paper F1 | Δ Acc | n | cls |
 |---|---|---|---|---|---|---|---|---|
-| **DQL [10]** | **0.7723** | 0.6986 | 0.7224 | **0.7715** | 0.7528 | **+0.0008** | 1 | 3/5 |
+| **DQL [10]** | **0.7505 ± 0.0374** | 0.6986 * | 0.7224 * | **0.7715** | 0.7528 | −0.0210 ¤ | **3** | 3/5 |
 | DRL-IDS [11] (no FS) | 0.7675 * | — | 0.7379 * | 0.7894 | 0.7543 | −0.0219 | 1 | — |
 | DRL-IDS [11] (+LightGBM k=43) | 0.7426 | 0.8103 | 0.7120 | 0.7894 | 0.7543 | −0.0468 | 1 | 4/5 |
 | DRL-IDS [11] (unified +1/0 reward) † | 0.7115 | — | 0.6646 | 0.7894 | 0.7543 | −0.0779 | 1 | 3/5 |
@@ -34,6 +34,15 @@ redundant.
 | A3CAD w/o FS | 0.7772 | 0.8163 | 0.7448 | 0.8200 | 0.8152 | −0.0428 | 1 | 4/5 |
 | **A3CAD + HGSO (faithful)** | **0.7783 ± 0.0044** | — | 0.7393 ± 0.0098 | **0.8413** | **0.8400** | **−0.0630** | **3** | 4/5 |
 
+`¤` **Corrected 2026-08-13.** DQL had no seeding until then, so every earlier
+DQL figure was a single unseeded draw. Three seeds give 0.7123 / 0.7522 /
+0.7870 — a 7.5pp spread — and the previously reported 0.7723 sat near its top.
+`¥` **Bimodal, like A3CAD.** Five seeds: 0.5004, 0.5070, 0.7259, 0.7613,
+0.7740 — **2 of 5 in a low mode**, exactly the proportion A3CAD shows on this
+dataset. Two independently implemented models with different learning rules,
+failing the same way on the same data.
+`*` Precision/F1 shown are from the earlier single run; the multi-seed mean is
+accuracy only.
 `*` The primary DRL-IDS no-FS prediction file was overwritten before per-run
 snapshotting existed; its metrics survive in the log but cannot be recomputed.
 `†` Supervisor item 4 — forcing DRL-IDS onto the +1/0 reward that DQL, IA3C and
@@ -48,7 +57,7 @@ sample counts. An earlier 70/30 split of the raw part files is **superseded**
 
 | Model | Acc (ours) | F1 (ours) | Paper Acc | Paper F1 | Δ Acc | n | cls |
 |---|---|---|---|---|---|---|---|
-| **DQL [10] (control)** | **0.7313** | 0.7153 | **0.8297** | 0.8332 | **−0.0984** | 1 | 5/10 |
+| **DQL [10] (control)** | **0.6537 ± 0.1381** ¥ | 0.7153 * | **0.8297** | 0.8332 | **−0.1760** | **5** | 5/10 |
 | DRL-IDS [11] | 0.7041 | 0.7159 | 0.8591 | 0.8606 | −0.1550 | 1 | 7/10 |
 | IA3C [12] | 0.6328 ‡ | 0.6141 | 0.8667 | 0.8779 | −0.2339 | 1 | 4/10 |
 | A3CAD w/o FS | 0.7127 | 0.7202 | 0.9034 | 0.9125 | −0.1907 | 1 | 5/10 |
@@ -249,11 +258,15 @@ per-class recall beside it.**
 
 ## 5. Summary
 
-1. **DQL on NSL-KDD reproduces to +0.08pp** — the control validating the data
-   pipeline, pre-processing and protocol on that dataset.
-2. **Reproduction error tracks specification completeness**: DQL (complete)
-   +0.08pp → DRL-IDS (one ambiguity) −2.2pp → A3CAD (8 unstated parameters)
-   −6.3pp → IA3C (contradictory specification) −6.8pp.
+1. **DQL on NSL-KDD is statistically consistent with its paper** — 0.7505 ±
+   0.0374 over 3 seeds, with the paper's 0.7715 inside the 95% interval. This
+   is the control validating the data pipeline, pre-processing and protocol.
+   **Earlier versions of this table reported "+0.08pp" from a single unseeded
+   run; that figure is withdrawn** (Decision 95).
+2. **Reproduction error tracks specification completeness**: DQL (complete,
+   consistent within noise) → DRL-IDS (one ambiguity) −2.2pp → A3CAD (8
+   unstated parameters) −6.3pp → IA3C (contradictory specification) −6.8pp.
+   Only DQL has been replicated; the other three remain n≤5.
 3. **The gap is decomposed, not merely observed** (Table 5a). The identical
    network with a strictly stronger optimiser reaches 0.8001 on NSL-KDD: ~35% of
    the gap is RL being the weaker optimiser, ~65% is not an optimisation problem

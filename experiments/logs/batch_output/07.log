@@ -1,36 +1,35 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" ia3c.py --dataset nslkdd --n_epochs 10 --n_workers 12 --notes "L: IA3C NSL-KDD at 10 epochs for telemetry coverage. NOT comparable to the 100-epoch headline number; labelled as a telemetry run"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset nslkdd --seed 2 --notes "N: DQL NSL-KDD seed 2 of 3"
 
 
 ============================================================
-  IA3C -- NSLKDD
+  DQL -- NSLKDD
 ============================================================
   Loaded: train=(125973, 122), test=(22544, 122)
   Input dim (preprocessed): 122
-  Training IA3C | input_dim=122 | n_classes=5 | workers=12
-  gamma=0.95 lr=0.002 beta=0.1 eps=0.85 t_max=5 epochs=10
-  Epoch  1/10 | loss=0.3091 | R=0.534 | H=0.005 ( 0.3% of max) | maxp=0.998 | |adv|=0.448 | V=10.58+/-0.44
-  Epoch   1/10 | avg_loss=0.309103 | train_acc=0.5328 | classes_predicted=1/5
-  Epoch  2/10 | loss=0.2473 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.451 | V=10.65+/-0.46
-  Epoch  3/10 | loss=0.2477 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.460 | V=10.69+/-0.46
-  Epoch  4/10 | loss=0.2470 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.462 | V=10.67+/-0.47
-  Epoch  5/10 | loss=0.2467 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.462 | V=10.68+/-0.47
-  Epoch  6/10 | loss=0.2454 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.462 | V=10.69+/-0.47
-  Epoch  7/10 | loss=0.2476 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.464 | V=10.69+/-0.47
-  Epoch  8/10 | loss=0.2451 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.462 | V=10.68+/-0.47
-  Epoch  9/10 | loss=0.2465 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.464 | V=10.69+/-0.47
-  Epoch 10/10 | loss=0.2485 | R=0.535 | H=0.000 ( 0.0% of max) | maxp=1.000 | |adv|=0.466 | V=10.68+/-0.47
-  Epoch  10/10 | avg_loss=0.248465 | train_acc=0.5328 | classes_predicted=1/5
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_ia3c\ia3c_model.pt
+  Training DQL | input_dim=122 | n_classes=5
+  episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
+  Epoch  1/200 | loss=0.0346 | R=0.354 | maxp=0.271 | eps=0.640 | Q=0.086
+  Epoch 20/200 | loss=0.0994 | R=0.928 | maxp=0.294 | eps=0.043 | Q=0.092
+  Epoch 40/200 | loss=0.1045 | R=0.969 | maxp=0.293 | eps=0.023 | Q=0.091
+  Epoch 60/200 | loss=0.1033 | R=0.955 | maxp=0.293 | eps=0.016 | Q=0.091
+  Epoch 80/200 | loss=0.1055 | R=0.979 | maxp=0.293 | eps=0.012 | Q=0.092
+  Epoch 100/200 | loss=0.1059 | R=0.980 | maxp=0.293 | eps=0.008 | Q=0.091
+  Epoch 120/200 | loss=0.1067 | R=0.988 | maxp=0.293 | eps=0.007 | Q=0.091
+  Epoch 140/200 | loss=0.1065 | R=0.987 | maxp=0.293 | eps=0.007 | Q=0.091
+  Epoch 160/200 | loss=0.1064 | R=0.988 | maxp=0.294 | eps=0.006 | Q=0.092
+  Epoch 180/200 | loss=0.1041 | R=0.964 | maxp=0.293 | eps=0.005 | Q=0.091
+  Epoch 200/200 | loss=0.1070 | R=0.988 | maxp=0.292 | eps=0.005 | Q=0.093
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_dql\dql_model.pt
   Evaluating on test set...
 
   Results on NSLKDD test set:
-    Accuracy  : 0.4308
-    Precision : 0.1856
-    Recall    : 0.4308
-    F1-Score  : 0.2594
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_ia3c\ia3c_result.pkl
-  [run_logger] trivial baseline 0.4308  macro-recall 0.2000  margin -0.0pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_ia3c\20260812_145554__nslkdd_ia3c
+    Accuracy  : 0.7522
+    Precision : 0.8045
+    Recall    : 0.7522
+    F1-Score  : 0.7254
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_dql\dql_result.pkl
+  [run_logger] trivial baseline 0.4308  macro-recall 0.5285  margin +32.1pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_dql\20260813_060159__nslkdd_dql
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

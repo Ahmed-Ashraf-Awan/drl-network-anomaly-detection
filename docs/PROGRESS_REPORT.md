@@ -46,7 +46,7 @@ numbers come out.
 
 | Model | Ours | Paper | Gap |
 |---|---|---|---|
-| **DQL** | **0.7723** | 0.7715 | **+0.08pp** ✅ |
+| **DQL (3 seeds)** | **0.7505 ± 0.0374** | 0.7715 | −2.1pp, paper inside 95% CI |
 | DRL-IDS | 0.7675 | 0.7894 | −2.2pp |
 | IA3C | 0.7411 | 0.8094 | −6.8pp |
 | A3CAD without feature selection | 0.7772 | 0.8200 | −4.3pp |
@@ -323,7 +323,7 @@ This produced the project's cleanest structural result:
 
 | Model | Specification quality | NSL-KDD gap |
 |---|---|---|
-| DQL | Complete | **+0.08pp** |
+| DQL | Complete | **consistent within noise (n=3)** |
 | DRL-IDS | One ambiguity | −2.2pp |
 | A3CAD | 8 unstated parameters | −6.3pp |
 | IA3C | Internally contradictory | −6.8pp |

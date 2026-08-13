@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-11 (rev. 6). 145 logged training runs across three
-datasets, 91 recorded decisions.
+**Draft:** 2026-08-13 (rev. 7). 165 logged training runs across three
+datasets, 95 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -29,16 +29,24 @@ not to be "our code is wrong".
 
 ---
 
-**1. The one model whose specification is complete reproduces almost exactly.**
-DQL matches its paper to **0.08 of a percentage point** on NSL-KDD. Since all
-four models share our pre-processing, data loading and evaluation code, that
-single match tells us the shared machinery is right. It is the control that
-makes every later failure interpretable (§5).
+**1. The one model whose specification is complete reproduces within noise.**
+DQL scores **0.7505 ± 0.0374 (3 seeds)** on NSL-KDD against the paper's 0.7715,
+which sits inside our 95% confidence interval. Since all four models share our
+pre-processing, data loading and evaluation code, that agreement tells us the
+shared machinery is right — it is the control that makes every later failure
+interpretable (§5).
+
+An earlier draft of this report said DQL reproduced to **0.08 of a percentage
+point**. That figure came from a single run of a model that had never been
+seeded, and it sat near the top of a 7.5pp spread. It is withdrawn: the control
+is *consistent* with its paper, not *precise* to a tenth of a point (§8).
 
 **2. How far each model falls short tracks how much its paper left unsaid.**
-DQL (fully specified) +0.08pp → DRL-IDS (one ambiguity) −2.2pp → A3CAD (eight
-unstated parameters) −6.3pp → IA3C (a self-contradictory description) −6.8pp.
-That ordering is the clearest single pattern in the results (§5).
+DQL (fully specified, consistent within noise) → DRL-IDS (one ambiguity)
+−2.2pp → A3CAD (eight unstated parameters) −6.3pp → IA3C (a self-contradictory
+description) −6.8pp. The ordering is the clearest single pattern in the
+results, though only DQL has been replicated and the other three remain n≤5
+(§5, §8).
 
 **3. We measured how much of the remaining gap our training could possibly
 close, and it is about a third.** We trained the *identical* network on the
@@ -105,7 +113,7 @@ attempts to reproduce the published results on NSL-KDD, UNSW-NB15 and AWID.
 
 | Model | Ours | Paper | Gap |
 |---|---|---|---|
-| DQL | 0.7723 | 0.7715 | **+0.08pp** |
+| DQL (3 seeds) | 0.7505 ± 0.0374 | 0.7715 | −2.1pp, paper inside 95% CI |
 | DRL-IDS | 0.7675 | 0.7894 | −2.2pp |
 | IA3C | 0.7411 | 0.8094 | −6.8pp |
 | A3CAD w/o FS | 0.7772 | 0.8200 | −4.3pp |
@@ -326,7 +334,7 @@ so single-run values are not comparable at sub-1pp resolution.
 
 | Configuration | Accuracy | F1 | Paper Acc | Paper F1 |
 |---|---|---|---|---|
-| DQL | 0.7723 | 0.7224 | 0.7715 | 0.7528 |
+| DQL (3 seeds) | 0.7505 ± 0.0374 | 0.7224 * | 0.7715 | 0.7528 |
 | DRL-IDS (no FS) | 0.7675 | 0.7379 | 0.7894 | 0.7543 |
 | DRL-IDS (+LightGBM k=43) | 0.7426 | 0.7120 | — | — |
 | DRL-IDS (unified +1/0 reward) | 0.7115 | 0.6646 | — | — |
@@ -525,7 +533,7 @@ each paper leaves unstated:
 
 | Model | Specification quality | NSL-KDD gap |
 |---|---|---|
-| DQL | Complete (Algorithm 1 + full parameter table) | **+0.08pp** |
+| DQL | Complete (Algorithm 1 + full parameter table) | **−2.1pp, consistent within noise (n=3)** |
 | DRL-IDS | One ambiguity (Normal-case rewards) | −2.2pp |
 | A3CAD w/o FS | Equations ambiguous, 8 parameters unstated | −4.3pp |
 | A3CAD + HGSO | As above, plus HGSO's unpublished seed | −6.3pp |
@@ -711,7 +719,8 @@ faithful baseline rather than adopted on the strength of the argument.
 
 A-1 was the audit's leading suspect: A3CAD is the only one of the four models
 with dropout and the only one that never calls `.eval()` during rollout — while
-DQL, which does, is the model that reproduces to +0.08pp. The defect is real.
+DQL, which does, is the model whose result is consistent with its paper. The
+defect is real.
 But the audit's own third listed consequence predicted the outcome without
 recognising it: the dropout-perturbed argmax is *undocumented exploration* on
 top of the entropy term, and `eval()` mode removes it.
@@ -1013,12 +1022,30 @@ rather than a departure from it; it is nonetheless labelled reproduction+.
 
 Our UNSW results fall far short of the paper's, and the cause is identifiable.
 
-**The control model fails too.** DQL — fully specified, and accurate to +0.08pp
-on NSL-KDD — scores **0.7313 against the paper's 0.8297 on the official UNSW
-split, a −9.8pp gap.** DQL has no unstated hyperparameters, so this cannot be
-attributed to our tuning: the discrepancy is in the data, not the model. That
-reframes A3CAD's −31pp shortfall, which is not evidence about A3CAD when the
-control fails on the same data.
+**The control model fails too, and replication makes the failure larger.** DQL
+— fully specified, and consistent with its paper on NSL-KDD
+on NSL-KDD — scores **0.6537 ± 0.1381 over five seeds against the paper's
+0.8297, a −17.6pp gap**, with the paper's value falling *outside* the 95%
+interval [0.5327, 0.7748]. An earlier draft reported −9.84pp from a single run;
+replication roughly doubled the measured shortfall. DQL has no unstated
+hyperparameters, so this cannot be attributed to our tuning: the discrepancy is
+in the data, not the model. That reframes A3CAD's shortfall, which is not
+evidence about A3CAD when the control fails on the same data.
+
+**And the two models fail here in the same distinctive way.** Both are bimodal
+across seeds, in the same proportion:
+
+| | seeds in the low mode | low-mode mean | high-mode mean |
+|---|---|---|---|
+| DQL (value-based) | **2 of 5** | 0.5037 | 0.7537 |
+| A3CAD (actor-critic) | **2 of 5** | 0.4652 | 0.7117 |
+
+**Two models, implemented independently from different papers, with different
+learning rules, failing on the same dataset in the same bimodal pattern and the
+same proportion.** That is not a property of either implementation. It is the
+strongest single piece of evidence in this report that UNSW-official induces
+training instability — and it was invisible for four months while both models
+were run once each.
 
 **The likely cause — and a claim of ours that measurement has since cut down.**
 The paper states: *"We transform **srcip, dstip**, proto, state and service
@@ -1149,8 +1176,8 @@ serialising them would change the algorithm. Measured spread between identical
 configurations is **1.0–1.7pp** on NSL-KDD and **up to 27.5pp** on the official
 UNSW split.
 
-**Six of this project's own claims were overturned by its own later
-measurements.** Five by replication:
+**Eight of this report's own claims have been overturned by its own later
+measurements.** Five by replication of single runs:
 
 1. A 30-epoch configuration reported at 0.7987 as the project's best A3CAD
    result: three seeds average **0.7624** — 30 epochs is *worse* than 10.
@@ -1175,7 +1202,17 @@ without the baseline it must be read against, propagating before anyone
 computed the control. The first instance was foreclosing synthetic oversampling
 on analytical grounds; when measured it produced this project's best result.
 
-**A third claim was corrected in kind rather than in degree.** "Collapse" was
+**Two more were found only when the comparison models were finally seeded.**
+`dql.py` had no seeding of any kind until 2026-08-13, so every DQL figure in
+this project was a single unseeded draw. Replicating it **retracted this
+report's most quoted number** — the "+0.08pp" NSL-KDD reproduction, which was
+one draw from a 0.7123–0.7870 spread — and simultaneously **strengthened** the
+UNSW control failure, from −9.84pp to −17.60pp. Multi-seed discipline was
+imposed on A3CAD in Phase D.1 after its variance caused trouble, and never
+extended to the three comparison models. *A control that is not replicated is
+not a control.*
+
+**And one claim was corrected in kind rather than in degree.** "Collapse" was
 used for what turned out to be two unrelated failures (§6.5): AWID's
 majority-class capture, which needs imbalance *and* distribution shift
 together, and UNSW's Generic-vs-Exploits bifurcation, which is not
@@ -1215,7 +1252,10 @@ configuration in `results_log.csv` and snapshotted under
 ## 9. Conclusions
 
 1. **The framework reproduces faithfully where its specification is complete.**
-   DQL matches to 0.08pp on NSL-KDD, validating the data pipeline and protocol.
+   DQL is statistically consistent with its paper on NSL-KDD (0.7505 ± 0.0374
+   over 3 seeds; the paper's 0.7715 lies inside the 95% interval), validating
+   the data pipeline and protocol. The "+0.08pp" of earlier drafts was a single
+   unseeded draw and is withdrawn.
 2. **Reproduction error tracks specification incompleteness** across all five
    models. A3CAD, the paper's own contribution, has the most unstated
    parameters and among the largest gaps.

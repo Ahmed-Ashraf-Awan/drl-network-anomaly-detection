@@ -20,8 +20,9 @@ Logs: `$TEMP/l.log`, `$TEMP/m.log`. Nothing else is queued.
 
 ## 2. The project's conclusions, in order of importance
 
-1. **DQL reproduces its paper to +0.08pp on NSL-KDD.** The only fully-specified
-   model, and the control that validates the shared pipeline.
+1. **DQL is statistically consistent with its paper on NSL-KDD** — 0.7505 ± 0.0374
+   over 3 seeds, the paper's 0.7715 inside the 95% CI. The "+0.08pp" of earlier
+   drafts was one unseeded draw and is retracted (Decision 95).
 2. **The gap decomposes: ~35% optimiser, ~65% not.** The identical network
    trained with supervised cross-entropy on identical data reaches 0.8001
    against our 0.7783 and the paper's 0.8413 (Decision 72).
