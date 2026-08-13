@@ -1,35 +1,48 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" dql.py --dataset unsw_official --seed 2 --notes "N: DQL UNSW-official seed 2 of 5"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" drl_ids.py --dataset nslkdd --seed 2 --notes "O: DRL-IDS NSL-KDD seed 2 of 3"
 
 
 ============================================================
-  DQL -- UNSW_OFFICIAL
+  DRL-IDS -- NSLKDD
 ============================================================
-  Loaded: train=(175341, 196), test=(82332, 196)
-  Input dim (preprocessed): 196
-  Training DQL | input_dim=196 | n_classes=10
-  episodes=200 iters=100 bs=500 eps=0.9 decay=0.99 gamma=0.001
-  Epoch  1/200 | loss=0.0099 | R=0.298 | maxp=0.155 | eps=0.636 | Q=0.086
-  Epoch 20/200 | loss=0.0101 | R=0.727 | maxp=0.194 | eps=0.043 | Q=0.084
-  Epoch 40/200 | loss=0.0098 | R=0.733 | maxp=0.193 | eps=0.023 | Q=0.092
-  Epoch 60/200 | loss=0.0098 | R=0.755 | maxp=0.193 | eps=0.015 | Q=0.095
-  Epoch 80/200 | loss=0.0098 | R=0.767 | maxp=0.194 | eps=0.011 | Q=0.093
-  Epoch 100/200 | loss=0.0096 | R=0.761 | maxp=0.194 | eps=0.009 | Q=0.095
-  Epoch 120/200 | loss=0.0095 | R=0.760 | maxp=0.194 | eps=0.007 | Q=0.091
-  Epoch 140/200 | loss=0.0094 | R=0.764 | maxp=0.194 | eps=0.007 | Q=0.094
-  Epoch 160/200 | loss=0.0095 | R=0.769 | maxp=0.194 | eps=0.006 | Q=0.095
-  Epoch 180/200 | loss=0.0094 | R=0.765 | maxp=0.194 | eps=0.006 | Q=0.095
-  Epoch 200/200 | loss=0.0095 | R=0.771 | maxp=0.195 | eps=0.005 | Q=0.093
-  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_model.pt
+  Loaded: train=(125973, 122), test=(22544, 122)
+  Input dim (preprocessed): 122
+
+  Training DRL-IDS | input_dim=122 | n_classes=5
+  n_env=15 n_steps=512 batch=7680 minibatch=480
+  n_updates=651 total_ts=5,000,000 gamma=0.0 clip=0.2
+  Epoch  1/651 | loss=-0.0937 | R=-0.475 | H=1.534 (95.3% of max) | |adv|=0.691 | clip=0.533 | KL=0.058 | V=-0.42+/-0.08 | ts=7,680 lr=0.002100
+  Epoch 32/651 | loss=-0.0122 | R=0.471 | H=0.009 ( 0.6% of max) | |adv|=0.387 | clip=0.031 | KL=0.135 | V=0.47+/-0.46 | ts=245,760 lr=0.002000
+  Epoch 64/651 | loss=0.0015 | R=0.494 | H=0.006 ( 0.4% of max) | |adv|=0.355 | clip=0.007 | KL=0.013 | V=0.49+/-0.47 | ts=491,520 lr=0.001897
+  Epoch 96/651 | loss=0.0001 | R=0.485 | H=0.003 ( 0.2% of max) | |adv|=0.255 | clip=0.006 | KL=0.015 | V=0.48+/-0.47 | ts=737,280 lr=0.001794
+  Epoch 128/651 | loss=0.0066 | R=0.497 | H=0.004 ( 0.3% of max) | |adv|=0.269 | clip=0.007 | KL=0.020 | V=0.50+/-0.47 | ts=983,040 lr=0.001690
+  Epoch 160/651 | loss=-0.0027 | R=0.498 | H=0.002 ( 0.1% of max) | |adv|=0.255 | clip=0.003 | KL=0.009 | V=0.50+/-0.46 | ts=1,228,800 lr=0.001587
+  Epoch 192/651 | loss=0.0045 | R=0.496 | H=0.002 ( 0.1% of max) | |adv|=0.236 | clip=0.003 | KL=0.004 | V=0.50+/-0.46 | ts=1,474,560 lr=0.001484
+  Epoch 224/651 | loss=0.0002 | R=0.503 | H=0.002 ( 0.2% of max) | |adv|=0.226 | clip=0.004 | KL=0.009 | V=0.50+/-0.47 | ts=1,720,320 lr=0.001381
+  Epoch 256/651 | loss=0.0009 | R=0.494 | H=0.001 ( 0.1% of max) | |adv|=0.263 | clip=0.004 | KL=0.013 | V=0.50+/-0.47 | ts=1,966,080 lr=0.001277
+  Epoch 288/651 | loss=0.0014 | R=0.489 | H=0.002 ( 0.1% of max) | |adv|=0.215 | clip=0.002 | KL=0.003 | V=0.49+/-0.47 | ts=2,211,840 lr=0.001174
+  Epoch 320/651 | loss=0.0079 | R=0.508 | H=0.001 ( 0.1% of max) | |adv|=0.229 | clip=0.001 | KL=0.001 | V=0.51+/-0.47 | ts=2,457,600 lr=0.001071
+  Epoch 352/651 | loss=0.0066 | R=0.503 | H=0.001 ( 0.1% of max) | |adv|=0.178 | clip=0.002 | KL=0.004 | V=0.50+/-0.46 | ts=2,703,360 lr=0.000968
+  Epoch 384/651 | loss=0.0026 | R=0.494 | H=0.001 ( 0.0% of max) | |adv|=0.210 | clip=0.001 | KL=0.002 | V=0.49+/-0.47 | ts=2,949,120 lr=0.000865
+  Epoch 416/651 | loss=-0.0019 | R=0.493 | H=0.001 ( 0.1% of max) | |adv|=0.179 | clip=0.001 | KL=0.003 | V=0.49+/-0.47 | ts=3,194,880 lr=0.000761
+  Epoch 448/651 | loss=-0.0022 | R=0.499 | H=0.001 ( 0.1% of max) | |adv|=0.170 | clip=0.002 | KL=0.004 | V=0.50+/-0.47 | ts=3,440,640 lr=0.000658
+  Epoch 480/651 | loss=0.0022 | R=0.506 | H=0.001 ( 0.1% of max) | |adv|=0.191 | clip=0.002 | KL=0.002 | V=0.51+/-0.46 | ts=3,686,400 lr=0.000555
+  Epoch 512/651 | loss=-0.0029 | R=0.502 | H=0.001 ( 0.1% of max) | |adv|=0.174 | clip=0.002 | KL=0.003 | V=0.50+/-0.46 | ts=3,932,160 lr=0.000452
+  Epoch 544/651 | loss=-0.0015 | R=0.500 | H=0.000 ( 0.0% of max) | |adv|=0.209 | clip=0.001 | KL=0.001 | V=0.50+/-0.47 | ts=4,177,920 lr=0.000348
+  Epoch 576/651 | loss=-0.0018 | R=0.507 | H=0.001 ( 0.0% of max) | |adv|=0.153 | clip=0.001 | KL=0.001 | V=0.51+/-0.47 | ts=4,423,680 lr=0.000245
+  Epoch 608/651 | loss=-0.0019 | R=0.496 | H=0.001 ( 0.0% of max) | |adv|=0.179 | clip=0.001 | KL=0.001 | V=0.50+/-0.47 | ts=4,669,440 lr=0.000142
+  Epoch 640/651 | loss=-0.0013 | R=0.498 | H=0.001 ( 0.1% of max) | |adv|=0.178 | clip=0.001 | KL=0.000 | V=0.50+/-0.47 | ts=4,915,200 lr=0.000039
+  DRL-IDS training complete.
+  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_drlids\drlids_model.pt
   Evaluating on test set...
 
-  Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.7259
-    Precision : 0.7469
-    Recall    : 0.7259
-    F1-Score  : 0.7154
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_dql\dql_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.3247  margin +27.6pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_dql\20260813_045817__unsw_official_dql
+  Results on NSLKDD test set:
+    Accuracy  : 0.7563
+    Precision : 0.8189
+    Recall    : 0.7563
+    F1-Score  : 0.7255
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\nslkdd_drlids\drlids_result.pkl
+  [run_logger] trivial baseline 0.4308  macro-recall 0.5137  margin +32.6pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\nslkdd_drlids\20260813_063132__nslkdd_drlids_no_lgbm
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

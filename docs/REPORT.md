@@ -1042,10 +1042,26 @@ across seeds, in the same proportion:
 
 **Two models, implemented independently from different papers, with different
 learning rules, failing on the same dataset in the same bimodal pattern and the
-same proportion.** That is not a property of either implementation. It is the
-strongest single piece of evidence in this report that UNSW-official induces
-training instability — and it was invisible for four months while both models
-were run once each.
+same proportion.** That is not a property of either implementation, and it was
+invisible for four months while both models were run once each.
+
+**But it is not universal, and the exception is informative.** DRL-IDS,
+replicated over three seeds on the same data, is **fifty times tighter**:
+
+| model | seed sd | range | seeds in the low mode |
+|---|---|---|---|
+| DQL (value-based) | 0.1381 | 27.4pp | 2 of 5 |
+| A3CAD (actor-critic) | 0.1361 | 27.5pp | 2 of 5 |
+| **DRL-IDS (PPO)** | **0.0027** | **0.5pp** | **0 of 3** |
+
+So UNSW-official does not destabilise everything that touches it — it
+destabilises two of the three. DRL-IDS differs in three ways that could each
+explain that, and this experiment separates none of them: PPO's ratio clipping
+explicitly bounds how far one update can move the policy; it anneals its
+learning rate where the other two hold it constant; and its reward is the
+asymmetric four-case one rather than +1/0. The supportable claim is therefore
+narrower than "the dataset is unstable": **the dataset makes instability
+possible, and two of three training procedures fall into it.**
 
 **The likely cause — and a claim of ours that measurement has since cut down.**
 The paper states: *"We transform **srcip, dstip**, proto, state and service
