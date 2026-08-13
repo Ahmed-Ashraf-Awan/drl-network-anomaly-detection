@@ -40,6 +40,7 @@ from ids_env import IDSEnvironment
 def _worker_select(worker_id, global_model, optimizer, lock,
                    X_chunk, y_chunk, reward_fn, n_classes, epoch,
                    gamma, beta, t_max, worker_losses, metrics=None,
+                   grad_clip=5.0,
                    action_select="greedy", critic_coef=1.0,
                    rollout_eval=False, step_weight="window"):
     """Identical to a3cad._worker except for the options above.

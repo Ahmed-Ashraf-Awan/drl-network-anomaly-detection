@@ -47,7 +47,7 @@ import torch.optim as optim
 from sklearn.metrics import (accuracy_score, precision_score,
                               recall_score, f1_score, confusion_matrix)
 
-from ids_env import make_env, IDSEnvironment
+from ids_env import make_env, IDSEnvironment, REWARD_FNS
 import run_logger
 import train_metrics
 
@@ -73,6 +73,13 @@ BETA       = 0.01   # entropy coefficient (Mnih 2016 A3C default)
 LR_SCHEDULE = "none"
 LR_DECAY    = 0.9    # per-epoch multiplier when LR_SCHEDULE == "exp"
 NORMAL_FRAC = 1.0    # keep this fraction of the majority class (1.0 = faithful)
+
+# Gradient-norm clip. 5.0 is standard A3C hygiene and is what this project has
+# always used. DRL-IDS -- the one model of the four that is NOT bimodal on
+# UNSW-official -- uses 0.8, six times tighter, so this is one of the two large
+# untested differences between them (the other is the gradient batch, t_max).
+GRAD_CLIP = 5.0
+REWARD    = "a3cad"   # which reward function to train against
 BATCH_SIZE = 32     # mini-batch size per worker step
 T_MAX      = 5      # steps before async gradient push
 N_EPOCHS   = 10     # training epochs over full dataset
@@ -172,7 +179,8 @@ def _worker(worker_id: int,
             beta: float,
             t_max: int,
             worker_losses: list,
-            metrics=None):
+            metrics=None,
+            grad_clip: float = 5.0):
     """
     One async A3C worker thread.
 
@@ -314,7 +322,7 @@ def _worker(worker_id: int,
             # pinned at max_norm every step means clipping is doing the
             # optimising, not the gradient.
             gnorm = torch.nn.utils.clip_grad_norm_(global_model.parameters(),
-                                                   max_norm=5.0)
+                                                   max_norm=grad_clip)
             optimizer.step()
             optimizer.zero_grad()
 
@@ -354,7 +362,9 @@ class A3CAD:
                  seed: int = None,
                  lr_schedule: str = "none",
                  lr_decay: float = LR_DECAY,
-                 normal_frac: float = 1.0):
+                 normal_frac: float = 1.0,
+                 grad_clip: float = GRAD_CLIP,
+                 reward: str = "a3cad"):
 
         # Seed BEFORE the DMNN is constructed -- weight init is the part of the
         # randomness this actually controls (see the SEED note above).
@@ -382,6 +392,12 @@ class A3CAD:
         # means very different things per dataset (AWID trains at 90.96%
         # majority, UNSW-official at 31.94%), so the achieved share is printed.
         self.normal_frac = normal_frac
+        self.grad_clip   = grad_clip
+        # REPRODUCTION+: which reward function to train against. 'a3cad' is the
+        # paper's +1/0. 'ppo' is DRL-IDS's asymmetric four-case reward -- the
+        # only one here that is not class-blind, and a candidate explanation
+        # for DRL-IDS being the stable model on UNSW-official.
+        self.reward      = reward
         # Per-epoch telemetry. Only avg_loss used to be recorded, and that is
         # the one number that reveals neither saturation nor collapse.
         self.history    = []
@@ -517,7 +533,7 @@ class A3CAD:
                     args=(wid, self.model, self.optimizer, self.lock,
                           X_chunk, y_chunk, env.reward_fn, env.n_classes,
                           epoch, self.gamma, self.beta, self.t_max,
-                          worker_losses, metrics) + extra,
+                          worker_losses, metrics, self.grad_clip) + extra,
                     daemon=True
                 )
                 threads.append(t)
@@ -678,10 +694,19 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
     print(f"  A3CAD -- {name.upper()}  [{mode_str}]")
     print(f"{'='*60}")
 
+    # REPRODUCTION+: swap in DRL-IDS's asymmetric four-case reward. make_env
+    # picks the reward from the model name, so it is overridden after
+    # construction rather than by lying about which model this is.
     train_env = make_env(name, model="a3cad", split="train",
                          shuffle=True, use_hgso=use_hgso, hgso_variant=hgso_variant)
     test_env  = make_env(name, model="a3cad", split="test",
                          shuffle=False, use_hgso=use_hgso, hgso_variant=hgso_variant)
+
+    if REWARD != "a3cad":
+        train_env.reward_fn = REWARD_FNS[REWARD]
+        test_env.reward_fn  = REWARD_FNS[REWARD]
+        print(f"  REPRODUCTION+: training against the '{REWARD}' reward "
+              f"instead of the paper's +1/0")
 
     input_dim = train_env.n_features
     print(f"  Loaded: train={train_env.X.shape}, test={test_env.X.shape}")
@@ -696,7 +721,8 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
                       n_epochs=N_EPOCHS, n_workers=N_WORKERS,
                       balanced_sampling=balanced_sampling, seed=SEED,
                       lr_schedule=LR_SCHEDULE, lr_decay=LR_DECAY,
-                      normal_frac=NORMAL_FRAC)
+                      normal_frac=NORMAL_FRAC, grad_clip=GRAD_CLIP,
+                      reward=REWARD)
         model.fit(train_env)
         model.save(model_path)
 
@@ -725,7 +751,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
         "gamma": GAMMA, "lr": LR, "beta": BETA, "batch_size": BATCH_SIZE,
         "effective_batch": T_MAX,   # batch_size is inert - audit finding B-1
         "lr_schedule": LR_SCHEDULE, "lr_decay": LR_DECAY,
-        "normal_frac": NORMAL_FRAC,
+        "normal_frac": NORMAL_FRAC, "grad_clip": GRAD_CLIP, "reward": REWARD,
         "t_max": T_MAX, "n_epochs": N_EPOCHS, "n_workers": N_WORKERS,
         "seed": SEED,
     }
@@ -743,7 +769,7 @@ def run_dataset(name: str, load_existing: bool = False, use_hgso: bool = True,
 
 def main():
     global GAMMA, LR, BETA, BATCH_SIZE, T_MAX, N_EPOCHS, N_WORKERS, SEED
-    global LR_SCHEDULE, LR_DECAY, NORMAL_FRAC
+    global LR_SCHEDULE, LR_DECAY, NORMAL_FRAC, GRAD_CLIP, REWARD
     parser = argparse.ArgumentParser(
         description="A3CAD: A3C with DMNN for network intrusion detection (Dong 2024)")
     parser.add_argument("--dataset", default="nslkdd",
@@ -785,6 +811,15 @@ def main():
                         help="Per-epoch multiplier for --lr_schedule exp. "
                              "Larger decays more SLOWLY (0.97 is far gentler "
                              "than 0.9).")
+    parser.add_argument("--grad_clip",   type=float, default=GRAD_CLIP,
+                        help="REPRODUCTION+ when changed. Gradient-norm clip; "
+                             "5.0 is the faithful value. DRL-IDS uses 0.8 and "
+                             "is the only model not bimodal on UNSW-official.")
+    parser.add_argument("--reward",      choices=["a3cad", "ppo"],
+                        default="a3cad",
+                        help="REPRODUCTION+ when changed. 'a3cad' is the "
+                             "paper's class-blind +1/0; 'ppo' is DRL-IDS's "
+                             "asymmetric four-case reward.")
     parser.add_argument("--normal_frac", type=float, default=1.0,
                         help="REPRODUCTION+. Keep only this fraction of the "
                              "MAJORITY class each epoch (0.1 = 10 percent), "
@@ -802,6 +837,8 @@ def main():
     N_EPOCHS, N_WORKERS  = args.n_epochs, args.n_workers
     LR_SCHEDULE, LR_DECAY = args.lr_schedule, args.lr_decay
     NORMAL_FRAC          = args.normal_frac
+    GRAD_CLIP            = args.grad_clip
+    REWARD               = args.reward
     SEED                 = args.seed
 
     use_hgso = not args.no_hgso

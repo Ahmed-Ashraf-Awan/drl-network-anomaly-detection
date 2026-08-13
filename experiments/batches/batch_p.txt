@@ -1,0 +1,58 @@
+# Phase P -- WHY is DRL-IDS the only model not bimodal on UNSW-official?
+#            (est. ~10 h, 20 runs)
+#
+# Measured seed spreads on UNSW-official:
+#   DQL      sd 0.1381, 2 of 5 seeds in a low mode
+#   A3CAD    sd 0.1361, 2 of 5
+#   DRL-IDS  sd 0.0027, 0 of 3        <- ~50x tighter, no low mode
+#
+# The entropy hypothesis is already DEAD: DRL-IDS's entropy coefficient is
+# 1e-6 against A3CAD's 0.01 -- ten thousand times SMALLER -- so its stability
+# cannot come from a larger exploration bonus.
+#
+# Four candidate mechanisms remain. Each is applied to A3CAD on UNSW-official,
+# one at a time, 5 seeds per arm, against the 5-seed faithful baseline
+# (0.6131 +/- 0.1361, 2 of 5 low). The outcome measure is HOW MANY SEEDS FALL
+# INTO THE LOW MODE, not the mean -- a bimodal failure cannot be read off an
+# average, which is why 5 seeds and not 3.
+#
+# Only one arm can be run per hypothesis here; if two arms both fix it, the
+# experiment does not separate them and that will be said.
+
+# ---- Arm A: gradient BATCH. DRL-IDS takes 7,680 samples per update against
+#      A3CAD's t_max=5 -- a 1,536x difference, the largest single gap between
+#      them. Large-batch gradients are far less noisy, which is the most
+#      plausible stability mechanism on the list.
+PY a3cad.py --dataset unsw_official --t_max 64 --seed 1 --n_workers 12 --notes "P/A: t_max 64 (13x the faithful 5). DRL-IDS uses 7680 samples per update vs A3CAD's 5; testing whether gradient batch explains its stability. Baseline 0.6131 +/- 0.1361, 2 of 5 seeds low"
+PY a3cad.py --dataset unsw_official --t_max 64 --seed 2 --n_workers 12 --notes "P/A: t_max 64, seed 2 of 5"
+PY a3cad.py --dataset unsw_official --t_max 64 --seed 3 --n_workers 12 --notes "P/A: t_max 64, seed 3 of 5"
+PY a3cad.py --dataset unsw_official --t_max 64 --seed 4 --n_workers 12 --notes "P/A: t_max 64, seed 4 of 5"
+PY a3cad.py --dataset unsw_official --t_max 64 --seed 5 --n_workers 12 --notes "P/A: t_max 64, seed 5 of 5"
+
+# ---- Arm B: gradient CLIP. DRL-IDS clips at 0.8, A3CAD at 5.0 -- six times
+#      tighter, which bounds how far any single update can move the policy.
+#      This is the closest cheap analogue of PPO's ratio clipping.
+PY a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 1 --n_workers 12 --notes "P/B: grad_clip 0.8, DRL-IDS's value, vs the faithful 5.0. Closest cheap analogue of PPO's ratio clipping"
+PY a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 2 --n_workers 12 --notes "P/B: grad_clip 0.8, seed 2 of 5"
+PY a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 3 --n_workers 12 --notes "P/B: grad_clip 0.8, seed 3 of 5"
+PY a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 4 --n_workers 12 --notes "P/B: grad_clip 0.8, seed 4 of 5"
+PY a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 5 --n_workers 12 --notes "P/B: grad_clip 0.8, seed 5 of 5"
+
+# ---- Arm C: class-aware REWARD. DRL-IDS's asymmetric four-case reward is the
+#      only one of the four that is not class-blind, and Decision 92 showed
+#      that is why it survives AWID. Does it also confer UNSW stability?
+PY a3cad.py --dataset unsw_official --reward ppo --seed 1 --n_workers 12 --notes "P/C: DRL-IDS's asymmetric four-case reward instead of the paper's +1/0. The only non-class-blind reward of the four"
+PY a3cad.py --dataset unsw_official --reward ppo --seed 2 --n_workers 12 --notes "P/C: ppo reward, seed 2 of 5"
+PY a3cad.py --dataset unsw_official --reward ppo --seed 3 --n_workers 12 --notes "P/C: ppo reward, seed 3 of 5"
+PY a3cad.py --dataset unsw_official --reward ppo --seed 4 --n_workers 12 --notes "P/C: ppo reward, seed 4 of 5"
+PY a3cad.py --dataset unsw_official --reward ppo --seed 5 --n_workers 12 --notes "P/C: ppo reward, seed 5 of 5"
+
+# ---- Arm D: LEARNING-RATE anneal. DRL-IDS anneals linearly to zero; A3CAD
+#      holds its rate constant. Already measured on NSL-KDD, where it HURTS
+#      (0.7663 vs 0.7782) -- but NSL-KDD is not bimodal, so that says nothing
+#      about stability. Included to complete the set rather than from hope.
+PY a3cad.py --dataset unsw_official --lr_schedule linear --seed 1 --n_workers 12 --notes "P/D: linear LR anneal, DRL-IDS's schedule. Hurts on NSL-KDD (0.7663 vs 0.7782) but NSL-KDD is not bimodal, so stability is a separate question"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --seed 2 --n_workers 12 --notes "P/D: linear LR anneal, seed 2 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --seed 3 --n_workers 12 --notes "P/D: linear LR anneal, seed 3 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --seed 4 --n_workers 12 --notes "P/D: linear LR anneal, seed 4 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --seed 5 --n_workers 12 --notes "P/D: linear LR anneal, seed 5 of 5"
