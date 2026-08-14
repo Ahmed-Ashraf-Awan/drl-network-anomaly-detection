@@ -1,0 +1,22 @@
+# Phase R -- does step-limiting stabilise AWID's best result? (~7 h)
+#
+# AWID's normal_frac 0.2 gave the highest macro-recall this project has seen
+# (0.7070) and then FAILED replication: 5 seeds gave 0.7070 / 0.6346 / 0.3661 /
+# 0.6463 / 0.6694, mean 0.6047 +/- 0.1362, with one seed collapsing entirely
+# (Decision 90). That spread is bimodality by another name -- the same
+# signature that Decisions 98 and 100 showed is an UPDATE-MAGNITUDE problem on
+# UNSW, and that every step-limiter there fixed completely.
+#
+# The prediction is specific and falsifiable: adding the linear LR anneal --
+# the single best step-limiter on UNSW -- should collapse that 0.1362 spread
+# and hold the result near the good mode. If AWID's variance has a different
+# cause, it will not.
+#
+# Judge on MACRO-RECALL (trivial accuracy is 0.9221 and beats a working
+# detector) and on how many seeds fall into the low mode.
+
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 1 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR anneal, seed 1 of 5. Without the anneal: macro 0.6047 +/- 0.1362, 1 of 5 seeds collapsed. Prediction from Decisions 98/100: the anneal removes the spread"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 2 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR, seed 2 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 3 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR, seed 3 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 4 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR, seed 4 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 5 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR, seed 5 of 5"
