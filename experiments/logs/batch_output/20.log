@@ -1,0 +1,34 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --lr_schedule linear --seed 5 --n_workers 12 --notes "P/D: linear LR anneal, seed 5 of 5"
+
+
+============================================================
+  A3CAD -- UNSW_OFFICIAL  [HGSO features]
+============================================================
+  Loaded: train=(175341, 77), test=(82332, 77)
+  Input dim: 77 (HGSO features)
+  Training A3CAD | input_dim=77 | n_classes=10 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  Epoch  1/10 | loss=0.1268 | R=0.696 | H=1.298 (56.4% of max) | maxp=0.606 | |adv|=0.253 | V=0.69+/-0.28
+  Epoch  2/10 | loss=0.0500 | R=0.756 | H=0.572 (24.8% of max) | maxp=0.838 | |adv|=0.248 | V=0.76+/-0.25
+  Epoch  3/10 | loss=-0.0144 | R=0.760 | H=0.306 (13.3% of max) | maxp=0.910 | |adv|=0.239 | V=0.76+/-0.26
+  Epoch  4/10 | loss=-0.0179 | R=0.766 | H=0.099 ( 4.3% of max) | maxp=0.966 | |adv|=0.234 | V=0.77+/-0.26
+  Epoch  5/10 | loss=-0.0025 | R=0.769 | H=0.044 ( 1.9% of max) | maxp=0.984 | |adv|=0.230 | V=0.77+/-0.26
+  Epoch  6/10 | loss=-0.0341 | R=0.767 | H=0.027 ( 1.2% of max) | maxp=0.990 | |adv|=0.224 | V=0.77+/-0.26
+  Epoch  7/10 | loss=-0.0373 | R=0.763 | H=0.019 ( 0.8% of max) | maxp=0.993 | |adv|=0.218 | V=0.76+/-0.27
+  Epoch  8/10 | loss=-0.0362 | R=0.763 | H=0.017 ( 0.8% of max) | maxp=0.993 | |adv|=0.214 | V=0.76+/-0.27
+  Epoch  9/10 | loss=-0.0373 | R=0.769 | H=0.017 ( 0.7% of max) | maxp=0.994 | |adv|=0.210 | V=0.77+/-0.27
+  Epoch 10/10 | loss=-0.0258 | R=0.777 | H=0.016 ( 0.7% of max) | maxp=0.994 | |adv|=0.209 | V=0.78+/-0.26
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_model.pt
+  Evaluating on test set...
+
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.7461
+    Precision : 0.7750
+    Recall    : 0.7461
+    F1-Score  : 0.7444
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3891  margin +29.7pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_072443__unsw_official_a3cad_a3cad_seed5
+  [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+
+--- stderr ---

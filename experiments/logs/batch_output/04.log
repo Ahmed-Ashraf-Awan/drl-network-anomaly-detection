@@ -1,48 +1,34 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" drl_ids.py --dataset unsw_official --seed 1 --notes "O: DRL-IDS UNSW-official seed 1 of 3. Watch for the 2-of-5 bimodality that DQL and A3CAD both show on this dataset"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --t_max 64 --seed 4 --n_workers 12 --notes "P/A: t_max 64, seed 4 of 5"
 
 
 ============================================================
-  DRL-IDS -- UNSW_OFFICIAL
+  A3CAD -- UNSW_OFFICIAL  [HGSO features]
 ============================================================
-  Loaded: train=(175341, 196), test=(82332, 196)
-  Input dim (preprocessed): 196
-
-  Training DRL-IDS | input_dim=196 | n_classes=10
-  n_env=15 n_steps=512 batch=7680 minibatch=480
-  n_updates=651 total_ts=5,000,000 gamma=0.0 clip=0.2
-  Epoch  1/651 | loss=-0.0425 | R=-0.689 | H=2.276 (98.8% of max) | |adv|=0.728 | clip=0.299 | KL=0.022 | V=-0.63+/-0.08 | ts=7,680 lr=0.002100
-  Epoch 32/651 | loss=0.0088 | R=0.362 | H=0.044 ( 1.9% of max) | |adv|=0.671 | clip=0.034 | KL=0.037 | V=0.36+/-0.43 | ts=245,760 lr=0.002000
-  Epoch 64/651 | loss=0.0031 | R=0.362 | H=0.032 ( 1.4% of max) | |adv|=0.679 | clip=0.023 | KL=0.021 | V=0.36+/-0.44 | ts=491,520 lr=0.001897
-  Epoch 96/651 | loss=0.0026 | R=0.385 | H=0.029 ( 1.3% of max) | |adv|=0.672 | clip=0.019 | KL=0.009 | V=0.39+/-0.43 | ts=737,280 lr=0.001794
-  Epoch 128/651 | loss=0.0095 | R=0.364 | H=0.025 ( 1.1% of max) | |adv|=0.670 | clip=0.022 | KL=0.012 | V=0.36+/-0.46 | ts=983,040 lr=0.001690
-  Epoch 160/651 | loss=0.0028 | R=0.381 | H=0.021 ( 0.9% of max) | |adv|=0.657 | clip=0.014 | KL=0.008 | V=0.38+/-0.44 | ts=1,228,800 lr=0.001587
-  Epoch 192/651 | loss=0.0007 | R=0.381 | H=0.021 ( 0.9% of max) | |adv|=0.658 | clip=0.013 | KL=0.006 | V=0.38+/-0.45 | ts=1,474,560 lr=0.001484
-  Epoch 224/651 | loss=0.0016 | R=0.377 | H=0.020 ( 0.9% of max) | |adv|=0.650 | clip=0.013 | KL=0.007 | V=0.38+/-0.46 | ts=1,720,320 lr=0.001381
-  Epoch 256/651 | loss=0.0064 | R=0.367 | H=0.017 ( 0.7% of max) | |adv|=0.666 | clip=0.015 | KL=0.009 | V=0.36+/-0.47 | ts=1,966,080 lr=0.001277
-  Epoch 288/651 | loss=-0.0000 | R=0.383 | H=0.017 ( 0.7% of max) | |adv|=0.637 | clip=0.015 | KL=0.012 | V=0.38+/-0.47 | ts=2,211,840 lr=0.001174
-  Epoch 320/651 | loss=0.0022 | R=0.386 | H=0.014 ( 0.6% of max) | |adv|=0.637 | clip=0.013 | KL=0.008 | V=0.38+/-0.46 | ts=2,457,600 lr=0.001071
-  Epoch 352/651 | loss=0.0017 | R=0.365 | H=0.015 ( 0.7% of max) | |adv|=0.654 | clip=0.011 | KL=0.007 | V=0.37+/-0.47 | ts=2,703,360 lr=0.000968
-  Epoch 384/651 | loss=0.0017 | R=0.385 | H=0.016 ( 0.7% of max) | |adv|=0.633 | clip=0.015 | KL=0.009 | V=0.39+/-0.47 | ts=2,949,120 lr=0.000865
-  Epoch 416/651 | loss=0.0007 | R=0.400 | H=0.016 ( 0.7% of max) | |adv|=0.629 | clip=0.011 | KL=0.007 | V=0.40+/-0.47 | ts=3,194,880 lr=0.000761
-  Epoch 448/651 | loss=0.0004 | R=0.366 | H=0.019 ( 0.8% of max) | |adv|=0.641 | clip=0.016 | KL=0.007 | V=0.37+/-0.47 | ts=3,440,640 lr=0.000658
-  Epoch 480/651 | loss=-0.0001 | R=0.384 | H=0.016 ( 0.7% of max) | |adv|=0.642 | clip=0.010 | KL=0.002 | V=0.38+/-0.46 | ts=3,686,400 lr=0.000555
-  Epoch 512/651 | loss=-0.0007 | R=0.396 | H=0.015 ( 0.6% of max) | |adv|=0.637 | clip=0.010 | KL=0.003 | V=0.40+/-0.47 | ts=3,932,160 lr=0.000452
-  Epoch 544/651 | loss=-0.0006 | R=0.380 | H=0.013 ( 0.5% of max) | |adv|=0.631 | clip=0.005 | KL=0.002 | V=0.38+/-0.47 | ts=4,177,920 lr=0.000348
-  Epoch 576/651 | loss=-0.0006 | R=0.386 | H=0.016 ( 0.7% of max) | |adv|=0.628 | clip=0.008 | KL=0.002 | V=0.39+/-0.46 | ts=4,423,680 lr=0.000245
-  Epoch 608/651 | loss=-0.0004 | R=0.372 | H=0.014 ( 0.6% of max) | |adv|=0.632 | clip=0.005 | KL=0.001 | V=0.37+/-0.47 | ts=4,669,440 lr=0.000142
-  Epoch 640/651 | loss=-0.0009 | R=0.385 | H=0.013 ( 0.5% of max) | |adv|=0.624 | clip=0.004 | KL=0.001 | V=0.39+/-0.47 | ts=4,915,200 lr=0.000039
-  DRL-IDS training complete.
-  Saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_drlids\drlids_model.pt
+  Loaded: train=(175341, 77), test=(82332, 77)
+  Input dim: 77 (HGSO features)
+  Training A3CAD | input_dim=77 | n_classes=10 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=64 epochs=10
+  Epoch  1/10 | loss=0.4872 | R=0.516 | H=1.385 (60.2% of max) | maxp=0.535 | |adv|=0.296 | V=0.51+/-0.33
+  Epoch  2/10 | loss=0.4020 | R=0.689 | H=1.161 (50.4% of max) | maxp=0.628 | |adv|=0.287 | V=0.68+/-0.30
+  Epoch  3/10 | loss=0.3698 | R=0.696 | H=1.081 (46.9% of max) | maxp=0.674 | |adv|=0.264 | V=0.69+/-0.30
+  Epoch  4/10 | loss=0.3691 | R=0.708 | H=0.820 (35.6% of max) | maxp=0.752 | |adv|=0.267 | V=0.71+/-0.30
+  Epoch  5/10 | loss=0.3117 | R=0.723 | H=0.384 (16.7% of max) | maxp=0.895 | |adv|=0.252 | V=0.72+/-0.30
+  Epoch  6/10 | loss=0.2679 | R=0.727 | H=0.223 ( 9.7% of max) | maxp=0.941 | |adv|=0.245 | V=0.73+/-0.29
+  Epoch  7/10 | loss=0.2708 | R=0.730 | H=0.156 ( 6.8% of max) | maxp=0.956 | |adv|=0.245 | V=0.73+/-0.29
+  Epoch  8/10 | loss=0.2338 | R=0.736 | H=0.211 ( 9.2% of max) | maxp=0.940 | |adv|=0.248 | V=0.74+/-0.28
+  Epoch  9/10 | loss=0.2095 | R=0.748 | H=0.243 (10.5% of max) | maxp=0.929 | |adv|=0.254 | V=0.75+/-0.27
+  Epoch 10/10 | loss=0.2297 | R=0.755 | H=0.257 (11.2% of max) | maxp=0.923 | |adv|=0.250 | V=0.76+/-0.26
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed4\a3cad_model.pt
   Evaluating on test set...
 
   Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.6969
-    Precision : 0.7884
-    Recall    : 0.6969
-    F1-Score  : 0.7049
-  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_drlids\drlids_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.3840  margin +24.7pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_drlids\20260813_064142__unsw_official_drlids_no_lgbm
+    Accuracy  : 0.7212
+    Precision : 0.7486
+    Recall    : 0.7212
+    F1-Score  : 0.7203
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed4\a3cad_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3651  margin +27.2pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260813_235059__unsw_official_a3cad_a3cad_seed4
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

@@ -1,4 +1,4 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --beta 0.1 --seed 5 --n_workers 12 --notes "K5b: seed 5 of 5 at beta=0.1"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --grad_clip 0.8 --seed 5 --n_workers 12 --notes "P/B: grad_clip 0.8, seed 5 of 5"
 
 
 ============================================================
@@ -7,28 +7,28 @@ $ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\pyt
   Loaded: train=(175341, 77), test=(82332, 77)
   Input dim: 77 (HGSO features)
   Training A3CAD | input_dim=77 | n_classes=10 | workers=12
-  gamma=0.0 lr=0.001 beta=0.1 t_max=5 epochs=10
-  Epoch  1/10 | loss=-0.0746 | R=0.675 | H=2.255 (97.9% of max) | maxp=0.177 | |adv|=0.242 | V=0.67+/-0.29
-  Epoch  2/10 | loss=-0.0743 | R=0.745 | H=2.239 (97.3% of max) | maxp=0.193 | |adv|=0.252 | V=0.74+/-0.25
-  Epoch  3/10 | loss=-0.0792 | R=0.756 | H=2.215 (96.2% of max) | maxp=0.210 | |adv|=0.248 | V=0.76+/-0.25
-  Epoch  4/10 | loss=-0.0832 | R=0.759 | H=2.189 (95.1% of max) | maxp=0.224 | |adv|=0.246 | V=0.76+/-0.24
-  Epoch  5/10 | loss=-0.0845 | R=0.757 | H=2.130 (92.5% of max) | maxp=0.254 | |adv|=0.247 | V=0.76+/-0.25
-  Epoch  6/10 | loss=-0.0861 | R=0.755 | H=2.094 (91.0% of max) | maxp=0.268 | |adv|=0.248 | V=0.76+/-0.25
-  Epoch  7/10 | loss=-0.0936 | R=0.749 | H=2.035 (88.4% of max) | maxp=0.294 | |adv|=0.249 | V=0.75+/-0.25
-  Epoch  8/10 | loss=-0.1169 | R=0.741 | H=1.791 (77.8% of max) | maxp=0.380 | |adv|=0.247 | V=0.74+/-0.26
-  Epoch  9/10 | loss=-0.1203 | R=0.744 | H=1.586 (68.9% of max) | maxp=0.438 | |adv|=0.248 | V=0.74+/-0.26
-  Epoch 10/10 | loss=-0.1507 | R=0.741 | H=1.487 (64.6% of max) | maxp=0.465 | |adv|=0.249 | V=0.74+/-0.27
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  Epoch  1/10 | loss=0.1391 | R=0.700 | H=1.481 (64.3% of max) | maxp=0.536 | |adv|=0.242 | V=0.69+/-0.30
+  Epoch  2/10 | loss=0.0594 | R=0.742 | H=0.922 (40.1% of max) | maxp=0.712 | |adv|=0.236 | V=0.75+/-0.28
+  Epoch  3/10 | loss=0.0611 | R=0.746 | H=0.876 (38.1% of max) | maxp=0.723 | |adv|=0.230 | V=0.75+/-0.29
+  Epoch  4/10 | loss=0.0614 | R=0.741 | H=0.795 (34.5% of max) | maxp=0.753 | |adv|=0.228 | V=0.74+/-0.29
+  Epoch  5/10 | loss=0.0282 | R=0.746 | H=0.449 (19.5% of max) | maxp=0.862 | |adv|=0.231 | V=0.75+/-0.29
+  Epoch  6/10 | loss=0.0233 | R=0.750 | H=0.334 (14.5% of max) | maxp=0.898 | |adv|=0.229 | V=0.76+/-0.28
+  Epoch  7/10 | loss=-0.0069 | R=0.755 | H=0.138 ( 6.0% of max) | maxp=0.956 | |adv|=0.227 | V=0.76+/-0.28
+  Epoch  8/10 | loss=-0.0051 | R=0.753 | H=0.052 ( 2.3% of max) | maxp=0.981 | |adv|=0.221 | V=0.75+/-0.29
+  Epoch  9/10 | loss=0.0217 | R=0.756 | H=0.040 ( 1.8% of max) | maxp=0.985 | |adv|=0.218 | V=0.76+/-0.29
+  Epoch 10/10 | loss=0.0535 | R=0.754 | H=0.039 ( 1.7% of max) | maxp=0.985 | |adv|=0.216 | V=0.75+/-0.29
   Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_model.pt
   Evaluating on test set...
 
   Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.7100
-    Precision : 0.7567
-    Recall    : 0.7100
-    F1-Score  : 0.7116
+    Accuracy  : 0.7426
+    Precision : 0.7579
+    Recall    : 0.7426
+    F1-Score  : 0.7342
   Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.3682  margin +26.1pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260811_233858__unsw_official_a3cad_a3cad_seed5
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3750  margin +29.3pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_023522__unsw_official_a3cad_a3cad_seed5
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

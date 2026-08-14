@@ -1,0 +1,35 @@
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --reward ppo --seed 1 --n_workers 12 --notes "P/C: DRL-IDS's asymmetric four-case reward instead of the paper's +1/0. The only non-class-blind reward of the four"
+
+
+============================================================
+  A3CAD -- UNSW_OFFICIAL  [HGSO features]
+============================================================
+  REPRODUCTION+: training against the 'ppo' reward instead of the paper's +1/0
+  Loaded: train=(175341, 77), test=(82332, 77)
+  Input dim: 77 (HGSO features)
+  Training A3CAD | input_dim=77 | n_classes=10 | workers=12
+  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  Epoch  1/10 | loss=0.4834 | R=0.243 | H=0.955 (41.5% of max) | maxp=0.700 | |adv|=0.461 | V=0.24+/-0.46
+  Epoch  2/10 | loss=0.3869 | R=0.318 | H=0.322 (14.0% of max) | maxp=0.911 | |adv|=0.441 | V=0.33+/-0.45
+  Epoch  3/10 | loss=0.2953 | R=0.320 | H=0.071 ( 3.1% of max) | maxp=0.979 | |adv|=0.429 | V=0.33+/-0.47
+  Epoch  4/10 | loss=0.0894 | R=0.300 | H=0.048 ( 2.1% of max) | maxp=0.985 | |adv|=0.421 | V=0.31+/-0.49
+  Epoch  5/10 | loss=0.0391 | R=0.301 | H=0.021 ( 0.9% of max) | maxp=0.993 | |adv|=0.415 | V=0.31+/-0.49
+  Epoch  6/10 | loss=0.0474 | R=0.301 | H=0.017 ( 0.8% of max) | maxp=0.994 | |adv|=0.411 | V=0.31+/-0.50
+  Epoch  7/10 | loss=0.0590 | R=0.299 | H=0.014 ( 0.6% of max) | maxp=0.995 | |adv|=0.406 | V=0.31+/-0.50
+  Epoch  8/10 | loss=0.0593 | R=0.301 | H=0.011 ( 0.5% of max) | maxp=0.996 | |adv|=0.408 | V=0.31+/-0.50
+  Epoch  9/10 | loss=0.0727 | R=0.303 | H=0.012 ( 0.5% of max) | maxp=0.995 | |adv|=0.408 | V=0.31+/-0.50
+  Epoch 10/10 | loss=0.1280 | R=-0.062 | H=0.012 ( 0.5% of max) | maxp=0.995 | |adv|=0.409 | V=-0.06+/-0.55
+  Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_model.pt
+  Evaluating on test set...
+
+  Results on UNSW_OFFICIAL test set:
+    Accuracy  : 0.5154
+    Precision : 0.5057
+    Recall    : 0.5154
+    F1-Score  : 0.4773
+  Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_result.pkl
+  [run_logger] trivial baseline 0.4494  macro-recall 0.2789  margin +6.6pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_030403__unsw_official_a3cad_a3cad_seed1
+  [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
+
+--- stderr ---
