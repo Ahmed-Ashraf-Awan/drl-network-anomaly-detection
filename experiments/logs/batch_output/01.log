@@ -1,4 +1,4 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --t_max 64 --seed 1 --n_workers 12 --notes "P/A: t_max 64 (13x the faithful 5). DRL-IDS uses 7680 samples per update vs A3CAD's 5; testing whether gradient batch explains its stability. Baseline 0.6131 +/- 0.1361, 2 of 5 seeds low"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 1 --n_workers 12 --notes "Q1: all three step-limiters together. Best single is linear LR 0.7409 +/- 0.0093. If update magnitude is ONE mechanism, stacking should add little"
 
 
 ============================================================
@@ -8,27 +8,27 @@ $ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\pyt
   Input dim: 77 (HGSO features)
   Training A3CAD | input_dim=77 | n_classes=10 | workers=12
   gamma=0.0 lr=0.001 beta=0.01 t_max=64 epochs=10
-  Epoch  1/10 | loss=0.5304 | R=0.362 | H=1.639 (71.2% of max) | maxp=0.452 | |adv|=0.306 | V=0.35+/-0.26
-  Epoch  2/10 | loss=0.3955 | R=0.668 | H=1.227 (53.3% of max) | maxp=0.612 | |adv|=0.287 | V=0.66+/-0.30
-  Epoch  3/10 | loss=0.3712 | R=0.712 | H=0.954 (41.4% of max) | maxp=0.703 | |adv|=0.268 | V=0.71+/-0.30
-  Epoch  4/10 | loss=0.3927 | R=0.719 | H=0.752 (32.7% of max) | maxp=0.773 | |adv|=0.275 | V=0.72+/-0.29
-  Epoch  5/10 | loss=0.3068 | R=0.743 | H=0.392 (17.0% of max) | maxp=0.893 | |adv|=0.260 | V=0.74+/-0.27
-  Epoch  6/10 | loss=0.2576 | R=0.751 | H=0.225 ( 9.8% of max) | maxp=0.941 | |adv|=0.253 | V=0.75+/-0.27
-  Epoch  7/10 | loss=0.2626 | R=0.756 | H=0.209 ( 9.1% of max) | maxp=0.944 | |adv|=0.249 | V=0.76+/-0.26
-  Epoch  8/10 | loss=0.2648 | R=0.760 | H=0.156 ( 6.8% of max) | maxp=0.958 | |adv|=0.253 | V=0.76+/-0.26
-  Epoch  9/10 | loss=0.2665 | R=0.762 | H=0.149 ( 6.5% of max) | maxp=0.960 | |adv|=0.250 | V=0.76+/-0.26
-  Epoch 10/10 | loss=0.2460 | R=0.764 | H=0.147 ( 6.4% of max) | maxp=0.959 | |adv|=0.248 | V=0.76+/-0.26
+  Epoch  1/10 | loss=0.4434 | R=0.392 | H=1.674 (72.7% of max) | maxp=0.423 | |adv|=0.282 | V=0.40+/-0.32
+  Epoch  2/10 | loss=0.3816 | R=0.719 | H=1.172 (50.9% of max) | maxp=0.628 | |adv|=0.279 | V=0.72+/-0.30
+  Epoch  3/10 | loss=0.3427 | R=0.729 | H=1.649 (71.6% of max) | maxp=0.486 | |adv|=0.241 | V=0.73+/-0.30
+  Epoch  4/10 | loss=0.3506 | R=0.747 | H=1.712 (74.4% of max) | maxp=0.464 | |adv|=0.247 | V=0.75+/-0.27
+  Epoch  5/10 | loss=0.3443 | R=0.757 | H=1.804 (78.3% of max) | maxp=0.418 | |adv|=0.240 | V=0.76+/-0.27
+  Epoch  6/10 | loss=0.3363 | R=0.761 | H=1.842 (80.0% of max) | maxp=0.394 | |adv|=0.234 | V=0.76+/-0.26
+  Epoch  7/10 | loss=0.3319 | R=0.766 | H=1.829 (79.5% of max) | maxp=0.398 | |adv|=0.231 | V=0.77+/-0.26
+  Epoch  8/10 | loss=0.3259 | R=0.770 | H=1.825 (79.3% of max) | maxp=0.402 | |adv|=0.228 | V=0.77+/-0.26
+  Epoch  9/10 | loss=0.3221 | R=0.774 | H=1.826 (79.3% of max) | maxp=0.403 | |adv|=0.226 | V=0.77+/-0.26
+  Epoch 10/10 | loss=0.3179 | R=0.778 | H=1.826 (79.3% of max) | maxp=0.404 | |adv|=0.223 | V=0.78+/-0.25
   Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_model.pt
   Evaluating on test set...
 
   Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.7496
-    Precision : 0.7489
-    Recall    : 0.7496
-    F1-Score  : 0.7399
+    Accuracy  : 0.7307
+    Precision : 0.7752
+    Recall    : 0.7307
+    F1-Score  : 0.7336
   Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed1\a3cad_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.3667  margin +30.0pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260813_225602__unsw_official_a3cad_a3cad_seed1
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3740  margin +28.1pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_192837__unsw_official_a3cad_a3cad_seed1
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

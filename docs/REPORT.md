@@ -1076,10 +1076,32 @@ anneal is the *single best* intervention here and is *harmful* on NSL-KDD
 (0.7663 against 0.7782, §6.7). The same knob has opposite signs depending on
 whether the dataset destabilises training in the first place.
 
+**Two follow-ups confirm the single-mechanism reading, both by returning the
+null they were designed to test for.** Stacking all three step-limiters gives
+**0.7314 ± 0.0122** — *0.96pp worse* than the best one alone (p=0.203). Four
+independent mechanisms would have compounded; four routes to the same mechanism
+do not. And applying the one untried step-limiter to NSL-KDD, where nothing is
+bimodal, gives **−1.67pp (p=0.212)** — no benefit, a small cost.
+
+The pattern is consistent in both directions:
+
+| | UNSW-official (2 of 5 bimodal) | NSL-KDD (never bimodal) |
+|---|---|---|
+| linear LR anneal | **0.7409**, 0 of 5 low | −1.19pp |
+| gradient clip 0.8 | 0.7278, 0 of 5 | −1.67pp |
+| larger `t_max` | 0.7257, 0 of 5 | +0.02pp |
+| entropy weight β | 0.7212, 0 of 5 | — |
+| all three stacked | 0.7314, 0 of 5 | — |
+
+**Step-limiting rescues an unstable dataset and costs a little on a stable
+one** — which is how a variance-reduction mechanism behaves, and not how a
+generic accuracy improvement would.
+
 Two limits, stated plainly. The best of these reaches **0.7409**, against Dong's
 0.9034 — **none of this closes the UNSW gap**, it removes an instability that
 was inflating our own variance. And none of these values is specified by the
-paper, so all four are reproduction+.
+paper, so all are reproduction+; none should be carried to NSL-KDD, where SMOTE
+at 0.7905 remains best.
 
 ---
 

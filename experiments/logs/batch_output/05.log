@@ -1,4 +1,4 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --t_max 64 --seed 5 --n_workers 12 --notes "P/A: t_max 64, seed 5 of 5"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 5 --n_workers 12 --notes "Q1: combined step-limiters, seed 5 of 5"
 
 
 ============================================================
@@ -8,27 +8,27 @@ $ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\pyt
   Input dim: 77 (HGSO features)
   Training A3CAD | input_dim=77 | n_classes=10 | workers=12
   gamma=0.0 lr=0.001 beta=0.01 t_max=64 epochs=10
-  Epoch  1/10 | loss=0.4954 | R=0.496 | H=1.536 (66.7% of max) | maxp=0.483 | |adv|=0.298 | V=0.48+/-0.31
-  Epoch  2/10 | loss=0.4641 | R=0.697 | H=1.191 (51.7% of max) | maxp=0.646 | |adv|=0.289 | V=0.71+/-0.29
-  Epoch  3/10 | loss=0.4323 | R=0.702 | H=1.071 (46.5% of max) | maxp=0.675 | |adv|=0.292 | V=0.69+/-0.28
-  Epoch  4/10 | loss=0.4312 | R=0.720 | H=0.923 (40.1% of max) | maxp=0.728 | |adv|=0.290 | V=0.72+/-0.27
-  Epoch  5/10 | loss=0.2149 | R=0.726 | H=0.287 (12.5% of max) | maxp=0.911 | |adv|=0.262 | V=0.72+/-0.29
-  Epoch  6/10 | loss=0.2504 | R=0.750 | H=0.326 (14.1% of max) | maxp=0.909 | |adv|=0.251 | V=0.75+/-0.27
-  Epoch  7/10 | loss=0.2618 | R=0.759 | H=0.505 (21.9% of max) | maxp=0.858 | |adv|=0.249 | V=0.76+/-0.26
-  Epoch  8/10 | loss=0.2377 | R=0.761 | H=0.426 (18.5% of max) | maxp=0.882 | |adv|=0.250 | V=0.76+/-0.26
-  Epoch  9/10 | loss=0.2319 | R=0.765 | H=0.549 (23.9% of max) | maxp=0.839 | |adv|=0.246 | V=0.77+/-0.26
-  Epoch 10/10 | loss=0.2342 | R=0.765 | H=0.446 (19.4% of max) | maxp=0.872 | |adv|=0.251 | V=0.77+/-0.26
+  Epoch  1/10 | loss=0.4291 | R=0.373 | H=1.746 (75.8% of max) | maxp=0.406 | |adv|=0.282 | V=0.38+/-0.34
+  Epoch  2/10 | loss=0.4049 | R=0.627 | H=1.257 (54.6% of max) | maxp=0.609 | |adv|=0.291 | V=0.63+/-0.32
+  Epoch  3/10 | loss=0.3470 | R=0.729 | H=1.321 (57.4% of max) | maxp=0.601 | |adv|=0.249 | V=0.73+/-0.29
+  Epoch  4/10 | loss=0.3518 | R=0.749 | H=1.613 (70.0% of max) | maxp=0.504 | |adv|=0.247 | V=0.75+/-0.27
+  Epoch  5/10 | loss=0.3454 | R=0.761 | H=1.792 (77.8% of max) | maxp=0.422 | |adv|=0.242 | V=0.76+/-0.26
+  Epoch  6/10 | loss=0.3406 | R=0.767 | H=1.872 (81.3% of max) | maxp=0.373 | |adv|=0.237 | V=0.77+/-0.26
+  Epoch  7/10 | loss=0.3333 | R=0.773 | H=1.887 (82.0% of max) | maxp=0.369 | |adv|=0.231 | V=0.77+/-0.26
+  Epoch  8/10 | loss=0.3271 | R=0.778 | H=1.889 (82.1% of max) | maxp=0.368 | |adv|=0.228 | V=0.78+/-0.25
+  Epoch  9/10 | loss=0.3210 | R=0.780 | H=1.897 (82.4% of max) | maxp=0.365 | |adv|=0.224 | V=0.78+/-0.25
+  Epoch 10/10 | loss=0.3167 | R=0.781 | H=1.902 (82.6% of max) | maxp=0.366 | |adv|=0.222 | V=0.78+/-0.25
   Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_model.pt
   Evaluating on test set...
 
   Results on UNSW_OFFICIAL test set:
-    Accuracy  : 0.7114
-    Precision : 0.7852
-    Recall    : 0.7114
-    F1-Score  : 0.7205
+    Accuracy  : 0.7499
+    Precision : 0.7742
+    Recall    : 0.7499
+    F1-Score  : 0.7465
   Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\unsw_official_a3cad_seed5\a3cad_result.pkl
-  [run_logger] trivial baseline 0.4494  macro-recall 0.3792  margin +26.2pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_000935__unsw_official_a3cad_a3cad_seed5
+  [run_logger] trivial baseline 0.4494  macro-recall 0.3776  margin +30.1pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\unsw_official_a3cad\20260814_204159__unsw_official_a3cad_a3cad_seed5
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---
