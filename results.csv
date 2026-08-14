@@ -38,3 +38,9 @@ unsw_official,[diagnostic] label-ambiguity ceiling,0.9075,,,,,,0,2026-08-06,max 
 nslkdd,[diagnostic] label-ambiguity ceiling,0.9999,,,,,,0,2026-08-06,0.0% duplicate rows -- control for the UNSW figure
 awid,[diagnostic] label-ambiguity ceiling,1.0000,,,,,,0,2026-08-06,0.0% duplicate rows -- control
 unsw_raw,"RandomForest + srcip/dstip, random split",0.9909,,0.9909,,,,1,2026-08-06,"trivial baseline 0.9630 so only +2.8pp; macro-recall 0.5030, LOWER than without IPs"
+unsw_official,"A3CAD + HGSO, linear LR anneal",0.7409,,0.7409,,0.9251,,5,2026-08-14,BEST UNSW A3CAD. reproduction+. 0 of 5 seeds bimodal vs 2 of 5 faithful; sd 15x tighter
+unsw_official,"A3CAD + HGSO, grad_clip 0.8",0.7278,,0.7278,,0.9251,,5,2026-08-14,reproduction+. 0 of 5 bimodal
+unsw_official,"A3CAD + HGSO, t_max 64",0.7257,,0.7257,,0.9251,,5,2026-08-14,reproduction+. 0 of 5 bimodal
+unsw_official,"A3CAD + HGSO, beta 0.1",0.7212,,0.7212,,0.9251,,5,2026-08-13,reproduction+. 0 of 5 bimodal; entropy 0.002 -> 0.8715
+unsw_official,"A3CAD + HGSO, class-aware reward",0.5951,,0.5951,,0.9251,,5,2026-08-14,reproduction+. WORSE: 3 of 5 bimodal vs 2 of 5 faithful. Reward does not fix update dynamics
+unsw_official,DRL-IDS [11] (3 seeds),0.6994,,0.6994,,0.8591,,3,2026-08-13,the only model NOT bimodal on UNSW: sd 0.0027 vs DQL 0.1381 and A3CAD 0.1361

@@ -1,0 +1,25 @@
+# Phase Q -- can the step-limiters be combined, and do they transfer? (~4 h)
+#
+# Decision 98: on UNSW-official every intervention that bounds or shrinks the
+# policy update removes the bimodality (0 of 5 seeds low), and the best single
+# one is the linear LR anneal at 0.7409 +/- 0.0093. Two questions follow.
+
+# ---- Q1: do they COMBINE, or are they redundant? --------------------------
+# If they act through one mechanism -- update magnitude -- stacking three of
+# them should add little, and that would be evidence FOR the single-mechanism
+# reading of Decision 98. A large gain would be evidence against it.
+PY a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 1 --n_workers 12 --notes "Q1: all three step-limiters together. Best single is linear LR 0.7409 +/- 0.0093. If update magnitude is ONE mechanism, stacking should add little"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 2 --n_workers 12 --notes "Q1: combined step-limiters, seed 2 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 3 --n_workers 12 --notes "Q1: combined step-limiters, seed 3 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 4 --n_workers 12 --notes "Q1: combined step-limiters, seed 4 of 5"
+PY a3cad.py --dataset unsw_official --lr_schedule linear --t_max 64 --grad_clip 0.8 --seed 5 --n_workers 12 --notes "Q1: combined step-limiters, seed 5 of 5"
+
+# ---- Q2: does the untested step-limiter help NSL-KDD? ---------------------
+# On NSL-KDD the LR anneal HURTS (0.7663 vs 0.7782) and t_max is null (+0.02pp).
+# grad_clip is the one step-limiter never tried there. NSL-KDD is not bimodal,
+# so the prediction from Decision 98 is that it does nothing -- which is worth
+# confirming, because a gain would mean the mechanism is not only about
+# stability.
+PY a3cad.py --dataset nslkdd --grad_clip 0.8 --seed 1 --n_workers 12 --notes "Q2: grad_clip 0.8 on NSL-KDD, the one step-limiter never tried there. Decision 98 predicts ~no effect since NSL-KDD is not bimodal. Baseline 0.7782 +/- 0.0044"
+PY a3cad.py --dataset nslkdd --grad_clip 0.8 --seed 2 --n_workers 12 --notes "Q2: grad_clip 0.8 on NSL-KDD, seed 2 of 3"
+PY a3cad.py --dataset nslkdd --grad_clip 0.8 --seed 3 --n_workers 12 --notes "Q2: grad_clip 0.8 on NSL-KDD, seed 3 of 3"

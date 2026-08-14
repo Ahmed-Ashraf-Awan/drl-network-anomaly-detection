@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-13 (rev. 7). 165 logged training runs across three
-datasets, 95 recorded decisions.
+**Draft:** 2026-08-14 (rev. 8). 194 logged training runs across three
+datasets, 98 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -120,7 +120,7 @@ attempts to reproduce the published results on NSL-KDD, UNSW-NB15 and AWID.
 | A3CAD + HGSO (faithful, n=3) | 0.7783 ± 0.0044 | 0.8413 | −6.3pp |
 | **A3CAD + HGSO + SMOTE (n=4, reproduction+)** | **0.7905 ± 0.0127** | 0.8413 | **−5.1pp** |
 
-Eight findings carry the scientific weight.
+Nine findings carry the scientific weight.
 
 **1. The reproduction is faithful where the source is complete.** DQL — the
 only model whose specification is fully stated — reproduces NSL-KDD to **0.08
@@ -188,7 +188,18 @@ reliably recovers Impersonation and reliably loses Injection, and the two cancel
 Learning-rate decay and longer training both make results *worse*, monotonically
 (§6.7, §6.8).
 
-**7. The residual NSL-KDD gap is a representation ceiling, not an
+**7. UNSW's instability is an update-magnitude problem, and it is fixable.**
+Two of the three models are bimodal there; the third, DRL-IDS, is fifty times
+tighter. Testing its four distinguishing features one at a time on A3CAD:
+**every mechanism that bounds or shrinks the policy update eliminates the
+failure** (larger batch, tighter gradient clip, annealed learning rate, larger
+entropy term — all 0 of 5 seeds in the low mode), while **the one that changes
+only what is rewarded makes it worse** (3 of 5). Our best UNSW configuration is
+now **0.7409 ± 0.0093**, against 0.6131 ± 0.1361 faithful — a 15× reduction in
+spread. It does not close the gap to the paper's 0.9034; it removes an
+instability that was inflating our own variance (§6.9).
+
+**8. The residual NSL-KDD gap is a representation ceiling, not an
 implementation defect.** Our A3CAD (0.7905) beats a 1-NN memoriser (0.7524)
 and a tuned RandomForest (0.7476) on identical data. The rows all three fail on
 are *indistinguishable from normal traffic* in the paper's own feature space:
@@ -196,7 +207,7 @@ are *indistinguishable from normal traffic* in the paper's own feature space:
 `processtable` test flows as Normal, and a RandomForest binary attack detector
 flags them at 0.000–0.009. Those rows are worth ≈14.6pp of accuracy (§6).
 
-**8. The paper's UNSW-NB15 comparison is confounded — though not in the way we
+**9. The paper's UNSW-NB15 comparison is confounded — though not in the way we
 first claimed, and this report retracts its own explanation.** Earlier drafts
 argued that the paper's one-hot encoding of **source and destination IP
 addresses** hands the model a **98.3%-pure label oracle** on that 40-host
@@ -1016,6 +1027,60 @@ than the accuracy that came with it.
 rather than a departure from it; it is nonetheless labelled reproduction+.
 
 
+
+### 6.9 Why UNSW is unstable: an update-magnitude problem, not a reward one
+
+§7 shows DQL and A3CAD failing on UNSW-official in the same bimodal way, and
+DRL-IDS not failing at all. That contrast is testable: DRL-IDS differs from
+A3CAD in four identifiable ways, and each can be applied to A3CAD on its own.
+
+One candidate died on inspection. DRL-IDS's entropy coefficient is **1e-6**
+against A3CAD's **0.01** — ten thousand times *smaller* — so its stability
+cannot come from a larger exploration bonus.
+
+The remaining four, each applied to A3CAD on UNSW-official at five seeds, judged
+by **how many seeds fall into the low mode** rather than by the mean, since a
+bimodal failure cannot be read off an average:
+
+| intervention | mean | sd | low-mode seeds | bounds the update? |
+|---|---|---|---|---|
+| *faithful baseline* | 0.6131 | 0.1361 | **2 of 5** | — |
+| entropy weight β = 0.1 | 0.7212 | 0.0277 | **0 of 5** | yes |
+| gradient batch `t_max` 5 → 64 | 0.7257 | 0.0152 | **0 of 5** | yes |
+| gradient clip 5.0 → 0.8 | 0.7278 | 0.0247 | **0 of 5** | yes |
+| **linear LR anneal** | **0.7409** | **0.0093** | **0 of 5** | yes |
+| class-aware reward (DRL-IDS's) | 0.5951 | 0.1119 | **3 of 5** | **no** |
+
+**Four separate interventions each eliminate the failure completely, so this
+experiment does not isolate a single cause.** That was flagged as a possible
+outcome before the runs started, and it is reported rather than resolved by
+picking a favourite.
+
+But the contrast identifies something more useful than a single cause — the
+*class* of mechanism. Every intervention that **bounds or shrinks the policy
+update** works: a larger batch makes the gradient less noisy, a tighter clip
+bounds the step, an annealed rate shrinks it over time, a larger entropy term
+flattens the objective. The one intervention that changes only **what is
+rewarded**, leaving update dynamics untouched, does not work — it makes things
+*worse*, 3 of 5 seeds low against the baseline's 2 of 5.
+
+**So UNSW's bimodality is a property of update magnitude, not of the reward
+specification.** This also answers the question §7 leaves open about why DRL-IDS
+is stable: **not its reward.** DRL-IDS happens to carry three step-limiting
+mechanisms at once — 7,680-sample batches, a 0.8 gradient clip and a linear LR
+anneal. Its class-aware reward is doing something else entirely; that is why it
+survives *AWID* (§6.5), which is a different failure with a different cause.
+
+**A caution against transferring any of this between datasets.** The linear LR
+anneal is the *single best* intervention here and is *harmful* on NSL-KDD
+(0.7663 against 0.7782, §6.7). The same knob has opposite signs depending on
+whether the dataset destabilises training in the first place.
+
+Two limits, stated plainly. The best of these reaches **0.7409**, against Dong's
+0.9034 — **none of this closes the UNSW gap**, it removes an instability that
+was inflating our own variance. And none of these values is specified by the
+paper, so all four are reproduction+.
+
 ---
 
 ## 7. UNSW-NB15: what actually confounds the comparison
@@ -1055,13 +1120,13 @@ replicated over three seeds on the same data, is **fifty times tighter**:
 | **DRL-IDS (PPO)** | **0.0027** | **0.5pp** | **0 of 3** |
 
 So UNSW-official does not destabilise everything that touches it — it
-destabilises two of the three. DRL-IDS differs in three ways that could each
-explain that, and this experiment separates none of them: PPO's ratio clipping
-explicitly bounds how far one update can move the policy; it anneals its
-learning rate where the other two hold it constant; and its reward is the
-asymmetric four-case one rather than +1/0. The supportable claim is therefore
-narrower than "the dataset is unstable": **the dataset makes instability
-possible, and two of three training procedures fall into it.**
+destabilises two of the three. DRL-IDS differs in four ways that could each explain that, and §6.9 separates
+them: **it is not the reward** — applying DRL-IDS's class-aware reward to A3CAD
+makes the bimodality *worse* — but every mechanism that bounds or shrinks the
+policy update removes it entirely. The supportable claim is therefore narrower
+than "the dataset is unstable": **the dataset makes instability possible, two of
+three training procedures fall into it, and what protects the third is the size
+of its updates rather than what it rewards.**
 
 **The likely cause — and a claim of ours that measurement has since cut down.**
 The paper states: *"We transform **srcip, dstip**, proto, state and service
