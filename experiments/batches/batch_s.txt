@@ -1,0 +1,27 @@
+# Phase S -- if AWID needs to ESCAPE rather than to be restrained, does more
+#            exploration pressure help? (~7 h)
+#
+# Decision 102 falsified the step-limiting prediction on AWID: the linear LR
+# anneal took macro-recall from 0.6047 +/- 0.1362 to 0.3115 +/- 0.0843
+# (-29.32pp, p=0.005), with 5 of 5 seeds in the low mode. The reading is that
+# AWID's model sits next to an overwhelmingly attractive majority solution --
+# 90.96% Normal, class-blind reward paying 0.91 to stay there -- and needs
+# LARGE moves to escape, so shrinking the step traps it.
+#
+# That reading makes an opposite prediction, which this tests: an intervention
+# that pushes the policy AWAY from a deterministic solution should help. The
+# entropy bonus is exactly that -- it penalises confident policies directly.
+#
+# Note the asymmetry being tested. On UNSW beta=0.1 worked as a STEP-LIMITER
+# (Decision 91). If it helps here it is doing something different -- providing
+# escape pressure -- and the same knob would be serving opposite functions on
+# the two datasets. That is a strong claim and needs the seeds.
+#
+# Judge on MACRO-RECALL. Baseline to beat: 0.6047 +/- 0.1362 (normal_frac 0.2
+# alone, n=5) and the project's AWID best of 0.6201 (class-balanced, n=1).
+
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 1 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 1 of 5. Tests the ESCAPE reading of Decision 102 -- entropy pressure should help where step-limiting hurt. Baseline macro 0.6047 +/- 0.1362"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 2 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 2 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 3 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 3 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 4 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 4 of 5"
+PY a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 5 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 5 of 5"

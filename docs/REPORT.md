@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-14 (rev. 8). 194 logged training runs across three
-datasets, 98 recorded decisions.
+**Draft:** 2026-08-15 (rev. 9). 207 logged training runs across three
+datasets, 102 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -1096,6 +1096,32 @@ The pattern is consistent in both directions:
 **Step-limiting rescues an unstable dataset and costs a little on a stable
 one** — which is how a variance-reduction mechanism behaves, and not how a
 generic accuracy improvement would.
+
+**And on AWID it is actively destructive, which was predicted not to be and is
+the sharpest caution in this report.** AWID's best configuration shows the same
+high-variance signature (macro-recall 0.6047 ± 0.1362, one seed of five
+collapsing), so the linear LR anneal — the single most effective intervention
+on UNSW — was expected to steady it. Instead:
+
+| AWID, `normal_frac` 0.2 | macro-recall | seeds in the low mode |
+|---|---|---|
+| without the anneal | **0.6047 ± 0.1362** | 1 of 5 |
+| with the anneal | **0.3115 ± 0.0843** | **5 of 5** |
+
+**−29.32pp, p = 0.005**, with one seed collapsing entirely to the all-Normal
+solution. The reading — offered as a reading, not as established fact — is that
+the two datasets need opposite things. UNSW's failure is *overshoot*: updates
+are too large and bounding the step keeps the policy out of a wrong basin.
+AWID's model starts adjacent to an overwhelmingly attractive majority solution
+(90.96% Normal, and a class-blind reward paying 0.91 to sit in it, §6.5) and
+needs *large* moves to escape; annealing the rate toward zero freezes it where
+it already is. **Preventing overshoot and enabling escape are opposite needs,
+and the same knob serves one while sabotaging the other.**
+
+A reader who saw only the UNSW result would reasonably conclude the anneal is
+simply a good idea. It is not — it is dataset-specific, and this is the fourth
+independent demonstration in this report that remedies do not transfer between
+these three datasets.
 
 Two limits, stated plainly. The best of these reaches **0.7409**, against Dong's
 0.9034 — **none of this closes the UNSW gap**, it removes an instability that
