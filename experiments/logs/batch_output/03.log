@@ -1,4 +1,4 @@
-$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --lr_schedule linear --seed 3 --n_workers 12 --notes "R: AWID normal_frac 0.2 + linear LR, seed 3 of 5"
+$ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\python.exe" a3cad.py --dataset awid --no_hgso --normal_frac 0.2 --beta 0.1 --seed 3 --n_workers 12 --notes "S: AWID normal_frac 0.2 + beta 0.1, seed 3 of 5"
 
 
 ============================================================
@@ -7,29 +7,29 @@ $ "C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\venv\Scripts\pyt
   Loaded: train=(1795575, 49), test=(575643, 49)
   Input dim: 49 (preprocessed features (no HGSO))
   Training A3CAD | input_dim=49 | n_classes=4 | workers=12
-  gamma=0.0 lr=0.001 beta=0.01 t_max=5 epochs=10
+  gamma=0.0 lr=0.001 beta=0.1 t_max=5 epochs=10
   majority undersampling: keeping 20% -> 489,023 rows/epoch, majority share 0.6679
-  Epoch  1/10 | loss=0.0157 | R=0.969 | H=0.965 (69.6% of max) | maxp=0.619 | |adv|=0.062 | V=0.97+/-0.05
-  Epoch  2/10 | loss=-0.0135 | R=0.987 | H=0.382 (27.6% of max) | maxp=0.863 | |adv|=0.039 | V=0.99+/-0.03
-  Epoch  3/10 | loss=-0.0301 | R=0.990 | H=0.040 ( 2.9% of max) | maxp=0.988 | |adv|=0.033 | V=0.99+/-0.03
-  Epoch  4/10 | loss=-0.0223 | R=0.990 | H=0.015 ( 1.1% of max) | maxp=0.995 | |adv|=0.027 | V=0.99+/-0.03
-  Epoch  5/10 | loss=-0.0227 | R=0.987 | H=0.010 ( 0.7% of max) | maxp=0.996 | |adv|=0.024 | V=0.99+/-0.03
-  Epoch  6/10 | loss=-0.0279 | R=0.989 | H=0.012 ( 0.8% of max) | maxp=0.996 | |adv|=0.023 | V=0.99+/-0.03
-  Epoch  7/10 | loss=-0.0320 | R=0.994 | H=0.013 ( 0.9% of max) | maxp=0.995 | |adv|=0.017 | V=0.99+/-0.01
-  Epoch  8/10 | loss=-0.0352 | R=0.994 | H=0.015 ( 1.1% of max) | maxp=0.994 | |adv|=0.015 | V=1.00+/-0.01
-  Epoch  9/10 | loss=-0.0477 | R=0.994 | H=0.021 ( 1.5% of max) | maxp=0.992 | |adv|=0.014 | V=0.99+/-0.01
-  Epoch 10/10 | loss=-0.0491 | R=0.995 | H=0.025 ( 1.8% of max) | maxp=0.990 | |adv|=0.012 | V=1.00+/-0.01
+  Epoch  1/10 | loss=-0.0878 | R=0.948 | H=1.356 (97.8% of max) | maxp=0.337 | |adv|=0.085 | V=0.95+/-0.07
+  Epoch  2/10 | loss=-0.0969 | R=0.960 | H=1.352 (97.5% of max) | maxp=0.342 | |adv|=0.072 | V=0.96+/-0.06
+  Epoch  3/10 | loss=-0.0998 | R=0.962 | H=1.352 (97.5% of max) | maxp=0.341 | |adv|=0.068 | V=0.96+/-0.05
+  Epoch  4/10 | loss=-0.1044 | R=0.968 | H=1.352 (97.5% of max) | maxp=0.341 | |adv|=0.059 | V=0.97+/-0.05
+  Epoch  5/10 | loss=-0.1091 | R=0.970 | H=1.343 (96.9% of max) | maxp=0.348 | |adv|=0.056 | V=0.97+/-0.04
+  Epoch  6/10 | loss=-0.1290 | R=0.970 | H=1.217 (87.8% of max) | maxp=0.416 | |adv|=0.058 | V=0.97+/-0.04
+  Epoch  7/10 | loss=-0.1192 | R=0.967 | H=1.256 (90.6% of max) | maxp=0.395 | |adv|=0.060 | V=0.97+/-0.04
+  Epoch  8/10 | loss=-0.1109 | R=0.969 | H=1.336 (96.3% of max) | maxp=0.352 | |adv|=0.059 | V=0.97+/-0.04
+  Epoch  9/10 | loss=-0.1025 | R=0.964 | H=1.334 (96.2% of max) | maxp=0.357 | |adv|=0.065 | V=0.96+/-0.05
+  Epoch 10/10 | loss=-0.1074 | R=0.970 | H=1.332 (96.1% of max) | maxp=0.356 | |adv|=0.057 | V=0.97+/-0.04
   Saved model -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed3\a3cad_model.pt
   Evaluating on test set...
 
   Results on AWID test set:
-    Accuracy  : 0.9344
-    Precision : 0.8919
-    Recall    : 0.9344
-    F1-Score  : 0.9104
+    Accuracy  : 0.9260
+    Precision : 0.9486
+    Recall    : 0.9260
+    F1-Score  : 0.9298
   Saved results -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\awid_a3cad_nohgso_seed3\a3cad_result.pkl
-  [run_logger] trivial baseline 0.9221  macro-recall 0.3834  margin +1.2pp
-  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260815_015558__awid_a3cad_a3cad_nohgso_seed3
+  [run_logger] trivial baseline 0.9221  macro-recall 0.7197  margin +0.4pp
+  [run_logger] Snapshot saved -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\data\processed\_runs\awid_a3cad\20260815_084131__awid_a3cad_a3cad_nohgso_seed3
   [run_logger] Appended row   -> C:\Study\Oulu MS\Uni\Uni Internship 2026\Uni Internship 2026\results_log.csv
 
 --- stderr ---

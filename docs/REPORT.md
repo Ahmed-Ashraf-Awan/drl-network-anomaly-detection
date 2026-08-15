@@ -1109,14 +1109,29 @@ on UNSW — was expected to steady it. Instead:
 | with the anneal | **0.3115 ± 0.0843** | **5 of 5** |
 
 **−29.32pp, p = 0.005**, with one seed collapsing entirely to the all-Normal
-solution. The reading — offered as a reading, not as established fact — is that
-the two datasets need opposite things. UNSW's failure is *overshoot*: updates
-are too large and bounding the step keeps the policy out of a wrong basin.
-AWID's model starts adjacent to an overwhelmingly attractive majority solution
-(90.96% Normal, and a class-blind reward paying 0.91 to sit in it, §6.5) and
-needs *large* moves to escape; annealing the rate toward zero freezes it where
-it already is. **Preventing overshoot and enabling escape are opposite needs,
-and the same knob serves one while sabotaging the other.**
+solution.
+
+The obvious reading — that AWID needs *large* updates to escape an attractive
+majority basin, so shrinking the step traps it — makes a prediction: increasing
+exploration pressure should then help. **It does not.** An entropy weight of
+β = 0.1 on the same configuration gives macro-recall **0.4566 ± 0.1702** with 4
+of 5 seeds in the low mode, another **−14.81pp** against the unmodified
+baseline. **Both directions along the update-magnitude axis make AWID worse**,
+so that reading is unsupported and is withdrawn:
+
+| AWID, `normal_frac` 0.2 | macro-recall | seeds in the low mode |
+|---|---|---|
+| **unmodified** | **0.6047 ± 0.1362** | **1 of 5** |
+| + linear LR anneal (restrain) | 0.3115 ± 0.0843 | 5 of 5 |
+| + entropy weight β = 0.1 (explore) | 0.4566 ± 0.1702 | 4 of 5 |
+
+What survives is the observation rather than any explanation of it. On UNSW the
+update-magnitude axis is clearly the operative variable — four interventions
+along it, all effective, redundant with one another. On AWID it is simply not
+the axis, and moving either way along it degrades the result, which is what one
+expects when the binding constraint lies elsewhere. §6.6 has already located
+AWID's: a per-class feature shift between two separate captures, **45 standard
+deviations** on one feature, which no optimiser setting can address.
 
 A reader who saw only the UNSW result would reasonably conclude the anneal is
 simply a good idea. It is not — it is dataset-specific, and this is the fourth

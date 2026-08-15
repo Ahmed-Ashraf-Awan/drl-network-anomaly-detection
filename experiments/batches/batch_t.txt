@@ -1,0 +1,23 @@
+# Phase T -- replicate AWID's actual best configuration (~7 h)
+#
+# Two interventions have now been tried on AWID and both made it worse
+# (Decisions 102, 103). The project's AWID headline -- class-balanced sampling
+# without feature selection, macro-recall 0.6201 -- is meanwhile **n=1 and has
+# never been replicated**. That is precisely the defect Decision 95 found in
+# the DQL control, where a single unseeded run had been carrying a headline
+# claim for four months.
+#
+# Replicating the number the report actually quotes is worth more than another
+# intervention. Five seeds, judged on MACRO-RECALL (AWID accuracy is invalid --
+# the trivial all-Normal classifier scores 0.9221 and beats a working detector).
+#
+# Comparison points, both n=5: normal_frac 0.2 gives 0.6047 +/- 0.1362, and the
+# two failed interventions gave 0.3115 and 0.4566. If class-balanced lands in
+# the same band, AWID's ceiling under every sampling scheme we have is ~0.60
+# and that is the honest headline.
+
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --seed 1 --n_workers 12 --notes "T: AWID class-balanced no-FS, seed 1 of 5. THE project's AWID headline (macro 0.6201) is n=1 and unreplicated -- the same defect Decision 95 found in the DQL control"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --seed 2 --n_workers 12 --notes "T: AWID class-balanced no-FS, seed 2 of 5"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --seed 3 --n_workers 12 --notes "T: AWID class-balanced no-FS, seed 3 of 5"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --seed 4 --n_workers 12 --notes "T: AWID class-balanced no-FS, seed 4 of 5"
+PY a3cad.py --dataset awid --no_hgso --balanced_sampling --seed 5 --n_workers 12 --notes "T: AWID class-balanced no-FS, seed 5 of 5"
