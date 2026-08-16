@@ -77,7 +77,8 @@ supervised ceiling); further NSL-KDD modelling (0.7905 is within 1.0pp of it).
 - **Never compare accuracies across these datasets.** Trivial baselines are
   0.4308 (NSL-KDD), 0.4494 (UNSW-official), 0.9221 (AWID), 0.9455 (raw UNSW).
   On AWID a do-nothing model beats a working detector.
-- **AWID must be read on macro-recall.** Our best there (0.6201) is *below*
+- **AWID must be read on macro-recall.** Our best there (0.5207 ± 0.1565,
+  n=5; the 0.6201 of earlier drafts was one run) is *below*
   trivial on accuracy.
 - **`--batch_size` is inert** in A3CAD; the real gradient batch is `t_max`.
 - **A3CAD is not deterministic even when seeded** — 12 async threads interleave

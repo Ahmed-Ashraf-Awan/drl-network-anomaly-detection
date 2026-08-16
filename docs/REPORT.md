@@ -5,8 +5,8 @@
 **Source paper:** S. Dong, Y. Xia, T. Wang, *Network Abnormal Traffic Detection
 Framework Based on Deep Reinforcement Learning*, IEEE Wireless Communications,
 June 2024.
-**Draft:** 2026-08-15 (rev. 9). 207 logged training runs across three
-datasets, 102 recorded decisions.
+**Draft:** 2026-08-16 (rev. 10). 217 logged training runs across three
+datasets, 106 recorded decisions.
 
 > **Reading note.** Every accuracy in this report is quoted with the
 > trivial (always-majority) baseline it must be read against. That rule
@@ -699,15 +699,20 @@ property of our implementation, which would show up as a common signature.
 
   | | macro-recall |
   |---|---|
-  | **A3CAD, no FS, class-balanced (ours, RL)** | **0.6201** |
   | LightGBM | 0.6009 |
+  | **A3CAD, no FS, class-balanced (ours, RL), 5 seeds** | **0.5207 ± 0.1565** |
   | DMNN + class-weighted cross-entropy | 0.4941 |
   | DMNN + cross-entropy | 0.2511 (collapses to 2 of 4 classes) |
 
-  **Our reinforcement-learning model detects more attacks than a strictly
-  stronger optimiser on the same architecture, and more than gradient boosting
-  on the same features.** On AWID the optimiser headroom is not small; it is
-  negative.
+  **Corrected 2026-08-16.** An earlier version of this table put our model top
+  at 0.6201 and concluded it detected more attacks than either supervised
+  baseline. That figure was a *single unreplicated run*; five seeds give
+  **0.5207 ± 0.1565**, and the claim does not survive — LightGBM's 0.6009 is
+  inside our interval, not below it. What survives is the weaker and still
+  useful statement: **our RL model is competitive with gradient boosting and
+  clearly ahead of both supervised cross-entropy variants on the same
+  architecture, so the optimiser headroom on AWID is at best small and is not
+  the binding constraint.**
 
 A single implementation defect would leave a single signature. These three have
 nothing in common — covariate shift, representation insufficiency, metric
@@ -906,7 +911,9 @@ macro-recall 0.5772). Neither half is the unrepresentative one.
 **On the size of what is being compared.** The paper's entire AWID result spans
 **7.0pp** over the trivial baseline (0.9221 → 0.9921); NSL-KDD spans 41.1pp. Our
 class-balanced A3CAD sits 1.0pp *below* trivial on accuracy while reaching
-**macro-recall 0.6201 — the highest of any model measured on this dataset**,
+**macro-recall 0.5207 ± 0.1565 over five seeds — competitive with the best
+supervised baseline rather than ahead of it, once replicated** (an earlier draft
+claimed 0.6201 and the lead, from one run),
 ahead of RandomForest (0.6193) and LightGBM (0.6009). On AWID we are not behind
 the field; the metric the paper reports cannot express the difference.
 
@@ -967,8 +974,9 @@ other did.
 
 If majority capture is the mechanism, feeding the model less of the majority
 class should help. A single run at 20% of Normal gave macro-recall **0.7070**
-against a previous best of 0.6201, which would have been the best AWID result in
-the project. Five seeds say otherwise:
+against class-balanced sampling's 0.6201, which was then the project's best
+AWID figure — and which has itself since failed replication at 0.5207 ± 0.1565
+(n=5). Five seeds say otherwise:
 
 | seed | macro-recall | Normal | Impersonation | Injection | Flooding |
 |---|---|---|---|---|---|
@@ -978,7 +986,7 @@ the project. Five seeds say otherwise:
 | 4 | 0.6463 | 0.946 | 1.000 | 0.000 | 0.639 |
 | 5 | 0.6694 | 0.996 | 1.000 | 0.000 | 0.682 |
 | **mean** | **0.6047 ± 0.1362** | | | | |
-| *class-balanced (previous best, n=1)* | *0.6201* | 0.949 | 0.846 | 0.149 | 0.536 |
+| *class-balanced, n=5* | *0.5207 ± 0.1565* | — | — | — | — |
 
 **The mean is marginally below what we already had, and one seed in five
 collapses outright.** The neighbouring settings confirm a noisy region rather

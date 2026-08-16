@@ -188,12 +188,17 @@ above a working one here (§4), so it cannot be used to rank candidates either.
 
 | | macro-recall |
 |---|---|
-| **A3CAD, no FS, class-balanced (ours, RL)** | **0.6201** |
 | LightGBM | 0.6009 |
+| **A3CAD, no FS, class-balanced (ours, RL), 5 seeds** | **0.5207 ± 0.1565** |
 | DMNN + class-weighted cross-entropy | 0.4941 |
 | DMNN + cross-entropy | 0.2511 (2 of 4 classes) |
 
-**Our RL model is the best detector measured on AWID** — better than a strictly
+**Corrected 2026-08-16.** This table previously put our model top at 0.6201 and
+claimed it was the best detector measured on AWID. That was a single
+unreplicated run; five seeds give **0.5207 ± 0.1565**, LightGBM's 0.6009 sits
+inside that interval, and the lead does not survive. The surviving claim is
+that our RL model is **competitive with gradient boosting** and clearly ahead of
+both supervised cross-entropy variants — better than a strictly
 stronger optimiser on the same architecture and better than gradient boosting on
 the same features. The optimiser headroom there is negative.
 
