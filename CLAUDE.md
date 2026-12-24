@@ -47,8 +47,10 @@ is the permanent record.
 
 ## Scientific integrity rules (non-negotiable, matches existing project practice)
 
-- **Verify against the source PDFs** (`docs/papers/`) before changing any
-  formula or claiming a parameter is "stated." The Decisions log
+- **Verify against the source PDFs** before changing any formula or claiming
+  a parameter is "stated." The PDFs are not in this repository — it is public
+  and they are copyrighted; see "Source papers" in the README for references,
+  and keep local copies outside the repo. The Decisions log
   distinguishes STATED / UNCERTAIN / OURS for exactly this reason — keep
   that distinction for anything new too.
 - **Label reproduction+ work clearly.** Anything beyond the paper's literal

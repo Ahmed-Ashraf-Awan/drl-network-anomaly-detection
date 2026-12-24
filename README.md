@@ -105,7 +105,6 @@ docs/
   Internship_Report_*.docx
   progress_logs/INTERNSHIP_PROGRESS.md    full history + 67 numbered Decisions
   progress_logs/GAP_ANALYSIS.md           formula and parameter provenance audit
-  papers/                                 source PDFs
 experiments/
   batches/                         batch queue files (historical record)
   logs/
@@ -156,3 +155,31 @@ What was done instead: batch files and stray logs moved out of the root, dead
 imports removed, the triple-duplicated training loop collapsed to one, and this
 map added so the flat layout is navigable. If the project grows a second
 framework or a service boundary, revisit.
+
+---
+
+## Source papers
+
+The PDFs are not redistributed here — they are copyrighted and one carries an
+institutional licence. Look them up at these references:
+
+| Ref | Paper |
+|---|---|
+| **Main** | Dong, Xia & Wang, "Network Abnormal Traffic Detection Framework Based on Deep Reinforcement Learning", *IEEE Wireless Communications*, June 2024. [doi:10.1109/MWC.011.2200320](https://doi.org/10.1109/MWC.011.2200320) |
+| DQL [10] | Alavizadeh et al., "Deep Q-Learning Based Reinforcement Learning Approach for Network Intrusion Detection", *Computers*, vol. 11, no. 3, 2022 (open access) |
+| DRL-IDS [11] | Tharewal et al., "Intrusion Detection System for Industrial Internet of Things Based on Deep Reinforcement Learning", *Wireless Communications and Mobile Computing*, 2022 (open access) |
+| IA3C [12] | Zhou et al., "Application of Improved Asynchronous Advantage Actor Critic Reinforcement Learning Model on Anomaly Detection", *Entropy*, vol. 23, no. 3, 2021 (open access) |
+| A3C | Mnih et al., "Asynchronous Methods for Deep Reinforcement Learning", ICML 2016 ([arXiv:1602.01783](https://arxiv.org/abs/1602.01783)) |
+| HGSO | "An efficient Henry gas solubility optimization for feature selection", *Expert Systems with Applications*, 2020 |
+
+Parameter provenance — which values came from the papers and which had to be
+chosen — is audited in `docs/progress_logs/GAP_ANALYSIS.md`.
+
+---
+
+## Datasets
+
+None are redistributed. NSL-KDD is included under `data/nsl-kdd/` (freely
+redistributable). UNSW-NB15 (605 MB) and AWID (13 GB) are excluded on size and
+licensing — AWID requires per-user registration with the University of the
+Aegean. `python verify_datasets.py` checks what is present.

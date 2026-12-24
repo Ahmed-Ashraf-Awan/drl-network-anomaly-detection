@@ -117,15 +117,22 @@ desktop.ini
 #   data/processed/*_hgso*/{train,test}_{X,y}.npy  rebuilt by hgso.py from the
 #     tracked mask above
 #
-# ── Source papers and contact notes: INCLUDED (private repo only) ────────────
-# docs/papers/ and docs/progress_logs/author_emails.md are tracked deliberately.
-# Fine for a PRIVATE repo — retaining licensed PDFs for personal use is not
-# redistribution.
+# ── Source papers and contact notes: REMOVED (this repository is PUBLIC) ─────
+# On 2026-12-24 this repository was made public. Before publishing, the three
+# paths below were purged from ALL 60 commits with git filter-repo, because
+# deleting them in a new commit would have left them in history:
 #
-# *** IF THIS REPOSITORY IS EVER MADE PUBLIC, REMOVE THEM FIRST. ***
-#   - The IEEE paper's footer reads "Authorized licensed use limited to: Oulu
-#     University" — an institutional licence with no republication right. The
-#     others are Elsevier / MDPI copyrighted.
-#   - author_emails.md holds third-party researchers' email addresses.
-# Deleting them in a later commit does NOT purge them from history; going public
-# would require git filter-repo or a fresh repository.
+#   docs/papers/                         5 copyrighted PDFs. The IEEE paper's
+#                                        footer reads "Authorized licensed use
+#                                        limited to: Oulu University" — an
+#                                        institutional licence with no
+#                                        republication right. The others are
+#                                        Elsevier / MDPI copyrighted.
+#   docs/progress_logs/author_emails.md  third-party researchers' addresses.
+#   docs/meeting_notes/                  supervisor's address + internal notes.
+#
+# They are kept privately, outside git. Cite papers by DOI from docs/REPORT.md;
+# never re-add the PDFs. These patterns keep them out if they reappear locally.
+docs/papers/
+docs/progress_logs/author_emails.md
+docs/meeting_notes/
