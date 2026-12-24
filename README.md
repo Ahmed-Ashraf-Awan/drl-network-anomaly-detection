@@ -102,7 +102,7 @@ data/
     _shiftval/ _holdout90/         validation splits
 docs/
   REPORT.md RESULTS_TABLE.md PROGRESS_REPORT.md
-  Internship_Report_*.docx
+  Internship_Report.docx Results_Tables.docx   final submitted versions
   progress_logs/INTERNSHIP_PROGRESS.md    full history + 67 numbered Decisions
   progress_logs/GAP_ANALYSIS.md           formula and parameter provenance audit
 experiments/
